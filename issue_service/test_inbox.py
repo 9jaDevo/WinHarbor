@@ -97,6 +97,15 @@ class Reports(unittest.TestCase):
             self.assertEqual(page.headers["Content-Language"], lang)
             html = page.get_data(as_text=True)
             self.assertIn(heading, html)
+            self.assertIn("<title>WinHarbor</title>", html)
+            self.assertIn('property="og:title" content="WinHarbor"', html)
+            self.assertIn('name="twitter:title" content="WinHarbor"', html)
+            self.assertIn('data-show="file-sets"', html)
+            self.assertIn("ファイルセット" if lang == "ja" else "file set", html.split("</main>")[0])
+            self.assertIn('id="app-search"', html)
+            self.assertIn("実際のアカウントでの認証" if lang == "ja" else "Signing in with a real account.", html)
+            self.assertIn("CRYPT32.dll", html)
+            self.assertNotIn("旧バージョンでの操作例" if lang == "ja" else "shows an earlier version", html)
             self.assertNotIn("開発中" if lang == "ja" else "In development", html)
             guide = html.split('<section id="start">')[1].split("</section>")[0]
             for clip in ("file-sets", "folders", "running"):

@@ -151,6 +151,33 @@ theme.onclick = () => {
 preferences.dark.addEventListener("change", refreshTheme);
 refreshTheme();
 
+function setupCompatibility() {
+  const field = document.getElementById("app-search");
+  const empty = document.getElementById("no-records");
+  // Match character widths and kana in the same way as the desktop app.
+  const normalize = (text) => text.normalize("NFKC").toLowerCase()
+    .replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
+  const entries = Array.from(document.querySelectorAll("#app-records details"),
+    (section) => ({ section, keywords: normalize(section.dataset.keywords) }));
+
+  function filter() {
+    const terms = normalize(field.value).trim().split(/\s+/);
+    const matches = [];
+    for (const { section, keywords } of entries) {
+      section.hidden = !terms.every((term) => keywords.includes(term));
+      section.open = false;
+      if (!section.hidden) matches.push(section);
+    }
+    empty.hidden = matches.length !== 0;
+    if (matches.length === 1) matches[0].open = true;
+  }
+  field.addEventListener("input", filter);
+  field.parentElement.hidden = false;
+  filter();
+}
+
+setupCompatibility();
+
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 setupGuide();
 const players = Array.from(document.querySelectorAll(".player"), setupPlayer);

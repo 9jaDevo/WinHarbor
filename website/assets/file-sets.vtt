@@ -1,10 +1,13 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.640
-Pick files you use together.
+00:00:00.000 --> 00:00:03.967
+Save a Windows app for each file.
 
-00:00:02.640 --> 00:00:05.950
-Save each file with its Windows app in a file set.
+00:00:03.967 --> 00:00:06.833
+Select “Open all” under File sets.
 
-00:00:05.950 --> 00:00:10.000
-Next time, choose Open all.
+00:00:06.833 --> 00:00:08.433
+WinHarbor opens both files.
+
+00:00:08.433 --> 00:00:12.267
+The PDF opens in a viewer and the notes in an editor.

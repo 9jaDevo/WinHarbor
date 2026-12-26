@@ -2,6 +2,14 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.0
+
+- Open a file set from a desktop shortcut. Review missing files or updated executables, choose which files to open, and retry just the failed entries.
+- Opt in to recent documents and pre-edit backups, or save a stopped Windows environment and restore it as a separate copy. Per-app folder and network limits require bubblewrap. See [file protection](docs/PROTECTION.md).
+- Distinguish launch requests from visible windows and report early failures. Keep games and their local save paths available when switching graphics settings.
+- Check app test results offline or on the website. Inspect the PC’s graphics and H.264/AAC prerequisites in Settings. Actual support depends on the app, Wine build and installed drivers.
+- Identify updates for the installed package format, flag incomplete file-manager integration, and preview or redact a local problem report before sharing. English translations now include validation and recovery messages.
+
 ## 3.5.1
 
 - Export H.264 video with AAC audio from apps that enumerate Windows Media Foundation encoders. This requires WinHarbor’s 64-bit Wine 11.0 build and a supported GStreamer encoder. We verified a two-second 1080p export using H.264 Master in DaVinci Resolve 21.2.2. See [requirements and limits](docs/COMPATIBILITY.en.md#h264-export-fails).

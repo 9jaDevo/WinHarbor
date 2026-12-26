@@ -1,10 +1,13 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.940
-Right-click the EXE and choose WinHarbor.
+00:00:00.000 --> 00:00:02.100
+Select “Choose app”.
 
-00:00:02.940 --> 00:00:06.540
-Check the source, then select Launch.
+00:00:02.100 --> 00:00:03.833
+Choose the app’s EXE file.
 
-00:00:06.540 --> 00:00:10.000
-Drag a PDF into the app to open it.
+00:00:03.833 --> 00:00:07.367
+Check the source and select “Launch”.
+
+00:00:07.367 --> 00:00:10.267
+The Windows app opens.

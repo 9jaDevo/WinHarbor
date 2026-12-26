@@ -19,6 +19,27 @@ async function check(browser, origin) {
       await page.waitForURL(origin + "/" + language);
       assert.equal(await page.locator("html").getAttribute("lang"), language);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const search = page.locator("#app-search");
+      const visible = page.locator("#app-records details:visible");
+      const initial = await visible.count();
+      assert.ok(initial >= 13);
+      await search.fill("ＤＩＳＣＯＲＤ 1.0.9274");
+      assert.equal(await visible.count(), 1);
+      assert.ok(await visible.evaluate((entry) => entry.open));
+      assert.equal(await visible.locator("dt").count(), 6);
+      assert.equal(await visible.locator("dd .verified").count(), 2);
+      assert.equal(await visible.locator("dd .untested").count(), 4);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await search.fill("xlsx");
+      assert.ok(await visible.evaluate((entry) => entry.textContent.includes("LibreOffice")));
+      await search.fill("さくら");
+      assert.ok(await visible.evaluate((entry) => entry.textContent.includes("2.4.3")));
+      await search.fill("<unknown>");
+      assert.equal(await visible.count(), 0);
+      assert.ok(await page.isVisible("#no-records"));
+      await search.fill("");
+      assert.equal(await visible.count(), initial);
+      assert.ok(!(await page.isVisible("#no-records")));
       const preview = page.locator("[data-preview]");
       await preview.click();
       const image = page.locator("#screenshot img");
@@ -42,6 +63,9 @@ async function check(browser, origin) {
     folders: "folders", games: "04-games", running: "running", support: "05-support",
   };
   assert.equal(await page.locator("#start .step").count(), Object.keys(demos).length);
+  await page.click('[data-show="file-sets"]');
+  await page.waitForURL(origin + "/en#start");
+  assert.ok(await page.isVisible("#file-sets-demo"));
   await page.click('[data-show="games"]');
   await page.waitForURL(origin + "/en#start");
   assert.ok(await page.isVisible("#games-demo"));
@@ -62,7 +86,10 @@ async function check(browser, origin) {
       return demo.currentSrc.endsWith(file + ".mp4" + suffix) && demo.currentTime > 0 &&
         demo.poster.endsWith(poster + ".webp" + suffix) &&
         demo.querySelector("track").src.endsWith(file + ".vtt" + suffix) &&
-        !demo.paused && demo.muted && track.mode === "showing" && track.cues?.length > 0;
+        demo.videoWidth === 1280 && demo.videoHeight === 720 &&
+        !demo.paused && demo.muted && track.mode === "showing" && track.cues?.length > 0 &&
+        track.cues[0].startTime === 0 &&
+        Math.abs(track.cues[track.cues.length - 1].endTime - demo.duration) < 0.05;
     }, { slug, file });
     await playback.click();
     assert.ok(await video.evaluate((v) => v.paused));
@@ -80,9 +107,9 @@ async function check(browser, origin) {
   await page.waitForFunction(() => !document.querySelector("#folders-demo").paused);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForFunction(() => document.querySelector("#folders-demo").paused);
-  await page.locator("summary").first().click();
-  await page.locator("summary").last().click();
-  assert.equal(await page.locator("details[open]").count(), 1);
+  await page.locator("#faq summary").first().click();
+  await page.locator("#faq summary").last().click();
+  assert.equal(await page.locator("#faq details[open]").count(), 1);
   assert.deepEqual(failures, []);
 
   const phone = await browser.newPage({
@@ -127,6 +154,10 @@ async function check(browser, origin) {
   await basic.goto(origin + "/ja");
   assert.equal(await basic.locator("html").getAttribute("lang"), "ja");
   assert.equal(await basic.locator("video[controls]:visible").count(), Object.keys(demos).length);
+  assert.ok(!(await basic.isVisible("#app-search")));
+  await basic.locator("#app-records summary").first().click();
+  await basic.waitForSelector("#app-records dt:visible");
+  assert.equal(await basic.locator("#app-records dt:visible").count(), 6);
   await basic.click("[data-preview]");
   await basic.waitForSelector("#screenshot[open]");
   assert.equal(basic.url(), origin + "/ja");
