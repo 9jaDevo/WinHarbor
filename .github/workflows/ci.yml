@@ -30,7 +30,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            gcc-mingw-w64-x86-64-posix \
+            gcc-mingw-w64-x86-64-posix bubblewrap \
             build-essential gettext libx11-dev libxdamage-dev desktop-file-utils shared-mime-info xdg-utils \
             shellcheck python3-venv python3-gi python3-pil gir1.2-gtk-4.0 gir1.2-adw-1 \
             xauth xvfb x11-utils xdotool dbus-daemon librsvg2-common fonts-noto-cjk \
@@ -64,6 +64,8 @@ jobs:
           make test-report-ui test-presentation
           sh tools/isolated.sh tests/inbox_ui.py
           sh tools/isolated.sh tests/app_rows_ui.py
+          sh tools/isolated.sh tests/protection_ui.py
+          sh tools/isolated.sh tests/compatibility_ui.py
           sh tools/isolated.sh tests/file_sets_ui.py
           sh tools/isolated.sh tests/update_ui.py
       - name: Build and validate native packages
@@ -89,6 +91,21 @@ jobs:
             build-essential gettext libx11-dev libxdamage-dev desktop-file-utils shared-mime-info xdg-utils \
             wine wine64 wine32:i386 fonts-wine fonts-noto-cjk libgl1:i386 libgl1 \
             gcc-mingw-w64-i686-posix gcc-mingw-w64-x86-64-posix wixl \
-            xauth xvfb dbus-daemon python3-gi libglib2.0-bin
+            xauth xvfb dbus-daemon python3-gi libglib2.0-bin bubblewrap x11-utils xdotool \
+            gir1.2-gtk-4.0 gir1.2-adw-1 python3-pil adwaita-icon-theme gsettings-desktop-schemas librsvg2-common
       - name: Build test EXEs and MSIs and run under Wine
-        run: make test-wine
+        run: |
+          make test-wine
+          sh tools/isolated.sh tests/protection_wine.py
+      - name: Open documents and archives through the packaged chooser
+        run: |
+          sh tools/isolated.sh tests/chooser_ui.py
+          sh tools/isolated.sh tests/chooser_types.py
+          sh tools/isolated.sh tests/launch_choices_ui.py
+      - name: Upgrade the previous stable release and reuse a real desktop shortcut
+        run: |
+          previous="$RUNNER_TEMP/WinHarbor-3.5.1-linux-x86_64"
+          curl -fsSL --retry 2 --max-time 90 -o "$previous" \
+            https://github.com/AtsukiMC/WinHarbor/releases/download/v3.5.1/WinHarbor-3.5.1-linux-x86_64
+          chmod 700 "$previous"
+          sh tools/isolated.sh tests/current_upgrade.py "$previous"
