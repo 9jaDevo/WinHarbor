@@ -9,6 +9,7 @@ from . import archives, diagnostics, documents
 from .apps import Applications, compatible, discovered_name
 from .common import Problem, inspect_file, label, private_dir, unprivileged
 from .environments import Environments, available_name, create_record
+from .i18n import tr
 from .jobs import Jobs
 from .packages import _matches
 
@@ -32,7 +33,7 @@ def _register(store, key, stage, checksum, candidate, title, game, menu, file_ty
             env = store.get("environments", key)
             prefix = envs.prefix(env)
             if not prefix or env["phase"] != "ready":
-                raise Problem("追加先が変更されました。もう一度開いてください。")
+                raise Problem(tr("追加先が変更されました。もう一度開いてください。"))
             base = private_dir(prefix / "drive_c" / "WinHarbor Apps")
             # Keep paths short for older Win32 APIs. A digest match alone never
             # grants trust: every file must still match before reusing a tree.
@@ -41,14 +42,14 @@ def _register(store, key, stage, checksum, candidate, title, game, menu, file_ty
             existing = os.path.lexists(dest)
             if existing:
                 if not _matches(stage, dest):
-                    raise Problem("追加済みのアプリに変更があります。設定やファイルを保護するため、"
-                                  "上書きしませんでした。アプリ一覧から開いてください。")
+                    raise Problem(tr("追加済みのアプリに変更があります。設定やファイルを保護するため、"
+                                     "上書きしませんでした。アプリ一覧から開いてください。"))
             else:
                 stage.rename(dest)
             try:
                 info = inspect_file(path)
                 if info.path != str(path) or info.arch != candidate.arch:
-                    raise Problem("追加するアプリの場所や内容が変わりました。")
+                    raise Problem(tr("追加するアプリの場所や内容が変わりました。"))
                 return Applications(store).add(info, key, name=title, reuse=True, game=game, menu=menu,
                                                file_types=file_types)
             except Exception:
@@ -56,7 +57,7 @@ def _register(store, key, stage, checksum, candidate, title, game, menu, file_ty
                     dest.rename(stage)
                 raise
     except BlockingIOError as exc:
-        raise Problem("ほかのアプリを準備しています。少し待ってから追加してください。") from exc
+        raise Problem(tr("ほかのアプリを準備しています。少し待ってから追加してください。")) from exc
 
 
 def add(store, archive, *, member=None, environment=None, separate=False, name=None,
@@ -64,7 +65,7 @@ def add(store, archive, *, member=None, environment=None, separate=False, name=N
     """Validate the complete payload before reserving an environment or registering an EXE."""
     unprivileged()
     if separate and environment:
-        raise Problem("既存の環境と専用の環境は同時に指定できません。")
+        raise Problem(tr("既存の環境と専用の環境は同時に指定できません。"))
     candidate = archive.select(member)
     if file_types:
         documents.groups(file_types)
@@ -73,25 +74,25 @@ def add(store, archive, *, member=None, environment=None, separate=False, name=N
     if environment:
         compatible(store.get("environments", environment), candidate)
     if shutil.disk_usage(store.paths.data).free < archive.expanded + 64 * 1024**2:
-        raise Problem("ZIP を展開するための空き容量が足りません。")
+        raise Problem(tr("ZIP を展開するための空き容量が足りません。"))
     with tempfile.TemporaryDirectory(dir=store.paths.data, prefix="portable-") as temp:
         stage = Path(temp) / "app"
         stage.mkdir(mode=0o700)
-        progress("ZIP を確認中…")
+        progress(tr("ZIP を確認中…"))
         checksum = archives.extract(archive, stage, progress)
         info = inspect_file(stage / candidate.path)
         if info.arch != candidate.arch:
-            raise Problem("選択したアプリの内容が変わりました。")
+            raise Problem(tr("選択したアプリの内容が変わりました。"))
         if file_types and diagnostics.installer_file(info.path):
-            raise Problem("インストーラーで文書を開く設定にはできません。アプリ本体を登録してください。")
+            raise Problem(tr("インストーラーで文書を開く設定にはできません。アプリ本体を登録してください。"))
         title = name or discovered_name(info)
         env = _environment(store, title, environment, separate)
         compatible(env, info)
         if env["phase"] != "ready":
-            progress("Windows アプリを使う準備をしています…")
+            progress(tr("Windows アプリを使う準備をしています…"))
             jobs = Jobs(store)
             result = jobs.wait(jobs.submit(env), mode="session", timeout=600)
             if result["phase"] != "done":
-                raise Problem(result["error"] or "実行環境を準備できませんでした。")
-        progress("アプリを追加中…")
+                raise Problem(result["error"] or tr("実行環境を準備できませんでした。"))
+        progress(tr("アプリを追加中…"))
         return _register(store, env["id"], stage, checksum, candidate, title, game, menu, file_types)

@@ -146,6 +146,12 @@ class Browser(Case):
         self.cli("links", "disable", SCHEME)
         self.assertEqual({}, desktop.browser_rules(self.store))
 
+    def test_consent_cannot_redirect_links_to_a_restricted_session(self):
+        with patch.object(browser.access, "rule", return_value={"offline": True}), self.assertRaises(Problem):
+            browser.allow(self.store, self.app, SCHEME)
+        self.assertEqual(self.config.read_bytes(), self.original)
+        self.assertFalse(desktop.browser_rules(self.store))
+
     def test_late_consent_and_concurrent_changes_are_reversible(self):
         self.start()
         self.cli("links", "enable", self.app["id"], SCHEME)

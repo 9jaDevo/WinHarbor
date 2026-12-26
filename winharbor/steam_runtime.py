@@ -17,6 +17,7 @@ from urllib.request import build_opener
 
 from .common import Problem, locked, unprivileged, xdg
 from .components import SecureRedirect
+from .i18n import tr
 from .wine import _host
 
 FLATPAK = "/usr/bin/flatpak"
@@ -51,10 +52,10 @@ def require_namespaces():
     try:
         result = _run(["/usr/bin/bwrap", "--ro-bind", "/", "/", "--", "/usr/bin/true"], timeout=6)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise NeedsFlatpak("Steam の実行環境を確認できません。Flatpak 版 Steam をお試しください。") from exc
+        raise NeedsFlatpak(tr("Steam の実行環境を確認できません。Flatpak 版 Steam をお試しください。")) from exc
     if result.returncode:
-        raise NeedsFlatpak("この PC では現在の Steam がゲーム用のプロセスを作れません。"
-                           "「ゲーム」で Flatpak 版 Steam を追加してください。")
+        raise NeedsFlatpak(tr("この PC では現在の Steam がゲーム用のプロセスを作れません。"
+                              "「ゲーム」で Flatpak 版 Steam を追加してください。"))
 
 
 def flatpak_command(app_id=STEAM_ID):
@@ -76,12 +77,12 @@ def check_flatpak(command):
     try:
         result = _run(probe, timeout=18)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise Problem("Steam の起動確認に失敗しました。デスクトップにログインしてお試しください。") from exc
+        raise Problem(tr("Steam の起動確認に失敗しました。デスクトップにログインしてお試しください。")) from exc
     if result.returncode:
         if b"not installed" in result.stderr:
-            raise Problem("Steam または必要な部品が見つかりません。ソフトウェア管理で Steam を更新してください。")
-        raise Problem("Flatpak からゲーム用のプロセスを作れません。ログインし直して、"
-                      "Flatpak とデスクトップのポータルが動作しているか確認してください。")
+            raise Problem(tr("Steam または必要な部品が見つかりません。ソフトウェア管理で Steam を更新してください。"))
+        raise Problem(tr("Flatpak からゲーム用のプロセスを作れません。ログインし直して、"
+                         "Flatpak とデスクトップのポータルが動作しているか確認してください。"))
 
 
 def _flathub_key():
@@ -92,9 +93,9 @@ def _flathub_key():
         keys = re.findall(rb"(?m)^GPGKey=(\S+)\s*$", record)
         key = base64.b64decode(keys[0], validate=True) if len(keys) == 1 and len(record) <= 65536 else b""
     except (OSError, ValueError) as exc:
-        raise Problem("Flathub の署名鍵を取得できません。通信を確認してください。") from exc
+        raise Problem(tr("Flathub の署名鍵を取得できません。通信を確認してください。")) from exc
     if hashlib.sha256(key).hexdigest() != KEY_SHA256:
-        raise Problem("Flathub の署名鍵が一致しません。Steam の追加を中止しました。")
+        raise Problem(tr("Flathub の署名鍵が一致しません。Steam の追加を中止しました。"))
     return key
 
 
@@ -102,15 +103,15 @@ def _flatpak(*args, timeout=30):
     try:
         result = _run([FLATPAK, *args], timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise Problem("Flatpak の処理を完了できませんでした。ネットワークと空き容量を確認してください。") from exc
+        raise Problem(tr("Flatpak の処理を完了できませんでした。ネットワークと空き容量を確認してください。")) from exc
     if result.returncode:
-        message = "Flatpak で Steam を追加できませんでした。"
+        message = tr("Flatpak で Steam を追加できませんでした。")
         if b"space" in result.stderr.lower():
-            message += "ディスクの空き容量を確認してください。"
+            message += tr("ディスクの空き容量を確認してください。")
         elif any(word in result.stderr.lower() for word in (b"signature", b"gpg", b"public key")):
-            message += "配布元の署名を確認できません。"
+            message += tr("配布元の署名を確認できません。")
         else:
-            message += "通信と Flathub の設定を確認してください。"
+            message += tr("通信と Flathub の設定を確認してください。")
         raise Problem(message)
     return result.stdout.decode("utf-8", errors="replace")
 
@@ -129,7 +130,7 @@ def _remote():
             if url == FLATHUB.rstrip("/") and not flags.intersection({"disabled", "no-gpg-verify"}):
                 return name
     if REMOTE in names:
-        raise Problem("同じ名前の配布元が既にあります。既存の設定を保護するため追加を中止しました。")
+        raise Problem(tr("同じ名前の配布元が既にあります。既存の設定を保護するため追加を中止しました。"))
     # Flatpak 1.14 can consume stdin before GPGME reads --gpg-import=-.
     with tempfile.NamedTemporaryFile(suffix=".gpg") as key:
         key.write(_flathub_key())
@@ -143,22 +144,22 @@ def install(store, progress):
     """Only called by an explicit installation request. Never start the client here."""
     unprivileged()
     if platform.machine() != "x86_64" or not os.access(FLATPAK, os.X_OK):
-        raise Problem("この方法には x86_64 版 Linux と Flatpak が必要です。"
-                      "ソフトウェア管理から Steam for Linux をインストールすることもできます。")
+        raise Problem(tr("この方法には x86_64 版 Linux と Flatpak が必要です。"
+                         "ソフトウェア管理から Steam for Linux をインストールすることもできます。"))
     try:
         with locked(store.paths.data / "steam-flatpak.lock"):
             command = flatpak_command()
             if not command:
-                progress("Steam の配布元を確認中…")
+                progress(tr("Steam の配布元を確認中…"))
                 remote = _remote()
-                progress("Steam とゲームに必要な部品を追加中… 数分かかることがあります。")
+                progress(tr("Steam とゲームに必要な部品を追加中… 数分かかることがあります。"))
                 _flatpak("install", "--user", "--assumeyes", "--noninteractive", remote,
                          f"app/{STEAM_ID}/x86_64/stable", timeout=1800)
                 command = flatpak_command()
                 if not command:
-                    raise Problem("追加した Steam を確認できませんでした。")
-            progress("Steam でゲームを起動する準備ができたか確認中…")
+                    raise Problem(tr("追加した Steam を確認できませんでした。"))
+            progress(tr("Steam でゲームを起動する準備ができたか確認中…"))
             check_flatpak(command)
-            return {"name": "Steam (Flatpak)", "phase": "起動前の確認に成功しました"}
+            return {"name": "Steam (Flatpak)", "phase": tr("起動前の確認に成功しました")}
     except BlockingIOError as exc:
-        raise Problem("ほかの画面で Steam を準備しています。しばらくお待ちください。") from exc
+        raise Problem(tr("ほかの画面で Steam を準備しています。しばらくお待ちください。")) from exc

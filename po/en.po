@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WinHarbor\n"
 "Report-Msgid-Bugs-To: https://github.com/AtsukiMC/WinHarbor/issues\n"
-"PO-Revision-Date: 2026-12-23 00:00+0900\n"
+"PO-Revision-Date: 2026-12-27 08:45+0900\n"
 "Last-Translator: WinHarbor contributors\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -340,7 +340,7 @@ msgstr "Download, verify and open an official Microsoft installer"
 
 #, python-brace-format
 msgid "Microsoft、Ubuntu、GitHub から最大 {0:.1f} MB ダウンロードします。"
-msgstr "Up to {0:.1f} MB will be downloaded from Microsoft, Ubuntu and GitHub."
+msgstr " Up to {0:.1f} MB will be downloaded from Microsoft, Ubuntu and GitHub."
 
 msgid "Noto CJK を追加しました。アプリを開き直してください。"
 msgstr "Noto CJK installed. Reopen the app."
@@ -672,9 +672,6 @@ msgstr "LINE for Windows"
 msgid "Windows 版 LINE の公式セットアップを取得・検証して開く"
 msgstr "Download, verify and open the official LINE installer for Windows"
 
-msgid "Windows 版 Resolve で CUDA を使えるようにします。"
-msgstr "Enable CUDA for Resolve for Windows. "
-
 msgid "Windows 版でログインを始め、完了するまでアプリを開いたままにしてください。ブラウザーに確認画面が出たら、WinHarbor で開くことを許可してください。"
 msgstr "Sign in from the Windows app and keep it open until you’re done. If prompted by your browser, allow WinHarbor to open the link."
 
@@ -956,10 +953,6 @@ msgid "{0} を確認しました"
 msgstr "Verified {0}"
 
 #, python-brace-format
-msgid "{0} を起動しました"
-msgstr "Launched {0}"
-
-#, python-brace-format
 msgid "{0} を追加しました"
 msgstr "Added {0}"
 
@@ -1035,10 +1028,6 @@ msgstr "Add “Open with a Windows app”"
 
 msgid "「Windows アプリで開く」を追加。文書や画像から使うアプリを毎回選べます"
 msgstr "Add “Open with Windows App” to choose an app for each document or image"
-
-#, python-brace-format
-msgid "「{0}」が変更されました。アプリ本体を確認し、セットを保存し直してください。"
-msgstr "“{0}” has changed. Review the app, then save the set again."
 
 #, python-brace-format
 msgid "「{0}」が見つかりません。セットを編集してアプリを選び直してください。"
@@ -1359,9 +1348,6 @@ msgstr "Favorites"
 
 msgid "よく使うフォルダーから外す"
 msgstr "Remove from Favorites"
-
-msgid "を開く"
-msgstr " settings"
 
 msgid "アプリ"
 msgstr "Apps"
@@ -2078,9 +2064,6 @@ msgstr "Configure browser sign-in for Windows apps"
 
 msgid "ブラウザーから Windows 版 Claude に戻る設定"
 msgstr "Configure browser sign-in for Claude for Windows"
-
-msgid "ブラウザーから Windows 版に戻る"
-msgstr "Return to Windows app from browser"
 
 msgid "ブラウザーから戻る"
 msgstr "Return from browser"
@@ -3054,9 +3037,6 @@ msgstr "Downloading and verifying update…"
 msgid "更新を取得できません。インターネット接続を確認するか、時間をおいてもう一度お試しください。"
 msgstr "Couldn’t get the update. Check your internet connection or try again later."
 
-msgid "更新を完了できませんでした。起動中のアプリとブラウザー連携を確認してください。"
-msgstr "Couldn’t finish the update. Check running apps and browser integration."
-
 msgid "更新を確認"
 msgstr "Check for updates"
 
@@ -3908,3 +3888,2471 @@ msgstr "Reopen after exit"
 
 msgid "終了処理中"
 msgstr "Exiting"
+
+msgid "64 bit アプリには win64 の実行環境を選んでください。"
+msgstr "Choose a win64 environment for a 64-bit app."
+
+msgid "共有にはアプリ専用のフォルダーを選択してください。"
+msgstr "Choose a folder dedicated to this app for sharing."
+
+msgid "管理フォルダー内では各環境の C ドライブにあるアプリだけを起動できます。"
+msgstr "Within WinHarbor’s managed folders, you can only run apps on an environment’s C drive."
+
+msgid "別の環境の C ドライブにあるアプリは共有できません。"
+msgstr "You can’t share an app on another environment’s C drive."
+
+msgid "このパスは登録済みです。アプリ設定から実行環境を変更できます。"
+msgstr "This path is already registered. You can change the environment in App settings."
+
+msgid "このアプリは保存先の環境を使用してください。"
+msgstr "Use the environment where this app is stored."
+
+msgid "ゲーム用 DirectX は 64 bit 環境に登録した EXE に設定できます。"
+msgstr "DirectX for games is available for EXE files registered in a 64-bit environment."
+
+msgid "タイトルバーの設定はアプリ本体の EXE を選んでください。"
+msgstr "Select the app’s main EXE to adjust its title bar."
+
+msgid "確認中にアプリの設定が変更されました。もう一度開いてください。"
+msgstr "The app settings changed during the check. Reopen them and try again."
+
+msgid "確認中にアプリ本体が変更されました。もう一度選んでください。"
+msgstr "The app’s executable changed during the check. Select it again."
+
+msgid "このフォルダーは既に別の環境で共有されています。"
+msgstr "This folder is already shared with another environment."
+
+msgid "別の操作で登録が変更されました。もう一度開いてください。"
+msgstr "Another operation changed this entry. Reopen it and try again."
+
+msgid "確認中にアプリが変わりました。もう一度選んでください。"
+msgstr "The app changed during the check. Select it again."
+
+msgid "元の場所にアクセスできません。接続やアクセス権を確認してください。"
+msgstr "Can’t access the original location. Check the connection and permissions."
+
+msgid "元の場所にアプリがあります。一覧から開き直してください。"
+msgstr "The app is still in its original location. Open it again from the app list."
+
+msgid "アプリが終了してから場所を変更してください。"
+msgstr "Close the app before changing its location."
+
+msgid "このアプリは既に登録されています。一覧から開いてください。"
+msgstr "This app is already registered. Open it from the app list."
+
+msgid "メニューから削除しました"
+msgstr "Removed from the menu"
+
+msgid "メニューに追加しました"
+msgstr "Added to the menu"
+
+msgid "アプリかファイルの設定が変わりました。もう一度選び直してください。"
+msgstr "The app or file settings changed. Make your selection again."
+
+msgid "検索したアプリが変更されました。もう一度アプリを探してください。"
+msgstr "The app found in the search has changed. Search for apps again."
+
+#, python-brace-format
+msgid "{0} を検索できませんでした。{1}"
+msgstr "Couldn’t search {0}. {1}"
+
+msgid "先にこの実行環境を初期化してください。"
+msgstr "Initialize this environment first."
+
+#, python-brace-format
+msgid "{0} の候補を一部読み取れませんでした。{1}"
+msgstr "Couldn’t read some of the results in {0}. {1}"
+
+msgid "検索対象が多すぎます。必要なアプリの .exe を直接選んでください。"
+msgstr "Too many items to search. Select the app’s .exe file directly."
+
+msgid "この ZIP に起動できる Windows アプリが見つかりません。"
+msgstr "No Windows apps that WinHarbor can run were found in this ZIP."
+
+msgid "候補が複数あります。portable info で確認し、--exe でアプリ本体を指定してください。"
+msgstr "There are several candidates. Review them with portable info and specify the main executable with --exe."
+
+msgid "選択された実行ファイルは ZIP 内の候補にありません。"
+msgstr "The selected executable isn’t among the candidates in the ZIP."
+
+msgid "2 GiB を超える ZIP は展開できません。"
+msgstr "WinHarbor can’t extract ZIP files larger than 2 GiB."
+
+msgid "ZIP の末尾を読み取れません。ダウンロードが完了しているか確認してください。"
+msgstr "Can’t read the end of the ZIP. Check that the download is complete."
+
+msgid "分割 ZIP、ZIP64、自己解凍形式、または破損した ZIP は開けません。"
+msgstr "WinHarbor can’t open split, ZIP64, self-extracting or damaged ZIP files."
+
+msgid "ZIP のファイル一覧が大きすぎます。"
+msgstr "The ZIP file list is too large."
+
+msgid "大きな ZIP は自動で検索できません。ファイルを直接選んでください。"
+msgstr "This ZIP is too large to scan automatically. Select the file directly."
+
+msgid "ZIP のファイル一覧を読み取れません。"
+msgstr "Can’t read the ZIP file list."
+
+msgid "ZIP のファイル一覧の件数が一致しません。"
+msgstr "The entry count in the ZIP file list doesn’t match."
+
+msgid "このパソコンにある .zip ファイルを選んでください。"
+msgstr "Choose a local .zip file."
+
+msgid "ZIP を読み取れません。ファイルの破損や圧縮形式を確認してください。"
+msgstr "Can’t read the ZIP. Check for damage and verify the compression format."
+
+msgid "ZIP に Windows で安全に展開できないパスがあります。"
+msgstr "The ZIP contains a path that can’t be safely extracted on Windows."
+
+msgid "リンクや特殊ファイルを含む ZIP は展開できません。"
+msgstr "WinHarbor can’t extract ZIP files that contain links or special files."
+
+msgid "暗号化されていない通常の ZIP（保存または Deflate）を選んでください。"
+msgstr "Select an unencrypted ZIP that uses the Store or Deflate method."
+
+msgid "Windows のアプリパッケージは ZIP として追加できません。"
+msgstr "Windows app packages can’t be added as ZIP files."
+
+msgid "ZIP 内に同じ名前のファイルやフォルダーがあります。"
+msgstr "The ZIP contains duplicate file or folder names."
+
+msgid "展開後に 4 GiB を超える ZIP は追加できません。"
+msgstr "WinHarbor can’t add a ZIP that expands to more than 4 GiB."
+
+msgid "ZIP 内のファイルとフォルダーが多すぎます。"
+msgstr "The ZIP contains too many files and folders."
+
+msgid "ZIP の保存場所を確認できません。"
+msgstr "Can’t verify the ZIP file’s location."
+
+msgid "ZIP 内の実行ファイルが多すぎます。"
+msgstr "The ZIP contains too many executables."
+
+#, python-brace-format
+msgid "アプリを展開中… {0}%"
+msgstr "Extracting the app… {0}%"
+
+msgid "ZIP 内のファイルサイズが一致しません。"
+msgstr "A file size in the ZIP doesn’t match."
+
+msgid "Windows アプリを選ぶには PyGObject（python3-gi）が必要です。"
+msgstr "Choosing a Windows app requires PyGObject (python3-gi)."
+
+msgid "リンクを受け取るアプリが変更されています。アプリ設定で連携先を確認してください。"
+msgstr "The app that receives links has changed. Check the link destination in App settings."
+
+msgid "対象の Windows アプリを開いたまま、ログインをやり直してください。"
+msgstr "Keep the Windows app open and sign in again."
+
+msgid "リンクを渡せませんでした。対象のアプリからもう一度お試しください。"
+msgstr "Couldn’t send the link. Try again from the app."
+
+msgid "このアプリに対応するログイン用リンクの登録が見つかりません。"
+msgstr "No sign-in links are registered for this app."
+
+msgid "リンクの受け取り後にアプリを表示できませんでした。"
+msgstr "Couldn’t bring the app to the foreground after it received the link."
+
+msgid "この種類のリンクを開くアプリがありません。"
+msgstr "No app is available to open this type of link."
+
+msgid "Claude のリンクを確認できません。アプリからログインをやり直してください。"
+msgstr "Can’t verify the Claude link. Sign in again from the app."
+
+msgid "Windows 版 Claude を開いたまま、もう一度ログインしてください。"
+msgstr "Keep Claude for Windows open and sign in again."
+
+msgid "Claude に戻れませんでした。WinHarbor の Claude の設定を確認してください。"
+msgstr "Couldn’t return to Claude. Check the Claude settings in WinHarbor."
+
+msgid "Claude のファイルが署名済みの内容と異なるため、ログインを中止しました。"
+msgstr "Sign-in stopped because the Claude files differ from the signed files."
+
+msgid "Windows 版 Claude が残っている実行環境を指定してください。"
+msgstr "Specify an environment that still has Claude for Windows installed."
+
+msgid "使用できる Windows 環境に Claude が見つかりません。"
+msgstr "Claude wasn’t found in any available Windows environment."
+
+msgid "複数の Windows 版 Claude が開いています。ログインするアプリだけを開いてください。"
+msgstr "Multiple copies of Claude for Windows are running. Close all except the one you want to sign in to."
+
+msgid "この種類のリンクを開くアプリがありません。通常のリンクには元の Claude が必要です。"
+msgstr "No app can open this type of link. Regular links require the original Claude app."
+
+msgid "WinHarbor の Claude の設定で、ブラウザーからのログインを有効にしてください。"
+msgstr "Enable browser sign-in in WinHarbor’s Claude settings."
+
+msgid "保存したファイルセットを開く"
+msgstr "Open a saved file set"
+
+#, python-brace-format
+msgid "アプリ {0}"
+msgstr "App {0}"
+
+msgid "Wine 11.0（Ubuntu 24.04）"
+msgstr "Wine 11.0 (Ubuntu 24.04)"
+
+msgid "Wine 11.0（Kron4ek 版）"
+msgstr "Wine 11.0 (Kron4ek build)"
+
+msgid "日本語フォント（Noto CJK）"
+msgstr "Japanese fonts (Noto CJK)"
+
+msgid "日本語フォント（IPA）"
+msgstr "Japanese fonts (IPA)"
+
+msgid "署名検証（osslsigncode 2.16）"
+msgstr "Signature verification (osslsigncode 2.16)"
+
+msgid "GPU の確認（vulkaninfo）"
+msgstr "GPU detection (vulkaninfo)"
+
+msgid "Resolve 用 Microsoft Universal C Runtime"
+msgstr "Microsoft Universal C Runtime for Resolve"
+
+msgid "DaVinci Resolve 用 NVIDIA 連携"
+msgstr "NVIDIA support for DaVinci Resolve"
+
+msgid "DXVK 3.2.1 と VKD3D-Proton 3.2"
+msgstr "DXVK 3.2.1 and VKD3D-Proton 3.2"
+
+msgid "仮想 TPM 2.0（Ubuntu 24.04）"
+msgstr "Virtual TPM 2.0 (Ubuntu 24.04)"
+
+msgid "確認できないダウンロード先への転送を中止しました。"
+msgstr "Blocked a redirect to an unverified download location."
+
+#, python-brace-format
+msgid "配布ファイルがありません: {0}"
+msgstr "Distribution file missing — {0}"
+
+#, python-brace-format
+msgid "{0} を取得できませんでした。接続先と通信を確認してください（{1}）。"
+msgstr "Couldn’t download {0}. Check the download URL and your connection ({1})."
+
+#, python-brace-format
+msgid "{0} のサイズまたは転送時間が上限を超えました。"
+msgstr "{0} exceeded the size or transfer time limit."
+
+#, python-brace-format
+msgid "{0} のサイズまたは SHA-256 が一致しません。導入を中止しました。"
+msgstr "Installation stopped because the size or SHA-256 checksum of {0} doesn’t match."
+
+msgid "展開ツールのライブラリが一致しません。"
+msgstr "The extraction tool’s library doesn’t match."
+
+msgid "配布アーカイブの展開先が不正です。"
+msgstr "The package archive specifies an invalid extraction path."
+
+msgid "配布アーカイブに予期しない項目があります。"
+msgstr "The package archive contains an unexpected entry."
+
+msgid "Wine のリンク先を確認できません。"
+msgstr "Can’t verify the target of the Wine link."
+
+#, python-brace-format
+msgid "ファイルが見つからないか、リンクに置き換わっています: {0}"
+msgstr "This file is missing or has been replaced by a link — {0}"
+
+#, python-brace-format
+msgid "{0} の内容が変わりました。実行を中止します。"
+msgstr "{0} has changed. WinHarbor stopped the launch."
+
+msgid "署名の検証に必要な Linux の CA 証明書がありません。"
+msgstr "The Linux CA certificates needed to verify the signature are missing."
+
+msgid "「ランタイム」で署名検証を準備してください（component install signatures）。"
+msgstr "Set up signature verification in Runtimes (component install signatures)."
+
+msgid "署名の検証がタイムアウトしました。証明書の失効確認先への接続を確認してください。"
+msgstr "Signature verification timed out. Check your connection to the certificate revocation service."
+
+#, python-brace-format
+msgid "{0} の署名・内容・証明書を検証できませんでした。処理を中止しました。公式の配布元、CA 証明書、失効確認先への通信を確認してください。"
+msgstr "Couldn’t verify the signature, contents or certificate for {0}. WinHarbor stopped the operation. Check the official download source, CA certificates and connection to the certificate revocation service."
+
+msgid "この追加機能の配布物は x86_64 Linux 用です。"
+msgstr "This component is built for x86_64 Linux."
+
+msgid "この Wine には glibc が必要です。"
+msgstr "This Wine build requires glibc."
+
+msgid "この追加機能の自動インストールには Ubuntu 24.04 が必要です。"
+msgstr "Automatic installation of this component requires Ubuntu 24.04."
+
+msgid "この配布形式には dpkg-deb が必要です。"
+msgstr "This package format requires dpkg-deb."
+
+msgid "32 bit 用のライブラリがないため、自動で準備できません。Ubuntu では i386 を有効にし、libc6:i386 などの 32 bit 用ライブラリを追加してください。"
+msgstr "Automatic setup requires 32-bit libraries. On Ubuntu, enable i386 and install 32-bit libraries such as libc6:i386."
+
+msgid "展開用の zstd が必要です。"
+msgstr "Extraction requires zstd."
+
+msgid "展開した配布物の内容が一致しません。"
+msgstr "The extracted package contents don’t match."
+
+msgid "仮想 TPM のライブラリのリンクが一致しません。"
+msgstr "The virtual TPM library links don’t match."
+
+msgid "Wine 11.0 を確認できませんでした。"
+msgstr "Couldn’t verify Wine 11.0."
+
+#, python-brace-format
+msgid "既存のフォルダーを保護するため中止しました: {0}"
+msgstr "Stopped to protect an existing folder — {0}"
+
+msgid "保存済みのファイルが見つかりません。もう一度準備してください。"
+msgstr "A saved file is missing. Run setup again."
+
+#, python-brace-format
+msgid "作業用に約 {0} MB の空き容量が必要です。"
+msgstr "About {0} MB of free space is needed for temporary files."
+
+#, python-brace-format
+msgid "{0} を検査中… {1}%"
+msgstr "Checking {0}… {1}%"
+
+#, python-brace-format
+msgid "{0} を取得中… {1}%"
+msgstr "Downloading {0}… {1}%"
+
+#, python-brace-format
+msgid "SHA-256 一致 · {0} を展開中…"
+msgstr "SHA-256 verified · Extracting {0}…"
+
+#, python-brace-format
+msgid "{0} は別の画面で準備中です。"
+msgstr "Another window is setting up {0}."
+
+#, python-brace-format
+msgid "{0} の展開に失敗しました。既存の環境は変更していません。"
+msgstr "Couldn’t extract {0}. Your existing environment is unchanged."
+
+msgid "インストール先のパスに改行やタブは使えません。"
+msgstr "The installation path can’t contain line breaks or tabs."
+
+msgid "アプリメニューの検査が時間内に終わりませんでした。"
+msgstr "The app menu check timed out."
+
+msgid "ブラウザーとの連携設定の記録を確認できません。"
+msgstr "Can’t verify the saved browser integration settings."
+
+#, python-brace-format
+msgid "通常のファイルではないため、変更せずに中止しました。\n{0}"
+msgstr "This isn’t a regular file. WinHarbor left it unchanged.\n{0}"
+
+#, python-brace-format
+msgid "ファイルが大きすぎるため、変更せずに中止しました。\n{0}"
+msgstr "This file is too large. WinHarbor left it unchanged.\n{0}"
+
+msgid "確認中にファイルが変更されました。もう一度お試しください。"
+msgstr "The file changed during the check. Try again."
+
+msgid "読み込み中にファイルが変更されました。もう一度お試しください。"
+msgstr "The file changed while it was being read. Try again."
+
+#, python-brace-format
+msgid "インストール記録を読み取れません。ファイルを確認してください。\n{0}"
+msgstr "Can’t read the installation record. Check this file.\n{0}"
+
+msgid "インストール記録を確認できません。"
+msgstr "Can’t verify the installation record."
+
+msgid "インストール記録のファイル情報が壊れています。"
+msgstr "The file information in the installation record is damaged."
+
+msgid "アプリのアイコンの記録を確認できません。"
+msgstr "Can’t verify the saved app icon information."
+
+msgid "ファイルマネージャーの設定を確認できません。"
+msgstr "Can’t verify the file manager settings."
+
+msgid "複数ファイルを開くアプリの設定を確認できません。"
+msgstr "Can’t verify the settings for opening multiple files in one app."
+
+msgid "文書を開くアプリの設定を確認できません。"
+msgstr "Can’t verify the settings for opening documents."
+
+msgid "アプリのリンク設定の記録を確認できません。"
+msgstr "Can’t verify the saved app link settings."
+
+#, python-brace-format
+msgid "既存または変更済みのファイルを保護するため中止しました: {0}"
+msgstr "Stopped to protect an existing or modified file — {0}"
+
+msgid "インストール記録が大きすぎるため、変更を中止しました。"
+msgstr "The installation record is too large. No changes were made."
+
+msgid "インストール記録が見つかりません。"
+msgstr "The installation record is missing."
+
+#, python-brace-format
+msgid "別の操作でファイルが変更されました。もう一度お試しください。\n{0}"
+msgstr "Another operation changed this file. Try again.\n{0}"
+
+msgid "既定のアプリが変更されました。もう一度お試しください。"
+msgstr "The default app changed. Try again."
+
+msgid "インストール記録が変更されました。もう一度お試しください。"
+msgstr "The installation record changed. Try again."
+
+msgid "インストール中に別の操作でファイルが変更されました。"
+msgstr "Another operation changed the file during installation."
+
+#, python-brace-format
+msgid "変更をすべて元に戻せませんでした。{0}"
+msgstr "Couldn’t undo all the changes. {0}"
+
+msgid "先に WinHarbor をアプリメニューに追加してください。"
+msgstr "Add WinHarbor to the app menu first."
+
+msgid "同じセットのショートカットが既にあります。"
+msgstr "A shortcut for this file set already exists."
+
+msgid "アイコンの保存先に改行やタブは使えません。"
+msgstr "The icon path can’t contain line breaks or tabs."
+
+msgid "文書を開くアプリのメニューが見つかりません。"
+msgstr "The menu entry for opening documents is missing."
+
+msgid "現在のインストールを確認できません。WinHarbor を更新してください。"
+msgstr "Can’t verify the current installation. Update WinHarbor."
+
+msgid "文書を開くにはアプリをメニューに登録してください。"
+msgstr "Add the app to the menu to open documents with it."
+
+msgid "メニューに追加する前に、この版の WinHarbor をインストールしてください。"
+msgstr "Install this version of WinHarbor before adding it to the menu."
+
+msgid "インストーラーで文書を開く設定にはできません。アプリ本体を登録してください。"
+msgstr "An installer can’t open documents. Register the app’s main executable."
+
+msgid "まとめて開くファイルの種類を選択してください。"
+msgstr "Choose which file types to open together."
+
+msgid "MIME キャッシュを更新できません。desktop-file-utils を確認してください。"
+msgstr "Can’t update the MIME cache. Check that desktop-file-utils is installed."
+
+#, python-brace-format
+msgid "MIME キャッシュを更新できませんでした: {0}"
+msgstr "Couldn’t update the MIME cache — {0}"
+
+msgid "ブラウザーと連携するには PyGObject（python3-gi）が必要です。"
+msgstr "Browser integration requires PyGObject (python3-gi)."
+
+msgid "元のアプリにリンクを渡せないため、設定を変更しませんでした。"
+msgstr "The settings are unchanged because links can’t be sent to the original app."
+
+msgid "リンクの既定アプリを確認できません。xdg-utils を確認してください。"
+msgstr "Can’t determine the default app for links. Check that xdg-utils is installed."
+
+msgid "リンクを開くアプリを特定できません。"
+msgstr "Can’t identify the app that opens these links."
+
+msgid "次の起動から自動で切り替えます"
+msgstr "Automatic switching starts the next time you open the app"
+
+msgid "戻り先が変わりました。アプリを終了し、開き直してください。"
+msgstr "The return destination changed. Close and reopen the app."
+
+msgid "ブラウザーが別のアプリを記憶しています。いったん連携を解除し、普段使うアプリを確認してから自動切り替えを設定してください。"
+msgstr "Your browser remembers a different app. Disconnect the integration, check which app you normally use, then set up automatic switching again."
+
+msgid "ログイン用リンクを Windows 版に渡しました。ログイン結果はアプリで確認してください。"
+msgstr "The sign-in link was sent to the Windows app. Check the app to see if you’re signed in."
+
+msgid "ブラウザーの保存済みの選択も切り替えました"
+msgstr "The saved choice in your browser was also updated"
+
+msgid "WinHarbor で受け取れます。確認が出たら WinHarbor を選んでください。"
+msgstr "WinHarbor can receive links. Select WinHarbor if prompted."
+
+msgid "リンクを渡しましたが、表示用の状態を更新できませんでした。"
+msgstr "The link was sent, but the displayed status couldn’t be updated."
+
+msgid "WinHarbor を自分のアカウントにインストールしてから設定してください。"
+msgstr "Install WinHarbor for your user account before changing this setting."
+
+msgid "デスクトップの設定が優先されたため、変更を取り消しました。"
+msgstr "Your desktop settings took precedence, so WinHarbor undid the change."
+
+msgid "このリンクは設定済みです。切り替える前に、現在の設定を解除してください。"
+msgstr "This link is already configured. Disconnect it before switching apps."
+
+msgid "連携先が変わりました。もう一度アプリを開いてください。"
+msgstr "The linked app changed. Open the app again."
+
+msgid "このリンクはアプリごとの自動切り替えを使っています。"
+msgstr "This link switches automatically based on which app is running."
+
+msgid "リンクの設定が変わっています。一度解除してから設定し直してください。"
+msgstr "The link settings changed. Disconnect the link and set it up again."
+
+#, python-format
+msgid "ショートカットを変更せずに残しました: %s"
+msgstr "Left the shortcut unchanged — %s"
+
+msgid "テキストの候補に追加するには --open-with も指定してください。"
+msgstr "Also specify --open-with to add WinHarbor as an option for text files."
+
+msgid "ZIP の候補に追加するには --open-with も指定してください。"
+msgstr "Also specify --open-with to add WinHarbor as an option for ZIP files."
+
+msgid "直接起動を使うには --open-with で候補に追加してください。"
+msgstr "Use --open-with to add WinHarbor as an option before enabling direct launch."
+
+msgid "このユーザーのインストール記録がありません。"
+msgstr "There’s no installation record for this user."
+
+msgid "ブラウザーと連携中の Windows アプリを終了してから、もう一度更新してください。"
+msgstr "Close the Windows apps connected to your browser and try updating again."
+
+msgid "個人用の WinHarbor がインストールされています。先に個人用の登録を解除してください。"
+msgstr "A per-user copy of WinHarbor is installed. Remove its registration first."
+
+msgid "make build の後、dist/winharbor install を実行してください。"
+msgstr "Run make build, then run dist/winharbor install."
+
+msgid "インストール完了（右クリックの候補も登録）"
+msgstr "Installed and added to the Open With menu"
+
+msgid "インストール完了（メニュー登録）"
+msgstr "Installed and added to the app menu"
+
+msgid "アンインストール完了（環境と設定は保持）"
+msgstr "Uninstalled. Your environments and settings have been kept."
+
+msgid "Wine で MSIX の署名を確認できませんでした（0x800B0003）。ダウンロード済みの署名付き Win32 パッケージは WinHarbor で直接検証できます。"
+msgstr "Wine couldn’t verify the MSIX signature (0x800B0003). WinHarbor can directly verify a signed Win32 package you’ve already downloaded."
+
+msgid "このセットアップは MSIX を取得して Windows に登録します。Wine で署名形式を確認できない場合は、取得済みの MSIX を直接検証するか Linux 版を開いてください。"
+msgstr "This installer downloads an MSIX and registers it with Windows. If Wine can’t verify the signature format, verify the downloaded MSIX directly or open the Linux version."
+
+msgid "このアプリで使う Wine Mono が見つかりません。「依存ソフトと導入履歴」から同じ環境に追加できます。対応するのは .NET Framework 用アプリの一部です。"
+msgstr "This app needs Wine Mono. Add it to the same environment in Dependencies and history. Wine Mono supports some .NET Framework apps."
+
+msgid "LINE の軽量インストーラーは Wine のシステムファイルの署名を確認できず、途中で終了することがあります。公式の本体入り版をお試しください。"
+msgstr "The small LINE installer may quit early if it can’t verify the signatures on Wine system files. Try the official full installer."
+
+msgid "Xbox PC アプリは Microsoft Store とゲーム サービスを使うため、Windows が必要です。別途入手したゲームは「ゲーム」の「PC 版を探す」から開けます。"
+msgstr "The Xbox PC app requires Windows because it uses Microsoft Store and Gaming Services. Open games you obtained separately under Games → Find PC versions."
+
+msgid "MSIX を使うセットアップです。取得済みのファイルを直接開き、署名と対応形式を確認できます。"
+msgstr "This installer uses MSIX. Open the downloaded file directly to check its signature and whether the format is supported."
+
+msgid "署名を確認できません。検証を無効にせず、配布元と証明書を確認してください。"
+msgstr "Can’t verify the signature. Keep verification enabled and check the source and certificate."
+
+msgid "Electron が出力先を開けません。Wine 11 の環境でアプリ本体の EXE を開いてください。"
+msgstr "Electron can’t open its output stream. Open the app’s main EXE in a Wine 11 environment."
+
+msgid "この Windows API を使うには、新しい Wine が必要な場合があります。Wine 11 の環境を試してください。"
+msgstr "This Windows API may require a newer version of Wine. Try a Wine 11 environment."
+
+msgid "アプリの起動に必要な bubblewrap が動作しませんでした。ログでアクセス権やユーザー名前空間に関するエラーを確認してください。"
+msgstr "The app needs bubblewrap to start, but bubblewrap failed. Check the log for permission or user namespace errors."
+
+msgid "Vulkan の描画先を確認できませんでした。GPU ドライバーと、X11 または Xwayland で GLX が使えるかを確認してください。ゲーム用 DirectX をオフにして試すこともできます。"
+msgstr "Couldn’t verify the Vulkan display surface. Check the GPU driver and GLX support on X11 or Xwayland. You can also try turning off DirectX for games."
+
+msgid "Vulkan の処理に失敗しました。GPU ドライバーとゲーム用 DirectX の設定を確認してください。"
+msgstr "A Vulkan operation failed. Check the GPU driver and the DirectX for games setting."
+
+msgid "OpenGL を初期化できませんでした。GPU ドライバーと OpenGL・EGL のライブラリを確認してください。"
+msgstr "Couldn’t initialize OpenGL. Check the GPU driver and the OpenGL and EGL libraries."
+
+msgid "アプリが使用できる機器を検出できませんでした。ログで対象の機器と必要なドライバーを確認してください。"
+msgstr "No compatible device was detected. Check the log for details about the device and required drivers."
+
+msgid "32 bit アプリを実行するための Wine の部品が見つかりません。32 bit 対応の Wine を選んでください。"
+msgstr "Wine is missing components needed to run 32-bit apps. Choose a Wine build with 32-bit support."
+
+msgid "Wine が kernel32.dll を読み込めませんでした。使用中の Wine と実行環境の設定を確認してください。"
+msgstr "Wine couldn’t load kernel32.dll. Check the Wine build and environment settings."
+
+msgid "画面に接続できません。X11 または Xwayland のあるデスクトップで起動してください。"
+msgstr "Can’t connect to the display. Start WinHarbor on a desktop with X11 or Xwayland."
+
+msgid "WebView2 を必要とするアプリです。Wine では埋め込みブラウザーが動作しない場合があります。"
+msgstr "This app requires WebView2. Its embedded browser may not work in Wine."
+
+msgid ".NET が必要です。製品が指定する種類・版・ビット数を確認し、同じ環境に導入してください。"
+msgstr "This app needs .NET. Check which edition, version and architecture it requires and install them in the same environment."
+
+#, python-brace-format
+msgid "{0} を読み込めません。ゲーム用 DirectX の追加前に起動したアプリがある場合は、作業を保存してこの環境の全アプリを閉じ、再度起動してください。"
+msgstr "Can’t load {0}. If any apps were running before you added DirectX for games, save your work, close all apps in this environment and try again."
+
+#, python-brace-format
+msgid "{0} がありません。同じ環境に製品指定の Visual C++ 再頒布可能パッケージを導入してください。"
+msgstr "{0} is missing. Install the Visual C++ Redistributable required by the app in the same environment."
+
+#, python-brace-format
+msgid "{0} がありません。アプリの配布ファイル一式と、同じ環境に導入した依存ソフトを確認してください。"
+msgstr "{0} is missing. Check that you have all the app’s files and that its dependencies are installed in the same environment."
+
+msgid "DLL または実行ファイルの形式が合いません。32 bit / 64 bit の組み合わせを確認してください。"
+msgstr "The DLL or executable format is incompatible. Check that the 32-bit and 64-bit versions match."
+
+msgid "保存先の空き容量が不足しています。"
+msgstr "There’s not enough free space at the destination."
+
+msgid "アプリがファイルの署名を確認できませんでした。Wine のシステムファイルを指定された場合は、アプリがこの環境に対応していない可能性があります。"
+msgstr "The app couldn’t verify a file signature. If it identified a Wine system file, the app may be incompatible with this environment."
+
+msgid "配布元が本体入りのインストーラーを提供している場合は、そちらも試せます。"
+msgstr " If the publisher offers a full installer, you can also try that version."
+
+msgid "ゲーム一覧に表示"
+msgstr "Show in Games"
+
+msgid "ゲーム用の保存先を開く"
+msgstr "Open the game’s save folder"
+
+msgid "確認したセットアップと Discord 本体の版が一致しません。"
+msgstr "The verified installer and the installed Discord app have different versions."
+
+msgid "Discord のフォルダーに多数のファイルがあります。インストール先を確認してください。"
+msgstr "The Discord folder contains many files. Check the installation location."
+
+msgid "Discord 公式の Windows 版 DiscordSetup.exe を選んでください。"
+msgstr "Select the official DiscordSetup.exe for Windows from Discord."
+
+msgid "このサイズの Discord セットアップには対応していません。"
+msgstr "This Discord installer size isn’t supported."
+
+msgid "Discord 公式のセットアップを確認できません。ファイル名だけでは判定できません。"
+msgstr "Can’t verify the official Discord installer from the file name alone."
+
+msgid "Discord 専用の環境で Wine 11.0 を確認できません。ランタイムを確認してください。"
+msgstr "Can’t verify Wine 11.0 in the dedicated Discord environment. Check the runtime."
+
+msgid "Discord Inc. の署名を確認できないため、中止しました。"
+msgstr "Setup stopped because the Discord Inc. signature couldn’t be verified."
+
+msgid "専用の環境が変更されました。もう一度開いてください。"
+msgstr "The dedicated environment changed. Reopen it and try again."
+
+msgid "インストールが完了しませんでした。実行状況でログを確認してください。"
+msgstr "Installation didn’t finish. Check the log in Activity."
+
+msgid "Windows 版 Discord の準備には Wine 11.0 が必要です。"
+msgstr "Setting up Discord for Windows requires Wine 11.0."
+
+msgid "Discord が使う部品を追加中…"
+msgstr "Adding components for Discord…"
+
+msgid "Discord のファイルが残っています。上書きせずに中止しました。"
+msgstr "Setup stopped to avoid overwriting existing Discord files."
+
+msgid "既存のショートカットを保護するため、中止しました。"
+msgstr "Setup stopped to protect an existing shortcut."
+
+msgid "Discord のインストール先が見つかりません。実行状況でログを確認してください。"
+msgstr "Couldn’t find the Discord installation folder. Check the log in Activity."
+
+msgid "Discord の本体を特定できません。インストール先を確認してください。"
+msgstr "Can’t identify the main Discord executable. Check the installation location."
+
+msgid "Discord の構成ファイルが不足しているか、リンクに変わりました。"
+msgstr "Discord files are missing or have been replaced by links."
+
+msgid "Windows 版 Discord の 64 bit 用インストーラーを選んでください。"
+msgstr "Select Discord’s 64-bit Windows installer."
+
+msgid "セットアップを確認中…"
+msgstr "Checking the installer…"
+
+msgid "ファイルが変更されました。もう一度開いてください。"
+msgstr "The file changed. Open it again."
+
+msgid "セットアップが変更されました。もう一度開いてください。"
+msgstr "The installer changed. Open it again."
+
+msgid "Discord Inc. の署名を確認中…"
+msgstr "Verifying the Discord Inc. signature…"
+
+msgid "この版の初回更新には未対応です。通常の追加をお試しください。"
+msgstr "WinHarbor can’t prepare the initial update for this version. Try the standard setup."
+
+msgid "Windows 版 Discord をインストール中…"
+msgstr "Installing Discord for Windows…"
+
+msgid "Discord 本体を確認中…"
+msgstr "Checking the installed Discord app…"
+
+msgid "Windows 版 Discord は追加済みです。アプリ一覧から起動してください。"
+msgstr "Discord for Windows is already installed. Open it from the app list."
+
+msgid "別の画面で Discord を準備中です。完了までお待ちください。"
+msgstr "Discord is being set up in another window. Wait for setup to finish."
+
+#, python-brace-format
+msgid "Discord 公式から更新用のファイルを取得します（{0:.1f} MB）。どの更新を使うかは Discord が決めます。"
+msgstr "WinHarbor will download update files from Discord ({0:.1f} MB). Discord decides which updates to use."
+
+#, python-brace-format
+msgid "初回更新のファイルを準備中… {0}%"
+msgstr "Preparing the initial update files… {0}%"
+
+#, python-brace-format
+msgid "Discord の初回更新を準備できませんでした（{0}）。初回更新の準備をオフにして追加することもできます。\n{1}"
+msgstr "Couldn’t prepare the initial Discord update ({0}). You can also turn off initial update preparation and add Discord again.\n{1}"
+
+msgid "Discord の更新先がリンクに変わりました。"
+msgstr "The Discord update destination has been replaced by a link."
+
+#, python-brace-format
+msgid "[WinHarbor] 測定用ライブラリの一時保存先を使えません。{0}"
+msgstr "[WinHarbor] Can’t use the temporary folder for the benchmark library. {0}"
+
+msgid "直接 I/O 用のライブラリを読み込めません。/tmp またはキャッシュの場所と権限を確認してください。"
+msgstr "Can’t load the direct I/O library. Check the location and permissions of /tmp or the cache folder."
+
+msgid "[WinHarbor] この版では測定値にメモリーの速度が含まれる場合があります。"
+msgstr "[WinHarbor] Results for this version may include memory speed."
+
+msgid "[WinHarbor] 付属の DiskSpd を確認できないため、直接 I/O を使用しません。"
+msgstr "[WinHarbor] Direct I/O is disabled because the bundled DiskSpd couldn’t be verified."
+
+msgid "直接 I/O を使うにはビルド済みの WinHarbor から起動してください。"
+msgstr "To use direct I/O, start the app from a built copy of WinHarbor."
+
+msgid "[WinHarbor] CrystalDiskMark の測定用ファイルに直接 I/O を要求します。"
+msgstr "[WinHarbor] Requesting direct I/O for the CrystalDiskMark test file."
+
+msgid "メモリー上のドライブで測定しました。SSD や HDD の速度を調べるには、測定先を変更してください。"
+msgstr "The benchmark ran on a drive in memory. Select a different drive to measure SSD or HDD speed."
+
+msgid "直接 I/O での読み書きを確認できません。今回の測定値は使用しないでください。"
+msgstr "Can’t verify direct I/O reads and writes. Discard these results."
+
+#, python-brace-format
+msgid "終了値 {0} は CrystalDiskMark の画面を閉じたときにも記録されます。この値だけでは、起動や測定が失敗したかどうかは分かりません。"
+msgstr "Exit code {0} can also appear when you close CrystalDiskMark. The code alone doesn’t tell you whether startup or the benchmark failed."
+
+msgid "アプリ本体"
+msgstr "Main executable"
+
+msgid "フォルダーを選択してください。"
+msgstr "Choose a folder."
+
+msgid "追加したフォルダーの記録を確認できません。"
+msgstr "Can’t verify the saved folder entry."
+
+msgid "選択したフォルダーの場所を確認できません。"
+msgstr "Can’t verify the selected folder’s location."
+
+msgid "ホーム全体を表示するには「ホームを H ドライブに表示」を使ってください。"
+msgstr "Use “Show Home as drive H:” to make your entire home folder available."
+
+msgid "パソコン内の作業フォルダーを選んでください。"
+msgstr "Choose a local working folder."
+
+msgid "フォルダーが変更されました。もう一度選択してください。"
+msgstr "The folder changed. Select it again."
+
+msgid "以前の割り当てが残っています。一覧から外して、もう一度追加してください。"
+msgstr "An earlier mapping is still present. Remove it from the list and add it again."
+
+msgid "追加中にフォルダーの場所が変わりました。"
+msgstr "The folder moved while it was being added."
+
+msgid "使用できるドライブがありません。使わないフォルダーを一覧から外してください。"
+msgstr "No drive letters are available. Remove an unused folder from the list."
+
+msgid "一覧で確認したドライブ名を指定してください（例 P:）。"
+msgstr "Enter a drive letter from the list (for example, P:)."
+
+msgid "フォルダーの登録が見つからないか、内容が変わりました。もう一度確認してください。"
+msgstr "The folder entry is missing or has changed. Check it again."
+
+#, python-brace-format
+msgid "{0} ドライブの表示を解除しました。ファイルは元の場所にあります。"
+msgstr "Drive {0} is no longer mapped. Your files are still in their original location."
+
+msgid "WinHarbor の一覧から外しました。変更されたドライブには触れていません。"
+msgstr "Removed from WinHarbor’s list. The modified drive is unchanged."
+
+#, python-brace-format
+msgid "環境の中にマウントされた場所があります。先に解除してください: {0}"
+msgstr "Unmount this location inside the environment first — {0}"
+
+msgid "マウント情報を確認できないため、完全削除を中止しました。"
+msgstr "Permanent deletion stopped because the mount information couldn’t be verified."
+
+msgid "環境は win64 / win32 と win10 / win11 の組み合わせで指定してください。"
+msgstr "Specify win64 or win32 together with win10 or win11."
+
+msgid "システムの Wine は登録解除できません。"
+msgstr "The system Wine installation can’t be unregistered."
+
+msgid "削除済みの環境を含め、このランタイムを参照する環境があります。"
+msgstr "An environment still references this runtime. Check deleted environments too."
+
+msgid "この Wine では「64 bit」を選んでください。32 bit のアプリも同じ環境で使えます。"
+msgstr "Select “64 bit” for this Wine build. You can also run 32-bit apps in the same environment."
+
+msgid "アプリごとに分ける設定です。先に標準の実行環境を選択してください。"
+msgstr "Each app is set to use a separate environment. Select a default environment first."
+
+msgid "標準環境は作成済みです。別の Wine を使うには新しい環境を作成してください。"
+msgstr "A default environment already exists. Create a new environment to use a different Wine build."
+
+msgid "標準環境には 32 bit と 64 bit の両方を扱える win64 環境を選択してください。"
+msgstr "Select a win64 environment that supports both 32-bit and 64-bit apps as the default."
+
+msgid "ほかのアプリを準備中です。起動が終わってから、もう一度ログインしてください。"
+msgstr "Another app is being prepared. Wait for it to start, then sign in again."
+
+msgid "環境の保存先がシンボリックリンクに変わりました。"
+msgstr "The environment folder has been replaced by a symbolic link."
+
+msgid "未登録のデータが環境の保存先にあります。内容を確認してください。"
+msgstr "The environment folder contains unregistered data. Check its contents."
+
+#, python-brace-format
+msgid "環境のフォルダーが見つかりません: {0}"
+msgstr "Environment folder missing — {0}"
+
+msgid "作成時と異なる環境フォルダーです。自動で上書きしません。"
+msgstr "This folder differs from the one created for the environment. WinHarbor won’t overwrite it automatically."
+
+#, python-brace-format
+msgid "環境の構造が不正です: {0}"
+msgstr "Invalid environment structure — {0}"
+
+msgid "環境の C ドライブが破損しています。バックアップを確認してください。"
+msgstr "The environment’s C drive is damaged. Check your backup."
+
+#, python-brace-format
+msgid "環境の {0} がありません。"
+msgstr "The environment is missing {0}."
+
+#, python-brace-format
+msgid "{0} のアーキテクチャが環境と一致しません。"
+msgstr "The architecture of {0} doesn’t match the environment."
+
+msgid "この環境は使用中です。実行状況を確認してください。"
+msgstr "This environment is in use. Check Activity."
+
+msgid "初期化した環境の Wine は切り替えられません。別の環境を作成してください。"
+msgstr "To change Wine after initialization, create a separate environment."
+
+msgid "この環境は現在の状態では変更できません。"
+msgstr "This environment can’t be changed in its current state."
+
+msgid "完全削除には削除済みの環境と、その環境の完全な ID が必要です。"
+msgstr "Permanent deletion requires a deleted environment and its full ID."
+
+msgid "安全に削除できない保存先です。"
+msgstr "WinHarbor can’t safely delete this location."
+
+msgid "この環境はまだ初期化されていません。"
+msgstr "This environment hasn’t been initialized yet."
+
+msgid "初期化または起動処理の完了を待ってください。"
+msgstr "Wait for initialization or startup to finish."
+
+msgid "Wine の版または場所が変わりました。バックアップ後、環境設定で更新を承認してください。"
+msgstr "The Wine version or location changed. Back up the environment, then approve the update in its settings."
+
+msgid "環境の設定中は別の処理を開始できません。"
+msgstr "Wait for environment setup to finish before starting another operation."
+
+msgid "このセットは削除されています。新しいセットを選んでください。"
+msgstr "This file set was deleted. Choose another set."
+
+msgid "デスクトップのフォルダーが見つかりません。"
+msgstr "The Desktop folder is missing."
+
+msgid "ショートカットを作成しました"
+msgstr "Shortcut created"
+
+#, python-brace-format
+msgid "デスクトップの「{0}」を右クリックし、必要に応じて起動を許可してください。"
+msgstr "Right-click “{0}” on the desktop and allow it to launch if needed."
+
+msgid "デスクトップに追加"
+msgstr "Add to desktop"
+
+#, python-brace-format
+msgid "開けなかった {0} 件を再試行"
+msgstr "Retry failed items ({0})"
+
+msgid "ファイルとアプリを確認"
+msgstr "Check files and apps"
+
+msgid "まだファイルを開いていません。"
+msgstr "No files have been opened yet."
+
+msgid "信頼できる更新だけを許可してください。このセットだけに適用されます。"
+msgstr "Approve only updates you trust. This approval applies to this file set only."
+
+msgid "更新を確認しました。セットを開き直してください。"
+msgstr "Updates confirmed. Reopen the file set."
+
+msgid "表示した更新を許可"
+msgstr "Approve listed updates"
+
+#, python-brace-format
+msgid "開ける {0} 件だけ開く"
+msgstr "Open available items only ({0})"
+
+msgid "ファイルを選び直す"
+msgstr "Choose files again"
+
+msgid "アプリ本体が変更されました。"
+msgstr "The app’s executable changed."
+
+msgid "確認するアプリを選び直してください。"
+msgstr "Select the app to check again."
+
+msgid "確認中にアプリが変更されました。もう一度開いてください。"
+msgstr "The app changed during the check. Open it again."
+
+#, python-brace-format
+msgid "{0} セットアップ"
+msgstr "{0} setup"
+
+#, python-brace-format
+msgid "対応するファイルの種類を一部確認できませんでした。{0}"
+msgstr "Couldn’t determine all supported file types. {0}"
+
+#, python-brace-format
+msgid "{0}（{1} など）"
+msgstr "{0} (such as {1})"
+
+msgid "フォルダーの場所を確認してください。"
+msgstr "Check the folder location."
+
+msgid "アプリ本体が変更されました。ご自身で更新し、配布元を信頼できる場合のみ開いてください。"
+msgstr "The app’s executable changed. Open it only if you updated it yourself and trust the source."
+
+msgid "変更を確認して開く"
+msgstr "Confirm change and open"
+
+msgid "既存の文字サイズを確認できないため設定を変更しません。"
+msgstr "The current text size couldn’t be verified. The settings are unchanged."
+
+msgid "一部の日本語フォントを登録できませんでした。"
+msgstr "Couldn’t register some Japanese fonts."
+
+#, python-brace-format
+msgid "[WinHarbor] 日本語フォントの補完を見送りました。{0}"
+msgstr "[WinHarbor] Skipped Japanese font substitutions. {0}"
+
+msgid "先に実行環境を準備してください。"
+msgstr "Set up the environment first."
+
+msgid "文字サイズまたは描画方法が不正です。"
+msgstr "Invalid text size or rendering method."
+
+msgid "元に戻す操作と新しい設定は同時に使えません。"
+msgstr "You can’t restore the previous settings and apply new ones at the same time."
+
+msgid "Wine が変更されました。先に実行環境の設定を確認してください。"
+msgstr "Wine changed. Check the environment settings first."
+
+msgid "サイズが別のツールで変更されています。以前の値で上書きしません。"
+msgstr "Another tool changed the size. WinHarbor won’t overwrite it with the previous value."
+
+msgid "Wine が表示サイズを反映できませんでした。"
+msgstr "Wine couldn’t apply the display size."
+
+msgid "Wine が一部の代替フォントを登録できませんでした。"
+msgstr "Wine couldn’t register some substitute fonts."
+
+msgid "文字設定の保存先がリンクに置き換わっています。"
+msgstr "The text settings file has been replaced by a link."
+
+msgid "文字設定の内容が一致しません。"
+msgstr "The saved text settings don’t match."
+
+msgid "ゲーム用のフォルダーに別のファイルがあります。ファイルを保護するため起動を中止しました。"
+msgstr "The game folder contains a different file. Launch stopped to protect your files."
+
+msgid "ゲームに独自の DirectX ファイルが付属しています。アプリ設定で「ゲーム用 DirectX」をオフにしてお試しください。"
+msgstr "This game includes its own DirectX files. Turn off DirectX for games in App settings and try again."
+
+msgid "ゲームと同じ場所にファイルが多すぎます。ゲーム専用のフォルダーを使ってください。"
+msgstr "There are too many files alongside the game. Use a dedicated game folder."
+
+msgid "大文字と小文字だけが異なる名前のファイルがゲームのフォルダーにあります。"
+msgstr "The game folder contains file names that differ only in capitalization."
+
+#, python-brace-format
+msgid "[WinHarbor] セーブデータや設定の名前が重複しています。ゲーム用のフォルダー（{0}）を優先し、元のフォルダー（{1}）には書き戻しません。"
+msgstr "[WinHarbor] Saved games or settings have duplicate names. WinHarbor will use the game folder ({0}) and won’t write changes back to the original folder ({1})."
+
+msgid "起動元としてゲーム本体のファイルを指定してください。"
+msgstr "Choose the game’s main executable to launch it."
+
+msgid "ゲームの実行ファイルが変更されました。もう一度選択してください。"
+msgstr "The game executable changed. Select it again."
+
+msgid "[WinHarbor] ゲーム専用のフォルダーに短いパス名を使用します。"
+msgstr "[WinHarbor] Using a short path for the dedicated game folder."
+
+msgid "Microsoft Store や Xbox のパッケージは検索から除いています。Gaming Services や Game Pass の認証が必要な版は、Linux だけでは起動できません。"
+msgstr "The search excludes Microsoft Store and Xbox packages. Versions that require Gaming Services or Game Pass authentication can’t run on Linux alone."
+
+msgid "検索範囲の上限に達しました。ゲームごとのフォルダーを選ぶと、さらに詳しく探せます。"
+msgstr "Search limit reached. Select a specific game’s folder for a more detailed search."
+
+msgid "Unreal Engine 内部ファイル"
+msgstr "Internal Unreal Engine file"
+
+msgid "GDK  ·  配布元の起動設定を確認してください"
+msgstr "GDK  ·  Check the publisher’s launch settings"
+
+msgid "ゲームのフォルダーを選択してください。"
+msgstr "Choose the game folder."
+
+msgid "検索範囲をゲームのフォルダーに絞ってください。"
+msgstr "Limit the search to the game folder."
+
+msgid "ゲームのフォルダーを読み取れません。"
+msgstr "Can’t read the game folder."
+
+msgid "読み取れないフォルダーはスキップしました。"
+msgstr "Skipped unreadable folders."
+
+msgid "未対応の形式や読み取れないファイルはスキップしました。"
+msgstr "Skipped unsupported or unreadable files."
+
+#, python-brace-format
+msgid "{0} に起動を依頼できませんでした（終了値 {1}）。"
+msgstr "Couldn’t request a launch from {0} (exit code {1})."
+
+msgid "起動を依頼しました"
+msgstr "Launch requested"
+
+msgid "Chrome 版 LINE の提供終了日を過ぎています。LINE 公式の対応状況をご確認ください。"
+msgstr "Support for LINE for Chrome has ended. Check the official LINE site for availability."
+
+msgid "Linux 版 Claude Desktop が見つかりません。"
+msgstr "Claude Desktop for Linux was not found."
+
+msgid "Xbox Cloud Gaming のゲームページ（https://www.xbox.com/ja-JP/play/games/…）を指定してください。"
+msgstr "Enter the URL of a game page on Xbox Cloud Gaming (https://www.xbox.com/en-US/play/games/…)."
+
+msgid "Steam の App ID（数字）または Steam ストアのゲームページを指定してください。"
+msgstr "Enter a numeric Steam App ID or the game’s Steam store page URL."
+
+msgid "Steam の起動前に画面を確認できませんでした。X11 / Xwayland の接続を確認してください。"
+msgstr "Couldn’t check the display before starting Steam. Check your X11 or Xwayland connection."
+
+msgid "Steam が使う画面に接続できません。X11 / Xwayland の接続を確認してください。"
+msgstr "Can’t connect to the display used by Steam. Check your X11 or Xwayland connection."
+
+msgid "この画面では GLX が無効です。Steam を起動するには、GPU ドライバーを確認し、GLX に対応した X11 / Xwayland の画面で開いてください。"
+msgstr "GLX is disabled on this display. Check your GPU driver and start Steam on an X11 or Xwayland display with GLX support."
+
+msgid "Steam の目録の形式またはサイズが不正です。"
+msgstr "The Steam manifest has an invalid format or size."
+
+msgid "Steam の目録を読み取れません。"
+msgstr "Can’t read the Steam manifest."
+
+msgid "Steam の目録の階層が不正です。"
+msgstr "Invalid nesting in the Steam manifest."
+
+msgid "Steam の目録の括弧が一致しません。"
+msgstr "Mismatched braces in the Steam manifest."
+
+msgid "Steam の目録が途中で切れています。"
+msgstr "The Steam manifest is incomplete."
+
+msgid "ライブラリ一覧がありません。"
+msgstr "The library list is missing."
+
+msgid "ゲーム情報がありません。"
+msgstr "Game information is missing."
+
+msgid "Steam App ID が一致しません。"
+msgstr "The Steam App ID doesn’t match."
+
+msgid "ゲームのフォルダーが不正です。"
+msgstr "Invalid game folder."
+
+msgid "インストール状態を読み取れません。"
+msgstr "Can’t read the installation status."
+
+msgid "Windows に追加済みのゲームは名前だけを指定してください。"
+msgstr "For a game already installed in Windows, enter just its name."
+
+msgid "ゲームの URL または Steam App ID を入力してください。"
+msgstr "Enter a game URL or Steam App ID."
+
+msgid "登録したゲームがありません。"
+msgstr "No games have been registered."
+
+msgid "Steam for Linux が見つかりません。「ゲーム」で Steam を準備してください。"
+msgstr "Steam for Linux was not found. Set up Steam in Games."
+
+msgid "起動先が不正です。"
+msgstr "Invalid launch target."
+
+msgid "指定されたゲームがありません。"
+msgstr "The requested game wasn’t found."
+
+msgid "ゲーム用 DirectX には Wine 11 以上の 64 bit 環境が必要です。詳細設定で「ゲーム用 DirectX」をオフにするか、対応する環境を選んでください。"
+msgstr "DirectX for games requires a 64-bit environment with Wine 11 or later. Turn off DirectX for games in Advanced settings or choose a compatible environment."
+
+msgid "「ゲーム」から DXVK と VKD3D-Proton を準備してください。"
+msgstr "Set up DXVK and VKD3D-Proton in Games."
+
+msgid "GPU の一覧を表示するには、Linux に vulkan-tools をインストールしてください。"
+msgstr "Install vulkan-tools on Linux to list the GPUs."
+
+msgid "GPU の一覧を取得するには「ランタイム」で vulkaninfo を準備してください。"
+msgstr "Set up vulkaninfo in Runtimes to list the GPUs."
+
+msgid "Vulkan の GPU を確認できませんでした。ドライバーの導入状況を確認してください。"
+msgstr "Couldn’t detect a Vulkan GPU. Check that the drivers are installed."
+
+msgid "Vulkan から利用できる GPU がありません。ドライバーを確認してください。"
+msgstr "No GPUs are available through Vulkan. Check the drivers."
+
+#, python-brace-format
+msgid "[WinHarbor] {0} 保存した GPU の指定を使います。"
+msgstr "[WinHarbor] {0} Using the saved GPU selection."
+
+#, python-brace-format
+msgid "[WinHarbor] 指定した GPU（{0}）が見つからないため、今回は自動で選びます。"
+msgstr "[WinHarbor] The selected GPU ({0}) wasn’t found. Choosing a GPU automatically for this session."
+
+msgid "表示された GPU の名前を指定してください。"
+msgstr "Specify a GPU name from the list."
+
+msgid "指定した GPU が見つかりません。再接続するまでは自動で選びます。"
+msgstr "The selected GPU is unavailable. WinHarbor will choose one automatically until you reconnect it."
+
+#, python-brace-format
+msgid "[WinHarbor] ゲーム用 DirectX の準備を省略しました。{0}"
+msgstr "[WinHarbor] Skipped setup of DirectX for games. {0}"
+
+msgid "ゲーム用 DLL を一時的に読み込めません。bubblewrap とユーザー名前空間の権限を確認するか、「ゲーム用 DirectX」をオフにしてください。"
+msgstr "Can’t temporarily load the game DLLs. Check bubblewrap and user namespace permissions, or turn off DirectX for games."
+
+#, python-brace-format
+msgid "Wine 側の DLL を安全に確認できません: {0}/{1}"
+msgstr "Can’t safely verify the Wine DLL at {0}/{1}."
+
+#, python-brace-format
+msgid "別途導入した DLL を保護するため、専用の環境を使用してください: {0}/{1}"
+msgstr "Use a dedicated environment to protect a separately installed DLL at {0}/{1}."
+
+msgid "[WinHarbor] アプリ専用のフォルダーから DirectX を読み込みます。"
+msgstr "[WinHarbor] Loading DirectX from the app’s dedicated folder."
+
+#, python-brace-format
+msgid "「{0}」の処理が終了しました"
+msgstr "“{0}” finished"
+
+#, python-brace-format
+msgid "「{0}」のウィンドウを確認しました"
+msgstr "A window for “{0}” was detected"
+
+#, python-brace-format
+msgid "「{0}」に起動を依頼しました"
+msgstr "Requested launch of “{0}”"
+
+#, python-brace-format
+msgid "「{0}」の起動中に問題がありました"
+msgstr "There was a problem starting “{0}”"
+
+msgid "起動前にファイルが変更されました。もう一度選択してください。"
+msgstr "The file changed before launch. Select it again."
+
+msgid "手動で追加"
+msgstr "Added manually"
+
+#, python-brace-format
+msgid "Heroic の {0} のゲーム一覧を読み取れません。"
+msgstr "Can’t read the {0} game list in Heroic."
+
+msgid "Heroic でゲームを確認できません。インストール先と接続中のドライブを確認してください。"
+msgstr "Can’t find this game in Heroic. Check the installation location and connected drives."
+
+msgid "\n[WinHarbor] ログの上限に達したため、以降の出力を省略します。"
+msgstr "\n[WinHarbor] Log limit reached. Further output will be omitted."
+
+msgid "環境の初期化に失敗しました。"
+msgstr "Couldn’t initialize the environment."
+
+msgid "環境内の標準ツールがリンクに置き換わっています。"
+msgstr "A built-in tool in the environment has been replaced by a link."
+
+msgid "新規作成と既存環境の指定は同時に使えません。"
+msgstr "You can’t create a new environment and specify an existing one at the same time."
+
+msgid "登録または確認したファイルが変更されました。もう一度選択してください。"
+msgstr "The file changed after it was registered or checked. Select it again."
+
+msgid "環境の初期化"
+msgstr "Environment initialization"
+
+msgid "ファイルやフォルダーを渡せるのは EXE だけです。一度に 64 件まで選べます。"
+msgstr "Only EXE files can receive files or folders. Select up to 64 items at a time."
+
+msgid "インストーラーには文書を渡せません。インストール後にアプリ本体を選んでください。"
+msgstr "Installers can’t open documents. After installation, select the app’s main executable."
+
+msgid "監視プロセスが見つかりません。環境内でアプリが続行中の可能性があります。"
+msgstr "The monitoring process is missing. Apps may still be running in this environment."
+
+#, python-brace-format
+msgid "[WinHarbor] 子プロセスを確認できません。環境の終了を待ちます。{0}"
+msgstr "[WinHarbor] Can’t verify the child process. Waiting for the environment to shut down. {0}"
+
+msgid "実行中のアプリを選んでください。"
+msgstr "Choose a running app."
+
+msgid "実行環境が見つかりません。"
+msgstr "Environment not found."
+
+msgid "アプリの起動や終了が完了してからお試しください。"
+msgstr "Try again once the app has finished starting or closing."
+
+msgid "通常のログファイルを確認できません。"
+msgstr "Can’t verify that the log is a regular file."
+
+#, python-brace-format
+msgid "待機期限を過ぎました。処理は継続しています。実行 ID: {0}"
+msgstr "The wait timed out. The operation is still running under job ID {0}."
+
+msgid "監視プロセスの呼び出し方が不正です。"
+msgstr "The monitoring process was called incorrectly."
+
+msgid "実行リクエストは既に処理されています。"
+msgstr "This launch request has already been processed."
+
+msgid "起動前に環境設定が変更されました。もう一度お試しください。"
+msgstr "The environment settings changed before launch. Try again."
+
+msgid "起動前にアプリの登録が変更されました。もう一度お試しください。"
+msgstr "The app registration changed before launch. Try again."
+
+#, python-brace-format
+msgid "この環境は使用中です。「{0}」を閉じてからやり直してください。"
+msgstr "This environment is in use. Close “{0}” and try again."
+
+#, python-brace-format
+msgid "[WinHarbor] 親の終了値 {0}"
+msgstr "[WinHarbor] Parent exit code {0}"
+
+#, python-brace-format
+msgid "親プロセスの終了値 {0}。ログを確認してください。"
+msgstr "Parent process exit code {0}. Check the log."
+
+msgid "Windows アプリの監視中に予期しないエラーが発生しました"
+msgstr "An unexpected error occurred while monitoring the Windows app"
+
+msgid "この環境は使用中です。アプリやインストーラーを閉じてからやり直してください。"
+msgstr "This environment is in use. Close the apps and installers in it, then try again."
+
+msgid "確認後にファイルが変更されました。実行を中止します。"
+msgstr "The file changed after verification. WinHarbor stopped the launch."
+
+msgid "ゲーム用 DirectX は EXE にだけ使用できます。"
+msgstr "DirectX for games is only available for EXE files."
+
+msgid "Wine の DLL に署名がありません"
+msgstr "Unsigned Wine DLL"
+
+#, python-brace-format
+msgid "Windows 版 LINE {0} は、Wine の CRYPT32.dll に署名がないため、起動時の確認で止まります（NO_SIGNATURE）。再ログインや同じ版の再インストールでは解決しません。"
+msgstr "LINE {0} for Windows stops during startup checks because Wine’s CRYPT32.dll is unsigned (NO_SIGNATURE). Signing in again or reinstalling the same version won’t resolve this."
+
+msgid "この LINE には 64 bit の Windows 環境が必要です。"
+msgstr "This version of LINE requires a 64-bit Windows environment."
+
+msgid "LINE セットアップ"
+msgstr "LINE setup"
+
+msgid "ドキュメント"
+msgstr "Documents"
+
+msgid "ダウンロード"
+msgstr "Downloads"
+
+msgid "音楽"
+msgstr "Music"
+
+msgid "ビデオ"
+msgstr "Videos"
+
+msgid "ユーザーのフォルダーを確認できません。"
+msgstr "Can’t verify the user folder."
+
+#, python-brace-format
+msgid "ファイルの場所を確認できません。{0}"
+msgstr "Can’t verify the file location. {0}"
+
+msgid "通常のファイルかフォルダーを選んでください。"
+msgstr "Select a regular file or folder."
+
+msgid "フォルダーが大きいため、大文字と小文字を区別して入力してください。"
+msgstr "This folder is large. Enter the name using the exact capitalization."
+
+msgid "同じような名前が複数あります。大文字と小文字を区別して入力してください。"
+msgstr "Several names are similar. Enter the name using the exact capitalization."
+
+msgid "名前の一部が異なります。保存先を選び、正確なファイル名やフォルダー名を入力してください。"
+msgstr "Part of the name differs. Select the location and enter the exact file or folder name."
+
+msgid "指定された場所が見つかりません。パスと保存先を確認してください。"
+msgstr "Location not found. Check the path and where the file is stored."
+
+msgid "C:\\ など、ドライブ名から始まる Windows のパスを入力してください。"
+msgstr "Enter a Windows path that starts with a drive letter, such as C:\\."
+
+msgid "Windows のファイル名やフォルダー名を確認してください。"
+msgstr "Check the Windows file or folder name."
+
+msgid "この場所で使えるドライブのパスを入力してください。"
+msgstr "Enter a drive path available at this location."
+
+msgid "指定された場所を読み取れません。"
+msgstr "Can’t read the specified location."
+
+msgid "Windows で扱えない名前が含まれています。ファイル名やフォルダー名を確認してください。"
+msgstr "A name contains characters Windows can’t use. Check the file and folder names."
+
+msgid "この環境からその場所を開けません。「フォルダー」でホームを表示するか、C ドライブを選んでください。"
+msgstr "This environment can’t open that location. Show Home in Folders or select drive C:."
+
+msgid "先に使いたい環境を準備してください。"
+msgstr "Set up the environment you want to use first."
+
+msgid "先に Windows アプリを開いてください。"
+msgstr "Open a Windows app first."
+
+msgid "同じドライブ名が複数の場所で使われています。保存先を選んでください。"
+msgstr "Multiple locations use this drive letter. Select a location."
+
+msgid "同じパスが複数の場所にあります。保存先を選んでからもう一度開いてください。"
+msgstr "This path exists in multiple locations. Select a location and open it again."
+
+msgid "フォルダーを確認できません。一覧を更新してください。"
+msgstr "Can’t verify the folder. Refresh the list."
+
+msgid "フォルダーの場所が変わりました。一覧を更新してください。"
+msgstr "The folder moved. Refresh the list."
+
+msgid "ホーム"
+msgstr "Home"
+
+msgid "C ドライブ"
+msgstr "Drive C:"
+
+msgid "インストール先（32 bit）"
+msgstr "Install location (32-bit)"
+
+msgid "H ドライブはすでに使われています。既存の割り当ては変更しません。"
+msgstr "Drive H: is already in use. The existing mapping will stay in place."
+
+msgid "ホームの場所を確認できません。"
+msgstr "Can’t verify the location of your home folder."
+
+msgid "WinHarbor が作成した H ドライブを確認できないため解除しません。"
+msgstr "WinHarbor couldn’t verify that it created the H: mapping, so it left the mapping in place."
+
+msgid "ホームを H ドライブに表示しました。"
+msgstr "Home is now available as drive H:."
+
+msgid "H ドライブの表示を解除しました。"
+msgstr "Drive H: is no longer mapped."
+
+msgid "動画のエンコーダーの登録先を確認できません。"
+msgstr "Can’t verify the registration location for the video encoder."
+
+#, python-brace-format
+msgid "[WinHarbor] H.264 / AAC の設定を見送りました: {0}"
+msgstr "[WinHarbor] Skipped H.264 / AAC setup — {0}"
+
+msgid "動画のエンコーダーの保存先がリンクです。"
+msgstr "The video encoder’s destination is a link."
+
+msgid "動画のエンコーダーのファイルが変更されています。"
+msgstr "The video encoder file has changed."
+
+msgid "動画のエンコーダーの登録を確認できませんでした。"
+msgstr "Couldn’t verify the video encoder registration."
+
+msgid "既定アプリの設定ファイルを安全に更新できません。"
+msgstr "Can’t safely update the default app settings file."
+
+msgid "既定アプリの設定を UTF-8 で読み取れません。"
+msgstr "Can’t read the default app settings as UTF-8."
+
+msgid "既定アプリの設定に同じセクションが複数あります。"
+msgstr "The default app settings contain duplicate sections."
+
+msgid "既定アプリの設定が重複しているか、形式が正しくありません。"
+msgstr "The default app settings contain duplicate or invalid entries."
+
+msgid "このリンクの設定は別の場所で変更されています。設定を確認してください。"
+msgstr "Another program changed the settings for this link. Check the current settings."
+
+msgid "このパッケージには単独で動く Win32 アプリがありません。UWP、Microsoft Store、Xbox ゲームの登録には Windows が必要です。"
+msgstr "This package contains no standalone Win32 app. Registering UWP apps, Microsoft Store apps or Xbox games requires Windows."
+
+msgid "署名済みアプリのファイルが変更されています。"
+msgstr "The files of the signed app have changed."
+
+msgid "アプリのファイルが署名済みの内容と異なるため、ログインを中止しました。"
+msgstr "Sign-in stopped because the app files differ from the signed contents."
+
+msgid "アプリのリンク情報を確認できません。元のパッケージを再度追加してください。"
+msgstr "Can’t verify the app’s link information. Add the original package again."
+
+msgid "パッケージ内のファイル名に使用できない文字があります。"
+msgstr "A file name in the package contains invalid characters."
+
+msgid "パッケージ内のファイルパスが不正です。"
+msgstr "The package contains an invalid file path."
+
+msgid "暗号化または不正なファイル名を含むパッケージです。"
+msgstr "The package is encrypted or contains an invalid file name."
+
+msgid "パッケージにリンク、特殊ファイル、または名前の重複があります。"
+msgstr "The package contains links, special files or duplicate names."
+
+msgid "このパッケージの圧縮形式は未対応です。"
+msgstr "The package uses an unsupported compression method."
+
+msgid "展開サイズが上限の 8 GiB を超えています。"
+msgstr "The extracted size exceeds the 8 GiB limit."
+
+msgid "4 GiB 未満の単一の MSIX / AppX を指定してください。"
+msgstr "Specify a single MSIX or AppX file smaller than 4 GiB."
+
+msgid "単一の MSIX / AppX パッケージを選択してください。"
+msgstr "Select a single MSIX or AppX package."
+
+msgid "ZIP64 の目録に矛盾があります。"
+msgstr "The ZIP64 directory contains inconsistent information."
+
+msgid "パッケージの目録が破損しているか、対応上限を超えています。"
+msgstr "The package directory is damaged or exceeds the supported limits."
+
+msgid "パッケージの目録が一致しません。"
+msgstr "The package directory doesn’t match."
+
+#, python-brace-format
+msgid "パッケージの形式または内容が不正です（{0}）。"
+msgstr "Invalid package format or contents ({0})."
+
+#, python-brace-format
+msgid "{0} がないか、サイズが不正です。"
+msgstr "{0} is missing or has an invalid size."
+
+msgid "外部定義やエンティティを含まない UTF-8 の XML が必要です。"
+msgstr "Use UTF-8 XML without external definitions or entities."
+
+msgid "複数パッケージのバンドルは未対応です。単体の x64 / x86 MSIX または EXE を選んでください。"
+msgstr "Bundles containing multiple packages aren’t supported. Choose a standalone x64 or x86 MSIX or EXE file."
+
+msgid "パッケージの識別情報がありません。"
+msgstr "The package identity is missing."
+
+msgid "パッケージのバージョンが不正です。"
+msgstr "Invalid package version."
+
+msgid "この CPU 用パッケージは未対応です。x64 / x86 版を使用してください。"
+msgstr "This package’s CPU architecture isn’t supported. Use the x64 or x86 version."
+
+msgid "MSIX 署名がないか不正です。署名済みの配布物を入手してください。"
+msgstr "The MSIX signature is missing or invalid. Obtain a signed package."
+
+msgid "ローカルの MSIX / AppX を選択してください。"
+msgstr "Select a local MSIX or AppX file."
+
+msgid "パッケージが変更されました。もう一度選択してください。"
+msgstr "The package changed. Select it again."
+
+msgid "読み込み中にパッケージが変更されました。"
+msgstr "The package changed while it was being read."
+
+msgid "確認時と異なるパッケージです。"
+msgstr "This package differs from the one you checked."
+
+msgid "SHA-256 のブロック一覧が必要です。"
+msgstr "A SHA-256 block map is required."
+
+msgid "ブロック一覧とファイル名またはサイズが一致しません。"
+msgstr "A file name or size doesn’t match the block map."
+
+#, python-brace-format
+msgid "展開したファイルの SHA-256 が一致しません: {0}"
+msgstr "The SHA-256 checksum of the extracted file doesn’t match — {0}"
+
+#, python-brace-format
+msgid "内容を照合して展開中… {0}%"
+msgstr "Verifying and extracting files… {0}%"
+
+msgid "ブロックの数が一致しません。"
+msgstr "The block count doesn’t match."
+
+msgid "ブロック一覧にないファイルがあります。"
+msgstr "The package contains files missing from the block map."
+
+msgid "パッケージのサイズが変わりました。"
+msgstr "The package size changed."
+
+msgid "使用する環境が変更されました。もう一度やり直してください。"
+msgstr "The selected environment changed. Try again."
+
+msgid "展開済みのファイルと署名済みの内容が一致しません。既存のファイルを保護して中止しました。"
+msgstr "The extracted files differ from the signed contents. WinHarbor stopped to protect your existing files."
+
+msgid "実行環境を準備しています。しばらくしてからやり直してください。"
+msgstr "The environment is being prepared. Try again in a moment."
+
+msgid "MSIX の検査と展開に必要な空き容量がありません。"
+msgstr "There’s not enough free space to check and extract the MSIX."
+
+msgid "導入先の環境を指定してください。"
+msgstr "Specify the environment to install the app in."
+
+msgid "64 bit パッケージには win64 の環境が必要です。"
+msgstr "A 64-bit package requires a win64 environment."
+
+msgid "パッケージを確認中…"
+msgstr "Checking the package…"
+
+msgid "署名と証明書を検証中…"
+msgstr "Verifying the signature and certificate…"
+
+msgid "Claude の署名者が Anthropic, PBC と一致しません。"
+msgstr "The signer of the Claude package doesn’t match Anthropic, PBC."
+
+msgid "実行ファイルとパッケージの CPU 形式が一致しません。"
+msgstr "The executable and package target different CPU architectures."
+
+msgid "64 bit アプリには win64 の環境が必要です。"
+msgstr "A 64-bit app requires a win64 environment."
+
+msgid "実行環境を初期化中…"
+msgstr "Initializing the environment…"
+
+msgid "アプリを登録中…"
+msgstr "Registering the app…"
+
+msgid "先に component install signatures で署名検証を準備してください。"
+msgstr "Set up signature verification first with component install signatures."
+
+msgid "Claude の取得と展開には 2 GiB 以上の空き容量が必要です。"
+msgstr "Downloading and extracting Claude requires at least 2 GiB of free space."
+
+#, python-brace-format
+msgid "Claude を取得中… {0}%"
+msgstr "Downloading Claude… {0}%"
+
+msgid "Claude のパッケージ情報が一致しません。"
+msgstr "The Claude package information doesn’t match."
+
+msgid "Windows のエクスプローラーで「WINHARBOR」の「Setup」を開いてください。"
+msgstr "In Windows File Explorer, open “WINHARBOR”, then open “Setup”."
+
+msgid "仮想 PC はゲーム向けの 3D 描画に対応しません。ゲームやアンチチートが仮想 PC をサポートしない場合があります。"
+msgstr "The virtual PC doesn’t support 3D graphics for gaming. Some games and anti-cheat tools may be incompatible with virtual PCs."
+
+msgid "KVM の利用権限"
+msgstr "Permission to use KVM"
+
+msgid "OVMF（Microsoft 鍵入りの 4M 版）"
+msgstr "OVMF (4M version with Microsoft keys)"
+
+#, python-brace-format
+msgid "安全な仮想 PC のファイルを確認できません: {0}"
+msgstr "Can’t verify the safety of this virtual PC file — {0}"
+
+msgid "仮想 PC の保存先は既に存在します。"
+msgstr "The virtual PC’s storage location already exists."
+
+msgid "Windows 用に少なくとも 64 GiB の空き容量を確保してください。"
+msgstr "Free up at least 64 GiB for Windows."
+
+msgid "仮想 PC の保存先が移動または置換されています。"
+msgstr "The virtual PC’s storage location was moved or replaced."
+
+msgid "仮想ディスクか UEFI のサイズが変わりました。上書きせずに中止しました。"
+msgstr "The virtual disk or UEFI file changed size. WinHarbor stopped without overwriting it."
+
+msgid "仮想 PC の識別情報が壊れています。"
+msgstr "The virtual PC’s identity information is damaged."
+
+msgid "仮想 TPM の状態が見つかりません。バックアップを確認してください。"
+msgstr "Virtual TPM state is missing. Check your backup."
+
+msgid "Windows 11 のインストール ISO を選択してください。"
+msgstr "Select a Windows 11 installation ISO."
+
+msgid "通常のローカルファイルを選択してください。"
+msgstr "Select a regular local file."
+
+msgid "16 GiB 以下の通常ファイルを選択してください。"
+msgstr "Select a regular file no larger than 16 GiB."
+
+msgid "ISO 9660 / UDF のディスクイメージを確認できません。"
+msgstr "Can’t verify the ISO 9660 or UDF disk image."
+
+msgid "EXE、MSI、MSIX、AppX またはそのバンドルを選択してください。"
+msgstr "Select an EXE, MSI, MSIX, AppX or app bundle."
+
+msgid "選択したファイルが変更されました。"
+msgstr "The selected file changed."
+
+msgid "コピー中にファイルが変更されました。"
+msgstr "The file changed while it was being copied."
+
+msgid "Windows に渡すファイルを 1 つ選んでください。"
+msgstr "Select one file to send to Windows."
+
+msgid "一時ディスク用の空き容量がありません。"
+msgstr "There’s not enough free space for a temporary disk."
+
+msgid "ファイルの受け渡しには xorriso が必要です。"
+msgstr "File transfer requires xorriso."
+
+msgid "読み取り専用の受け渡しディスクを作成できませんでした。"
+msgstr "Couldn’t create the read-only transfer disk."
+
+msgid "仮想 PC の制御ソケットを確認できません。"
+msgstr "Can’t verify the virtual PC’s control socket."
+
+msgid "仮想 PC の制御接続を確認できません。"
+msgstr "Can’t verify the control connection to the virtual PC."
+
+msgid "仮想 PC の応答がありません。"
+msgstr "The virtual PC isn’t responding."
+
+msgid "仮想 PC が要求を受け付けませんでした。"
+msgstr "The virtual PC rejected the request."
+
+msgid "仮想 PC から予期しない応答がありました。"
+msgstr "The virtual PC returned an unexpected response."
+
+#, python-brace-format
+msgid "{0} を起動できませんでした。仮想 PC のログを確認してください。"
+msgstr "Couldn’t start {0}. Check the virtual PC log."
+
+msgid "一時停止中"
+msgstr "Paused"
+
+msgid "制御接続を確認中"
+msgstr "Checking the control connection"
+
+msgid "起動中または使用中"
+msgstr "Starting or in use"
+
+msgid "停止中"
+msgstr "Stopped"
+
+msgid "未作成"
+msgstr "Not created"
+
+msgid "仮想 PC は起動していません。"
+msgstr "The virtual PC isn’t running."
+
+msgid "電源ボタンの操作を送信しました。Windows の終了を確認してください。"
+msgstr "Sent the power button signal. Check that Windows shuts down."
+
+msgid "仮想 PC のログはまだありません。"
+msgstr "There’s no virtual PC log yet."
+
+msgid "受け渡し用ドライブがありません。仮想 PC を終了してから開き直してください。"
+msgstr "The transfer drive is missing. Shut down the virtual PC and start it again."
+
+msgid "先に Windows 仮想 PC を起動してください。"
+msgstr "Start the Windows virtual PC first."
+
+msgid "Windows で「WINHARBOR」を右クリックして「取り出し」を選んでください。"
+msgstr "In Windows, right-click “WINHARBOR” and select “Eject”."
+
+msgid "読み取り専用ディスクを作成中…"
+msgstr "Creating a read-only disk…"
+
+msgid "Windows へのディスクの受け渡しを確認できませんでした。"
+msgstr "Couldn’t confirm that Windows received the disk."
+
+msgid "起動中の仮想 PC の接続やインストール用ディスクは変更できません。"
+msgstr "You can’t change the connection or installation disk while the virtual PC is running."
+
+msgid "メモリは 4、8、12、16 GiB から選択してください。"
+msgstr "Select 4, 8, 12 or 16 GiB of memory."
+
+msgid "仮想 PC の起動に必要です  "
+msgstr "Required to start the virtual PC  "
+
+msgid "仮想 PC にはデスクトップが必要です。"
+msgstr "The virtual PC requires a desktop session."
+
+msgid "利用可能なメモリが不足しています。割り当てを減らしてください。"
+msgstr "There’s not enough available memory. Reduce the amount you allocate."
+
+msgid "仮想 PC は既に起動中です。"
+msgstr "The virtual PC is already running."
+
+msgid "初回は Windows 11 のインストール ISO を指定してください。"
+msgstr "For the first start, specify a Windows 11 installation ISO."
+
+msgid "仮想ディスクを作成中…"
+msgstr "Creating the virtual disk…"
+
+#, python-brace-format
+msgid "仮想 PC の保存先に予期しないファイルがあります: {0}"
+msgstr "An unexpected file is present in the virtual PC’s storage folder — {0}"
+
+msgid "仮想 PC のログファイルが置き換えられています。"
+msgstr "The virtual PC log file has been replaced."
+
+msgid "仮想 TPM を起動中…"
+msgstr "Starting the virtual TPM…"
+
+msgid "仮想 TPM"
+msgstr "Virtual TPM"
+
+msgid "仮想 PC を起動中…"
+msgstr "Starting the virtual PC…"
+
+msgid "仮想 PC"
+msgstr "Virtual PC"
+
+msgid "仮想 PC を起動しました。"
+msgstr "The virtual PC started. "
+
+msgid "追加先が変更されました。もう一度開いてください。"
+msgstr "The destination changed. Reopen it and try again."
+
+msgid "追加済みのアプリに変更があります。設定やファイルを保護するため、上書きしませんでした。アプリ一覧から開いてください。"
+msgstr "The existing app has changed. WinHarbor left it in place to protect your settings and files. Open it from the app list."
+
+msgid "追加するアプリの場所や内容が変わりました。"
+msgstr "The app’s location or contents changed while it was being added."
+
+msgid "ほかのアプリを準備しています。少し待ってから追加してください。"
+msgstr "Another app is being prepared. Wait a moment and try adding this app again."
+
+msgid "既存の環境と専用の環境は同時に指定できません。"
+msgstr "Choose either an existing environment or a dedicated environment."
+
+msgid "ZIP を展開するための空き容量が足りません。"
+msgstr "There’s not enough free space to extract the ZIP."
+
+msgid "ZIP を確認中…"
+msgstr "Checking the ZIP…"
+
+msgid "選択したアプリの内容が変わりました。"
+msgstr "The selected app’s contents changed."
+
+msgid "Windows アプリを使う準備をしています…"
+msgstr "Preparing to run Windows apps…"
+
+msgid "実行環境を準備できませんでした。"
+msgstr "Couldn’t prepare the environment."
+
+msgid "アプリを追加中…"
+msgstr "Adding the app…"
+
+msgid "ここで閉じても追加は続きます。完了後に自動で起動することはありません。"
+msgstr "Closing this window won’t stop the app from being added. The app won’t launch automatically when setup finishes."
+
+msgid "ブラウザーの戻り先を確認できません。デスクトップにログインして、もう一度お試しください。"
+msgstr "Can’t verify where the browser will return. Sign in to your desktop and try again."
+
+msgid "ブラウザーの戻り先が変わりました。アプリを閉じて、もう一度開いてください。"
+msgstr "The browser’s return destination changed. Close and reopen the app."
+
+msgid "ブラウザーとの連携には PyGObject（python3-gi）が必要です。"
+msgstr "Browser integration requires PyGObject (python3-gi)."
+
+msgid "ファイルマネージャーとの連携を更新できませんでした。開き直して「設定」の「ファイルマネージャー」から保存し直してください。"
+msgstr "Couldn’t update file manager integration. Reopen WinHarbor and save the settings again under Settings → File manager."
+
+msgid "更新ファイルを入手"
+msgstr "Get update"
+
+msgid "文書を開いたプログラムの場所を確認できません。"
+msgstr "Can’t verify the location of the program that opened the document."
+
+msgid "文書を開いたプログラムの種類を確認できません。"
+msgstr "Can’t verify the type of program that opened the document."
+
+msgid "アプリの終了を確認できません。"
+msgstr "Can’t confirm that the app has closed."
+
+msgid "複数の文書を開いています。閉じたい文書をアプリの画面で選んでください。"
+msgstr "Several documents are open. In the app, choose the document you want to close."
+
+msgid "アプリの確認画面を閉じてから、もう一度停止してください。"
+msgstr "Close the app’s confirmation dialog and try stopping it again."
+
+msgid "この Linux ではアプリを個別に停止できません。ウィンドウから終了してください。"
+msgstr "This Linux system can’t stop individual apps. Close the app from its window."
+
+msgid "起動した実行ファイルを確認できません。"
+msgstr "Can’t verify which executable was launched."
+
+msgid "この起動に対応するアプリを特定できません。終了済みか、更新前の起動かもしれません。アプリのウィンドウから終了してください。"
+msgstr "Can’t identify the app for this launch. It may have already closed or started before an update. Close it from its window."
+
+msgid "文書を開いているプロセスを一つに特定できません。"
+msgstr "Can’t identify a single process that has the document open."
+
+#, python-brace-format
+msgid "ほかの文書も同時に閉じるおそれがあります。{0} から終了してください。"
+msgstr "Stopping the app could close other documents too. Close it from {0}."
+
+msgid "閉じる文書を確認できません。アプリの画面で閉じてください。"
+msgstr "Can’t verify which document to close. Close it in the app."
+
+msgid "このアプリはすでに終了しています。"
+msgstr "This app has already closed."
+
+#, python-format
+msgid "ウィンドウの表示を調整できませんでした: %s"
+msgstr "Couldn’t adjust the window display — %s"
+
+msgid "ブラウザーからのリンクを確認できません。アプリからやり直してください。"
+msgstr "Can’t verify the link from the browser. Try again from the app."
+
+msgid "この種類のリンクは設定できません。"
+msgstr "This type of link can’t be configured."
+
+msgid "アプリのリンク設定を安全に読み取れません。"
+msgstr "Can’t safely read the app’s link settings."
+
+msgid "インストーラーの検証に必要な空き容量がありません。"
+msgstr "There’s not enough free space to verify the installer."
+
+#, python-brace-format
+msgid "{0} を確認中… {1}%"
+msgstr "Verifying {0}… {1}%"
+
+msgid "別の画面で依存ソフトを確認しています。完了後にやり直してください。"
+msgstr "Another window is checking dependencies. Try again when it finishes."
+
+msgid "この実行環境には x86 用のインストーラーを選択してください。"
+msgstr "Choose the x86 installer for this environment."
+
+msgid "Microsoft の証明書を確認中…"
+msgstr "Checking Microsoft certificates…"
+
+msgid "発行元・タイムスタンプ・失効情報を確認中…"
+msgstr "Checking the publisher, timestamp and revocation status…"
+
+msgid "Microsoft の署名者を確認できません。"
+msgstr "Can’t verify the Microsoft signer."
+
+msgid "アプリの登録情報が大きすぎます。"
+msgstr "The app registration data is too large."
+
+msgid "アプリの登録項目が多すぎます。"
+msgstr "There are too many app registration entries."
+
+msgid "登録情報が見つかりません。少し待ってから再検索してください。"
+msgstr "Registration information is missing. Wait a moment and search again."
+
+msgid "アプリの登録情報を安全に読み取れません。"
+msgstr "Can’t safely read the app registration data."
+
+msgid "アプリの登録情報を更新中です。少し待ってから再検索してください。"
+msgstr "App registration data is being updated. Wait a moment and search again."
+
+msgid "説明とログを処理しました。画像も含め、保存前に内容をご確認ください。"
+msgstr "The description and log have been processed. Review everything, including images, before saving."
+
+msgid "説明とログの個人情報を隠す"
+msgstr "Hide personal information in the description and log"
+
+msgid "[古いログを省略]\n"
+msgstr "[Earlier log entries omitted]\n"
+
+msgid "://[非表示]"
+msgstr "://[hidden]"
+
+msgid "[認証情報を含む行を省略]"
+msgstr "[Line containing credentials omitted]"
+
+msgid "[ユーザー]"
+msgstr "[user]"
+
+msgid "[メール]"
+msgstr "[email]"
+
+msgid "画像ファイルを選択してください。"
+msgstr "Choose an image file."
+
+msgid "画像は 1 枚 10 MB までです。"
+msgstr "Each image can be up to 10 MB."
+
+msgid "PNG または JPEG の画像を選択してください。"
+msgstr "Choose a PNG or JPEG image."
+
+msgid "画像を読み込めません。別の画像を選んでください。"
+msgstr "Couldn’t load the image. Choose another image."
+
+msgid "この画像を読み込めません。別の画像を選択してください。"
+msgstr "Can’t load this image. Select a different image."
+
+msgid "画像が大きすぎます。必要な部分を切り取ってください。"
+msgstr "The image is too large. Crop it to the relevant area."
+
+msgid "画像は 5 枚、合計 20 MB までです。"
+msgstr "Choose up to 5 images totaling no more than 20 MB."
+
+msgid "説明は 2 万文字、ログは 10 万文字以内にしてください。"
+msgstr "Limit the description to 20,000 characters and the log to 100,000 characters."
+
+msgid "Windows のシステムフォルダーがリンクになっています。"
+msgstr "The Windows system folder is a link."
+
+msgid "設定が変更されました。もう一度起動してください。"
+msgstr "The settings changed. Launch the app again."
+
+msgid "Windows のランタイムを確認できません。"
+msgstr "Can’t verify the Windows runtime."
+
+msgid "既に別のランタイムが入っています。既存の設定を保護するため中止しました。"
+msgstr "A different runtime is already installed. WinHarbor stopped to protect your existing settings."
+
+msgid "ユーザー用のアプリが多いため、検索できなかったフォルダーがあります。"
+msgstr "The large number of per-user apps prevented WinHarbor from searching some folders."
+
+msgid "スタートメニューの項目が多すぎます。「インストール済みを探す」から選んでください。"
+msgstr "There are too many Start menu entries. Select the app in Find installed apps."
+
+msgid "Steam の実行環境を確認できません。Flatpak 版 Steam をお試しください。"
+msgstr "Can’t verify the Steam runtime. Try the Flatpak version of Steam."
+
+msgid "この PC では現在の Steam がゲーム用のプロセスを作れません。「ゲーム」で Flatpak 版 Steam を追加してください。"
+msgstr "This Steam installation can’t start game processes on this PC. Add the Flatpak version of Steam in Games."
+
+msgid "Steam の起動確認に失敗しました。デスクトップにログインしてお試しください。"
+msgstr "The Steam launch check failed. Sign in to your desktop and try again."
+
+msgid "Steam または必要な部品が見つかりません。ソフトウェア管理で Steam を更新してください。"
+msgstr "Steam or a required component is missing. Update Steam in your software manager."
+
+msgid "Flatpak からゲーム用のプロセスを作れません。ログインし直して、Flatpak とデスクトップのポータルが動作しているか確認してください。"
+msgstr "Flatpak can’t start game processes. Sign out and back in, then check that Flatpak and the desktop portal are working."
+
+msgid "Flathub の署名鍵を取得できません。通信を確認してください。"
+msgstr "Can’t download the Flathub signing key. Check your connection."
+
+msgid "Flathub の署名鍵が一致しません。Steam の追加を中止しました。"
+msgstr "The Flathub signing key doesn’t match. Steam setup stopped."
+
+msgid "Flatpak の処理を完了できませんでした。ネットワークと空き容量を確認してください。"
+msgstr "Couldn’t finish the Flatpak operation. Check your network connection and free disk space."
+
+msgid "Flatpak で Steam を追加できませんでした。"
+msgstr "Couldn’t add Steam using Flatpak. "
+
+msgid "ディスクの空き容量を確認してください。"
+msgstr "Check the available disk space."
+
+msgid "配布元の署名を確認できません。"
+msgstr "Can’t verify the publisher’s signature."
+
+msgid "通信と Flathub の設定を確認してください。"
+msgstr "Check your connection and the Flathub settings."
+
+msgid "同じ名前の配布元が既にあります。既存の設定を保護するため追加を中止しました。"
+msgstr "A software source with the same name already exists. Setup stopped to protect your existing settings."
+
+msgid "この方法には x86_64 版 Linux と Flatpak が必要です。ソフトウェア管理から Steam for Linux をインストールすることもできます。"
+msgstr "This method requires x86_64 Linux and Flatpak. You can also install Steam for Linux through your software manager."
+
+msgid "Steam の配布元を確認中…"
+msgstr "Checking the Steam software source…"
+
+msgid "Steam とゲームに必要な部品を追加中… 数分かかることがあります。"
+msgstr "Adding Steam and the components needed for games… This may take a few minutes."
+
+msgid "追加した Steam を確認できませんでした。"
+msgstr "Couldn’t verify the Steam installation."
+
+msgid "Steam でゲームを起動する準備ができたか確認中…"
+msgstr "Checking whether Steam is ready to launch games…"
+
+msgid "ほかの画面で Steam を準備しています。しばらくお待ちください。"
+msgstr "Another window is setting up Steam. Please wait."
+
+msgid "カタログには本人が所有する、リンクのない通常ファイルが必要です。"
+msgstr "The catalog must be a regular file you own, with no links."
+
+#, python-brace-format
+msgid "カタログ形式 {0} に対応する WinHarbor を使用してください。"
+msgstr "Use a version of WinHarbor that supports catalog format {0}."
+
+#, python-brace-format
+msgid "登録済みの名前・パス、または参照先を確認してください（{0}）。"
+msgstr "Check the registered name, path or referenced item ({0})."
+
+#, python-brace-format
+msgid "指定した登録がありません（{0}）: {1}"
+msgstr "No matching entry in {0} for “{1}”."
+
+#, python-brace-format
+msgid "同名の登録が複数あります。ID で指定してください: {0}"
+msgstr "Multiple entries have the name “{0}”. Specify an ID."
+
+msgid "この環境は削除済みです。復元してから使用してください。"
+msgstr "This environment was deleted. Restore it before using it."
+
+#, python-brace-format
+msgid "更新を完了できませんでした。{0}"
+msgstr "Couldn’t finish the update. {0}"
+
+#, python-brace-format
+msgid "更新処理を確認できませんでした。{0}"
+msgstr "Couldn’t verify the update process. {0}"
+
+msgid "更新結果を確認できません。WinHarbor を開き直してバージョンを確認してください。"
+msgstr "Can’t verify the update result. Reopen WinHarbor and check the version."
+
+#, python-brace-format
+msgid "[WinHarbor] {0} のウィンドウ設定を変更できませんでした ({1}): {2}"
+msgstr "[WinHarbor] Couldn’t change the window settings for {0} ({1}) — {2}"
+
+#, python-brace-format
+msgid "Wine {0} に合う Wine Mono を確認できません。Wine 9.0、10.0、11.0 に対応しています。"
+msgstr "Can’t identify a compatible Wine Mono version for Wine {0}. Supported Wine versions are 9.0, 10.0 and 11.0."
+
+msgid "この環境には既に Wine Mono が登録されています。上書きしません。"
+msgstr "Wine Mono is already registered in this environment. WinHarbor won’t overwrite it."
+
+msgid ".NET Framework が登録されています。Wine Mono は別の環境に追加してください。"
+msgstr ".NET Framework is registered in this environment. Add Wine Mono to a separate environment."
+
+msgid ".NET Framework のファイルがあるため、この環境には Wine Mono を追加しません。"
+msgstr "This environment contains .NET Framework files, so WinHarbor won’t add Wine Mono here."
+
+msgid "Wine の版または場所が変わりました。先に環境設定で更新を確認してください。"
+msgstr "The Wine version or location changed. Review the update in the environment settings first."
+
+msgid "Wine の版が変わりました。もう一度開いてください。"
+msgstr "The Wine version changed. Reopen the window."
+
+msgid "Wine Mono のインストーラーを確認できません。"
+msgstr "Can’t verify the Wine Mono installer."
+
+msgid "この Wine に対応する Wine Mono ではありません。"
+msgstr "This Wine Mono version is incompatible with the selected Wine build."
+
+#, python-brace-format
+msgid "{0} の登録を確認できません。導入履歴のログを確認してください。"
+msgstr "Can’t verify the registration of {0}. Check the log in the installation history."
+
+msgid "Xbox または Microsoft Store の商品ページを指定してください。"
+msgstr "Enter an Xbox or Microsoft Store product page URL."
+
+msgid "Windows のスタートメニューに表示されるゲーム名を指定してください。"
+msgstr "Enter the game name as it appears in the Windows Start menu."
+
+#, python-brace-format
+msgid "Windows のエクスプローラーで「WINHARBOR」の「Play」を開いてください。スタートメニューに「{0}」が 1 件だけある場合に起動します。"
+msgstr "In Windows File Explorer, open “WINHARBOR”, then open “Play”. The game starts if there’s exactly one Start menu entry named “{0}”."
+
+msgid "Windows のエクスプローラーで「WINHARBOR」の「Store」を開いてください。Microsoft Store で PC 版の対応状況と利用条件を確認できます。"
+msgstr "In Windows File Explorer, open “WINHARBOR”, then open “Store”. Check PC support and terms of use in Microsoft Store."
+
+msgid "Windows のエクスプローラーで「WINHARBOR」の「Xbox」を開いてください。Xbox が未導入の場合は Microsoft Store が開きます。"
+msgstr "In Windows File Explorer, open “WINHARBOR”, then open “Xbox”. If Xbox isn’t installed, Microsoft Store opens."
+
+msgid "アクセス制限を適用できないため、起動を中止しました。bubblewrap とユーザー名前空間の設定を確認してください。"
+msgstr "Launch stopped because WinHarbor couldn’t apply the access restrictions. Check the bubblewrap and user namespace settings."
+
+msgid "アクセス制限の設定を読み取れません。"
+msgstr "Can’t read the access restriction settings."
+
+msgid "共有する作業用フォルダーを選んでください。"
+msgstr "Choose a working folder to share."
+
+msgid "アクセス制限を使うには、先にこのアプリの「ゲーム用 DirectX」をオフにしてください。"
+msgstr "Turn off “DirectX for games” in this app’s settings before enabling access restrictions."
+
+msgid "同じ環境のアプリをすべて閉じてから、アクセス制限を変更してください。"
+msgstr "Close all apps in this environment before changing the access restrictions."
+
+msgid "アクセス制限の設定が変わりました。もう一度開いてください。"
+msgstr "The access restriction settings changed. Reopen them and try again."
+
+msgid "アプリの場所または環境が変わりました。アクセス制限を確認して保存し直してください。"
+msgstr "The app’s location or environment changed. Review the access restrictions and save them again."
+
+msgid "ゲーム用 DirectX や追加機能のセットアップとアクセス制限は併用できません。"
+msgstr "Access restrictions can’t be used with DirectX for games or while setting up additional components."
+
+msgid "設定を変更した環境は、先に初期化を完了してください。"
+msgstr "Finish initializing the environment after changing its settings."
+
+msgid "共有するフォルダーの場所が変わりました。選び直してください。"
+msgstr "The shared folder moved. Select it again."
+
+msgid "共有範囲外のファイルがあります。アプリのアクセス制限で共有フォルダーを確認してください。"
+msgstr "Some files are outside the shared folders. Check the shared folders in the app’s access restrictions."
+
+msgid "共有するファイルかフォルダーが変わりました。もう一度確認してください。"
+msgstr "A file or folder you want to share changed. Check it again."
+
+msgid "最近開いたファイル"
+msgstr "Recent files"
+
+msgid "python3-gi、gir1.2-gtk-4.0、gir1.2-adw-1"
+msgstr "python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1"
+
+msgid "python3-gobject、gobject-introspection、gtk4、libadwaita"
+msgstr "python3-gobject, gobject-introspection, gtk4, libadwaita"
+
+msgid "python-gobject、gtk4、libadwaita"
+msgstr "python-gobject, gtk4, libadwaita"
+
+msgid "GPU 連携"
+msgstr "GPU integration"
+
+msgid "このアプリで CUDA を使えるようにします。"
+msgstr "Enable CUDA for this app."
+
+msgid "起動中は同じ環境のほかのアプリを開けません。同時に使う場合は、専用の環境に再インストールしてください。"
+msgstr "Other apps in this environment can’t open while this app is running. To use them together, reinstall this app in a dedicated environment."
+
+msgid "ファイルを制限しているアプリは、アプリの画面から終了してください。"
+msgstr "Close apps with restricted file access from their own windows."
+
+#, python-brace-format
+msgid "「{0}」がこの環境を使用中です。"
+msgstr "“{0}” is using this environment."
+
+msgid "終了後に開き直してください。"
+msgstr "Open it again once the other app closes."
+
+msgid "[WinHarbor] ゲーム用 DirectX · DXVK / VKD3D-Proton"
+msgstr "[WinHarbor] DirectX for games · DXVK / VKD3D-Proton"
+
+msgid "ファイルの保護と履歴の設定を確認してください。"
+msgstr "Check the file protection and history settings."
+
+msgid "ファイルの履歴を記録できませんでした。"
+msgstr "Couldn’t record the file history."
+
+msgid "バックアップの保存先を確認してください。"
+msgstr "Check the backup location."
+
+msgid "バックアップのファイルを確認できません。"
+msgstr "Can’t verify the backup file."
+
+msgid "コピー中に元のファイルが変更されました。"
+msgstr "The original file changed while it was being copied."
+
+msgid "文書をバックアップする空き容量が足りないため、起動を中止しました。"
+msgstr "Launch stopped because there’s not enough free space to back up the document."
+
+msgid "バックアップの情報が変わりました。一覧を開き直してください。"
+msgstr "The backup information changed. Reopen the list."
+
+msgid "復元するフォルダーの場所を確認してください。"
+msgstr "Check the destination folder for the restore."
+
+msgid "バックアップの内容が一致しないため、復元を中止しました。"
+msgstr "Restore stopped because the backup contents don’t match."
+
+msgid "同じ名前のファイルがあります。別のフォルダーを選んでください。"
+msgstr "A file with this name already exists. Choose a different folder."
+
+msgid "互換機能が無効です。"
+msgstr "Compatibility features are disabled."
+
+msgid "この機能には検証済みの Wine 11.0 と 64 bit の環境が必要です。"
+msgstr "This feature requires a verified Wine 11.0 build and a 64-bit environment."
+
+msgid "Wine 標準の動画用 DLL が未確認の版です。既存の DLL は変更しません。"
+msgstr "The version of Wine’s built-in video DLL is unverified. WinHarbor will leave the existing DLL unchanged."
+
+msgid "GStreamer の openh264enc または nvcudah264enc が必要です。"
+msgstr "This feature requires the GStreamer openh264enc or nvcudah264enc encoder."
+
+msgid "追加のエンコーダーを確認できません。既存のファイルは変更しません。"
+msgstr "Can’t verify the additional encoder. Existing files will stay in place."
+
+msgid "H.264 と AAC を登録済みです。"
+msgstr "H.264 and AAC are registered."
+
+msgid "準備に必要な条件を満たしています。ほかのアプリを閉じてから 64 bit アプリを起動してください。"
+msgstr "Setup requirements are met. Close the other apps and start a 64-bit app."
+
+msgid "初期化した後で確認できます。"
+msgstr "You can check this after initialization."
+
+#, python-brace-format
+msgid "確認できませんでした。{0}"
+msgstr "Couldn’t complete the check. {0}"
+
+msgid "DXVK と VKD3D-Proton を導入済みです。"
+msgstr "DXVK and VKD3D-Proton are installed."
+
+msgid "対象のアプリで準備できます。"
+msgstr "You can set this up for the app."
+
+msgid "NVIDIA のドライバーが見つかりません。"
+msgstr "No NVIDIA driver was found."
+
+msgid "最初のアプリを追加してから、もう一度確認してください。"
+msgstr "Add your first app and check again."
+
+msgid "この PC の診断"
+msgstr "PC diagnostics"
+
+msgid "この PC で使える機能を調べます。個々のアプリでの書き出しや再生は、短い素材でお試しください。"
+msgstr "Check which features are available on this PC. Try a short clip to test export or playback in each app."
+
+msgid "説明が長すぎます。短くしてから、もう一度お試しください。"
+msgstr "The description is too long. Shorten it and try again."
+
+msgid "CUDA を使うには 64 ビット版の Wine 11 以降が必要です。"
+msgstr "CUDA requires 64-bit Wine 11 or later."
+
+msgid "GPU 連携の開始に必要なファイルを準備できません。"
+msgstr "Can’t prepare the files needed for GPU integration."
+
+msgid "ビルド済みの WinHarbor からアプリを起動してください。"
+msgstr "Launch the app from a built copy of WinHarbor."
+
+msgid "一時フォルダーで動画再生用ライブラリを使用できません。"
+msgstr "Can’t use the video playback library in the temporary folder."
+
+msgid "アプリに付属の nvcuda.dll が見つからないか、リンクになっています。"
+msgstr "The app’s bundled nvcuda.dll is missing or is a link."
+
+msgid "アプリで NVIDIA のライブラリを読み込めませんでした。"
+msgstr "The app couldn’t load the NVIDIA libraries."
+
+#, python-brace-format
+msgid "通常のファイル以外があるためコピーできません。{0}"
+msgstr "Can’t copy an item that isn’t a regular file. {0}"
+
+msgid "初期化した環境を選んでください。"
+msgstr "Select an initialized environment."
+
+msgid "復元ポイントの保存先が変更されています。"
+msgstr "The restore point location changed."
+
+msgid "復元ポイントの情報を読み取れません。"
+msgstr "Can’t read the restore point information."
+
+#, python-brace-format
+msgid "{0} の復元"
+msgstr "Restored copy of {0}"
+
+msgid "復元先が既に存在します。"
+msgstr "The restore destination already exists."
+
+msgid "復元ポイント"
+msgstr "Restore points"
+
+msgid "インストールや更新の前に、すべての Windows アプリを閉じて環境を保存します。C ドライブと設定をコピーするため、同じだけの空き容量が必要です。Linux 側の文書、リンク先、WinHarbor の登録情報は含みません。"
+msgstr "Before installing or updating, close all Windows apps and save the environment. Copying the C drive and settings requires as much free space as they currently use. The copy excludes Linux documents, link targets and WinHarbor registrations."
+
+msgid "環境を保存"
+msgstr "Save environment"
+
+msgid "初期化済みの環境はありません。"
+msgstr "No environments have been initialized."
+
+msgid "環境をコピー中…"
+msgstr "Copying the environment…"
+
+#, python-brace-format
+msgid "「{0}」に復元しました。"
+msgstr "Restored to “{0}”."
+
+msgid "新しい環境に復元しますか？"
+msgstr "Restore to a new environment?"
+
+msgid "現在の環境は残ります。復元後に、使うアプリを選んでください。"
+msgstr "Your current environment will be kept. After restoring, select the apps you want to use."
+
+msgid "復元中…"
+msgstr "Restoring…"
+
+msgid "保存した環境"
+msgstr "Saved environments"
+
+msgid "復元ポイントはまだありません。"
+msgstr "No restore points yet."
+
+msgid "利用前の確認"
+msgstr "Before you start"
+
+msgid "アプリの動作確認"
+msgstr "App compatibility"
+
+msgid "動作を確認した機能や制限を検索する"
+msgstr "Search tested features and known limitations"
+
+msgid "動画・音声の書き出し、GPU、DirectX を確認する"
+msgstr "Check audio and video export, GPU support and DirectX"
+
+msgid "ファイルの保護と履歴"
+msgstr "File protection and history"
+
+msgid "アクセス制限やファイルの控えを設定する"
+msgstr "Set up access restrictions and file backups"
+
+msgid "インストールや更新の前に環境を保存する"
+msgstr "Save an environment before installing or updating"
+
+#, python-brace-format
+msgid "{0}を開く"
+msgstr "Open {0}"
+
+msgid "終了値 255 だけでは原因を特定できません。"
+msgstr "Exit code 255 alone doesn’t identify the cause. "
+
+msgid "アプリに表示されたメッセージを確認してください。"
+msgstr "Check the message displayed by the app."
+
+msgid "描画設定を変えても、ゲーム用の保存先を使い続けます。実行ファイルの場所を変えると、保存先が変わります。元のファイルは移動しません。"
+msgstr "The game keeps using its save folder when you change graphics settings. Moving the executable changes the save location. Your original files stay in place."
+
+msgid "最近開いたファイルを記録"
+msgstr "Remember recent files"
+
+msgid "Windows アプリに渡した直近 50 件のファイル名と場所を、この PC に記録します。"
+msgstr "Save the names and locations of the last 50 files sent to Windows apps on this PC."
+
+msgid "文書を開く前にバックアップ"
+msgstr "Back up documents before opening"
+
+msgid "渡すファイルごとに控えを作ります。フォルダーの中身はコピーしません。"
+msgstr "Make a copy of each file sent to an app. Folder contents are excluded."
+
+msgid "控えは自動で削除しません。空き容量が足りない場合など、コピーに失敗したときは起動を中止します。"
+msgstr "Backups are kept until you delete them. If a copy fails, for example due to low disk space, WinHarbor stops the launch."
+
+msgid "文書のバックアップを開く"
+msgstr "Open document backups"
+
+msgid "アプリごとのアクセス制限"
+msgstr "Access restrictions by app"
+
+msgid "通常の Windows アプリは Linux 側のファイルを読み書きし、外部と通信できます。制限しても完全には隔離できません。信頼できるアプリだけを開いてください。"
+msgstr "Windows apps can normally read and write Linux files and connect to the network. Restrictions don’t fully isolate apps. Only open apps you trust."
+
+msgid "制限あり"
+msgstr "Restricted"
+
+msgid "制限なし"
+msgstr "Unrestricted"
+
+msgid "アプリを一覧に追加すると、ここでファイルや通信を制限できます。"
+msgstr "Add an app to the list to restrict its file or network access here."
+
+msgid "アプリのアクセス制限"
+msgstr "App access restrictions"
+
+msgid "Linux のファイルを制限"
+msgstr "Restrict access to Linux files"
+
+msgid "C ドライブと、下で指定した作業フォルダーに保存できます。"
+msgstr "The app can save to drive C: and the working folder you choose below."
+
+msgid "共有するフォルダー（任意）"
+msgstr "Shared folder (optional)"
+
+msgid "外部との直接通信を制限"
+msgstr "Restrict direct network access"
+
+msgid "インターネットや LAN への直接接続を止めます。ほかのアプリを介した通信は防げません。"
+msgstr "Blocks direct connections to the internet and local network. The app can still communicate through other apps."
+
+msgid "共有フォルダー内の保存や削除は Linux 側にも反映されます。空欄にすると作業フォルダーを共有しません。アプリ本体、Wine、システムファイル、画面の表示に必要な情報は読み取れます。"
+msgstr "Saving or deleting files in the shared folder also affects them on Linux. Leave this blank to share no working folder. The app can still read its own files, Wine, system files and information needed for the display."
+
+msgid "制限付きの起動には bubblewrap が必要です。同じ環境のアプリは同時に起動できません。ゲーム用 DirectX やブラウザー連携などは利用できません。"
+msgstr "Restricted launches require bubblewrap. Other apps in the same environment can’t run at the same time. Features such as DirectX for games and browser integration are unavailable."
+
+msgid "アクセス制限を確認中…"
+msgstr "Checking access restrictions…"
+
+msgid "履歴の記録はオフです。「設定」の「ファイルの保護と履歴」でオンにできます。"
+msgstr "History is off. Turn it on under Settings → File protection and history."
+
+msgid "まだ履歴はありません。"
+msgstr "No history yet."
+
+msgid "アプリに渡したファイルと、そのときの Windows の場所です。「変更あり」には、ほかのアプリや Linux 側での変更も含まれます。"
+msgstr "These are the files sent to apps and their Windows paths at the time. “Changed” includes changes made by other apps or on Linux."
+
+msgid "ファイルの場所を確認できません。"
+msgstr "Can’t verify the file location."
+
+msgid "変更あり"
+msgstr "Changed"
+
+msgid "場所を確認できません"
+msgstr "Location unavailable"
+
+msgid "アプリに渡したファイル"
+msgstr "Files sent to apps"
+
+msgid "ファイルの履歴を消去しました。"
+msgstr "File history cleared."
+
+msgid "履歴を消去"
+msgstr "Clear history"
+
+msgid "ファイルの履歴を消去しますか？"
+msgstr "Clear file history?"
+
+msgid "元のファイルとバックアップは残ります。"
+msgstr "Original files and backups will be kept."
+
+msgid "消去"
+msgstr "Clear"
+
+msgid "文書のバックアップ"
+msgstr "Document backups"
+
+msgid "復元するフォルダーを選ぶと、ファイル名に restored と識別番号を付けて保存します。同じ名前のファイルがあっても上書きしません。"
+msgstr "Choose a folder to restore a copy with “restored” and an ID added to the file name. Existing files won’t be overwritten."
+
+msgid "別のファイルに復元しました"
+msgstr "Restored as a separate file"
+
+msgid "復元するフォルダーを選択"
+msgstr "Choose a restore folder"
+
+msgid "文書のバックアップはまだありません。"
+msgstr "No document backups yet."
+
+msgid "説明だけをコピーして GitHub を開く"
+msgstr "Copy description only and open GitHub"
+
+msgid "説明を「起きたこと」に貼り付けてから公開します。ログや画像を添える場合は、下で選んで「報告ファイルを作成」を押してください。"
+msgstr "Paste the description into “What happened?” before publishing. To include logs or images, select them below and click “Save report ZIP”."
+
+#, python-brace-format
+msgid "ダウンロードした EXE を表示（{0} 件）"
+msgstr "Show downloaded EXEs ({0})"
+
+msgid "ファイルの保護と履歴の設定が変わりました。もう一度開いてください。"
+msgstr "The file protection and history settings changed. Reopen them and try again."
+
+msgid "説明は1文字以上、2万文字以内で入力してください。"
+msgstr "Enter a description between 1 and 20,000 characters long."
+
+msgid "アクセス制限を使うアプリではブラウザー連携を設定できません。"
+msgstr "Browser handoff is unavailable for apps with access restrictions."
+
+msgid "保存時の Wine が見つかりません。「ランタイム」で同じ Wine を登録してください。"
+msgstr "The original Wine runtime is missing. Register the same Wine installation under Runtimes."

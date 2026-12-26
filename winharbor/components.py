@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .common import Problem, locked, private_dir, unprivileged
+from .i18n import mark, tr, translate_marked
 from .wine import Wine
 
 
@@ -39,6 +40,10 @@ class Component:
     space_mb: int
 
     @property
+    def display_title(self):
+        return translate_marked(self.title)
+
+    @property
     def size(self):
         return sum(f.size for f in self.sources)
 
@@ -51,7 +56,7 @@ STEAM = "https://repo.steampowered.com/steam/"
 IPA = "https://archive.ubuntu.com/ubuntu/pool/universe/f/fonts-ipafont/"
 CUDA_HASH = "b8f55b5dd9540394821311ec6436bde56fba32021d3d3f821c65ac26483bf10a"
 NVAPI_HASH = "28c82bc5333abc50aad879b0a935b9eb2f36df5795376103f9e9241afbc568f8"
-WINEHQ = Component("Wine 11.0（Ubuntu 24.04）", "wine-11-noble", "opt/wine-stable/bin/wine", (
+WINEHQ = Component(mark("Wine 11.0（Ubuntu 24.04）"), "wine-11-noble", "opt/wine-stable/bin/wine", (
     Source(_WINE + "wine-stable_11.0.0.0~noble-1_amd64.deb", 2917734,
            "04e7b4b995262c734019099d93277d8f219f7d180ebb65b5ccb3df7f97be1078"),
     Source(_WINE + "wine-stable-amd64_11.0.0.0~noble-1_amd64.deb", 122823532,
@@ -59,7 +64,7 @@ WINEHQ = Component("Wine 11.0（Ubuntu 24.04）", "wine-11-noble", "opt/wine-sta
     Source(_WINE + "wine-stable-i386_11.0.0.0~noble-1_i386.deb", 115573794,
            "b322b50f9e8bd59687840d9a7bad10d70b12ef9bdb873298e858ff93a6205e56"),
 ), 2050)
-WOW64 = Component("Wine 11.0（Kron4ek 版）", "wine-11-kron4ek-wow64", "wine-11.0-amd64-wow64/bin/wine", (
+WOW64 = Component(mark("Wine 11.0（Kron4ek 版）"), "wine-11-kron4ek-wow64", "wine-11.0-amd64-wow64/bin/wine", (
     Source(_RELEASE + "Kron4ek/Wine-Builds/releases/download/11.0/wine-11.0-amd64-wow64.tar.xz",
            73144724, "39574efa1132c3ca0d5c77dd2eddbe4a49cca0d6cc2c290ff4924493a1c40314"),
 ), 950)
@@ -86,19 +91,19 @@ def wine_provider():
 
 
 CATALOG = {
-    "noto": Component("日本語フォント（Noto CJK）", "noto-cjk-20230817",
+    "noto": Component(mark("日本語フォント（Noto CJK）"), "noto-cjk-20230817",
                       "usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", (
         Source(_UBUNTU + "f/fonts-noto-cjk/fonts-noto-cjk_20230817+repack1-3_all.deb", 61229778,
                "7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c"),
     ), 200),
-    "fonts": Component("日本語フォント（IPA）", "ipa-00303", "usr/share/fonts/opentype/ipafont-gothic/ipag.ttf", (
+    "fonts": Component(mark("日本語フォント（IPA）"), "ipa-00303", "usr/share/fonts/opentype/ipafont-gothic/ipag.ttf", (
         Source(IPA + "fonts-ipafont-gothic_00303-21ubuntu1_all.deb", 3513360,
                "71e63f0f88cca672fbb24ed27873d799d8c37233f001aa0bbcdc2f303b1b98a2"),
         Source(IPA + "fonts-ipafont-mincho_00303-21ubuntu1_all.deb", 4723808,
                "2b7fb094cc527b0283d7cebc077a25e629a09133da3e71b5fd709d286e4c7b76"),
     ), 60),
     "wine": wine_package(),
-    "signatures": Component("署名検証（osslsigncode 2.16）", "signatures-2.16",
+    "signatures": Component(mark("署名検証（osslsigncode 2.16）"), "signatures-2.16",
                             "osslsigncode-2.16-linux-amd64/osslsigncode", (
         Source(_RELEASE + "mtrojnar/osslsigncode/releases/download/2.16/osslsigncode-2.16-linux-amd64.tar.gz",
                2335287, "109c711ac07fc2ce1e3756d6247d92bbf23e55c4aa809a4b34cca3c4f2913fc6"),
@@ -107,12 +112,12 @@ CATALOG = {
         Source(STEAM + "pool/steam/s/steam/steam-launcher_1.0.0.87_amd64.deb", 20379390,
                "765aba9a0ed339a50226ceb614fcc9879a991ba184098bc8de920efb12c714a4"),
     ), 80),
-    "vulkan": Component("GPU の確認（vulkaninfo）", "vulkan-tools-noble", "usr/bin/vulkaninfo", (
+    "vulkan": Component(mark("GPU の確認（vulkaninfo）"), "vulkan-tools-noble", "usr/bin/vulkaninfo", (
         Source("https://archive.ubuntu.com/ubuntu/pool/universe/v/vulkan-tools/"
                "vulkan-tools_1.3.275.0+dfsg1-1_amd64.deb", 298102,
                "994e429b5a4550b46c5bd9a938af1f60c4aa4890e08f661603b9518a8df824d1"),
     ), 4),
-    "ucrt": Component("Resolve 用 Microsoft Universal C Runtime", "resolve-ucrt-2019", "ucrtbase.dll", (
+    "ucrt": Component(mark("Resolve 用 Microsoft Universal C Runtime"), "resolve-ucrt-2019", "ucrtbase.dll", (
         Source(_POOL + "universe/c/cabextract/cabextract_1.11-2_amd64.deb", 24708,
                "69dc460096e894154eb3746baa65e8bcb1e09dc360d5f33288525abdad9ca5c2"),
         Source(_UBUNTU + "libm/libmspack/libmspack0t64_0.11-1.1ubuntu0.24.04.1_amd64.deb", 40156,
@@ -121,19 +126,19 @@ CATALOG = {
                "52B196BBE9016488C735E7B41805B651261FFA5D7AA86EB6A1D0095BE83687B2/VC_redist.x64.exe", 14882064,
                "52b196bbe9016488c735e7b41805b651261ffa5d7aa86eb6a1d0095be83687b2"),
     ), 60),
-    "nvidia": Component("DaVinci Resolve 用 NVIDIA 連携", "nvidia-libs-1.0.5",
+    "nvidia": Component(mark("DaVinci Resolve 用 NVIDIA 連携"), "nvidia-libs-1.0.5",
                         "nvidia-libs-v1.0.5/x64/nvcuda.dll", (
         Source(_RELEASE + "SveSop/nvidia-libs/releases/download/v1.0.5/nvidia-libs-v1.0.5.tar.xz",
                2548432, "17d4fdfc59bdad4e8425fbd75df1f2828b8e7d6f1ef6434881be47447f78f8de"),
     ), 30),
-    "directx": Component("DXVK 3.2.1 と VKD3D-Proton 3.2", "dxvk-3.2.1-vkd3d-3.2",
+    "directx": Component(mark("DXVK 3.2.1 と VKD3D-Proton 3.2"), "dxvk-3.2.1-vkd3d-3.2",
                          "dxvk-3.2.1/x64/dxgi.dll", (
         Source(_RELEASE + "doitsujin/dxvk/releases/download/v3.2.1/dxvk-3.2.1.tar.gz", 18671440,
                "18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c"),
         Source(_RELEASE + "HansKristian-Work/vkd3d-proton/releases/download/v3.2/vkd3d-proton-3.2.tar.zst",
                5739576, "48c7bec7ce0846d045d97998a66a9d1a34bc7643ef6dae75a3cb81e810d08d9b"),
     ), 245),
-    "tpm": Component("仮想 TPM 2.0（Ubuntu 24.04）", "swtpm-0.7.3-noble", "usr/bin/swtpm", (
+    "tpm": Component(mark("仮想 TPM 2.0（Ubuntu 24.04）"), "swtpm-0.7.3-noble", "usr/bin/swtpm", (
         Source(_UBUNTU + "libt/libtpms/libtpms0_0.9.3-0ubuntu4.24.04.1_amd64.deb", 372570,
                "83bd2f4f57189d6d0b8f019252b95c3034fd41dd00b9f2dddb67321537b4ed55"),
         Source(_UBUNTU + "s/swtpm/swtpm_0.7.3-0ubuntu5.24.04.1_amd64.deb", 53144,
@@ -152,7 +157,7 @@ class SecureRedirect(HTTPRedirectHandler):
                 or target.hostname not in {"github.com", "release-assets.githubusercontent.com",
                                            "objects.githubusercontent.com", "dl.winehq.org",
                                            "repo.steampowered.com"}):
-            raise Problem("確認できないダウンロード先への転送を中止しました。")
+            raise Problem(tr("確認できないダウンロード先への転送を中止しました。"))
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -161,13 +166,13 @@ def fetch(source, target, progress, local=None):
     if local:
         path = Path(local) / source.name
         if path.is_symlink() or not path.is_file():
-            raise Problem(f"配布ファイルがありません: {source.name}")
+            raise Problem(tr("配布ファイルがありません: {0}", source.name))
         stream = path.open("rb")
     else:
         try:
             stream = build_opener(SecureRedirect()).open(Request(source.url), timeout=30)
         except URLError as exc:
-            raise Problem(f"{source.name} を取得できませんでした。接続先と通信を確認してください（{exc.reason}）。") from exc
+            raise Problem(tr("{0} を取得できませんでした。接続先と通信を確認してください（{1}）。", source.name, exc.reason)) from exc
     received = 0
     sha = hashlib.sha256()
     deadline = time.monotonic() + 900
@@ -175,12 +180,12 @@ def fetch(source, target, progress, local=None):
         while chunk := stream.read(512 * 1024):
             received += len(chunk)
             if received > source.size or time.monotonic() > deadline:
-                raise Problem(f"{source.name} のサイズまたは転送時間が上限を超えました。")
+                raise Problem(tr("{0} のサイズまたは転送時間が上限を超えました。", source.name))
             sha.update(chunk)
             out.write(chunk)
             progress(received)
     if received != source.size or sha.hexdigest() != source.sha256:
-        raise Problem(f"{source.name} のサイズまたは SHA-256 が一致しません。導入を中止しました。")
+        raise Problem(tr("{0} のサイズまたは SHA-256 が一致しません。導入を中止しました。", source.name))
 
 
 def _extract_ucrt(package, stage):
@@ -191,7 +196,7 @@ def _extract_ucrt(package, stage):
     verify_file(extractor, "e27a264a4e6b3687aeacdaacb5874e9b59dc1aa2bc7e6c2145d48ea3edf8be6e")
     verify_file(libs / "libmspack.so.0.1.0", "58d0488d261f679de65b85f6ecf28b8ee80a161a01993104c58d9eb0f79553f6")
     if (libs / "libmspack.so.0").resolve() != libs / "libmspack.so.0.1.0":
-        raise Problem("展開ツールのライブラリが一致しません。")
+        raise Problem(tr("展開ツールのライブラリが一致しません。"))
     for source, name, dest in ((package, "a10", tools), (tools / "a10", "ucrtbase.dll", stage)):
         subprocess.run([extractor, "-q", "-F", name, "-d", dest, source], check=True, timeout=30,
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
@@ -217,14 +222,14 @@ def _unpack(package, stage, *, wine_aliases=False):
                 continue
             path = stage / item.name
             if not path.resolve().is_relative_to(stage):
-                raise Problem("配布アーカイブの展開先が不正です。")
+                raise Problem(tr("配布アーカイブの展開先が不正です。"))
             # Only this pinned Wine build ships aliases. Defer them so no
             # archive entry can ever be extracted through a newly created link.
             if wine_aliases and item.issym() and item.linkname in {"wine", "winegcc", "winegcc.1"}:
                 aliases.append((path, item.linkname))
                 continue
             if not item.isfile():
-                raise Problem("配布アーカイブに予期しない項目があります。")
+                raise Problem(tr("配布アーカイブに予期しない項目があります。"))
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             with tar.extractfile(item) as source, path.open("xb") as out:
                 shutil.copyfileobj(source, out)
@@ -233,16 +238,16 @@ def _unpack(package, stage, *, wine_aliases=False):
     for alias, name in aliases:
         target = alias.with_name(name)
         if not target.is_file() or target.is_symlink():
-            raise Problem("Wine のリンク先を確認できません。")
+            raise Problem(tr("Wine のリンク先を確認できません。"))
         alias.symlink_to(name)
 
 
 def verify_file(path, expected):
     if not path.is_file() or path.resolve() != path:
-        raise Problem(f"ファイルが見つからないか、リンクに置き換わっています: {path}")
+        raise Problem(tr("ファイルが見つからないか、リンクに置き換わっています: {0}", path))
     with path.open("rb") as handle:
         if hashlib.file_digest(handle, "sha256").hexdigest() != expected:
-            raise Problem(f"{path.name} の内容が変わりました。実行を中止します。")
+            raise Problem(tr("{0} の内容が変わりました。実行を中止します。", path.name))
 
 
 def system_ca_bundle():
@@ -253,14 +258,14 @@ def system_ca_bundle():
         path = Path(name)
         if path.is_file():
             return path
-    raise Problem("署名の検証に必要な Linux の CA 証明書がありません。")
+    raise Problem(tr("署名の検証に必要な Linux の CA 証明書がありません。"))
 
 
 def authenticode(store, snapshot, ca, tsa, *, msix):
     """Verify with a per-call trust store. Never install CA certificates on the host."""
     verifier = entry(store, "signatures")
     if not installed(store, "signatures"):
-        raise Problem("「ランタイム」で署名検証を準備してください（component install signatures）。")
+        raise Problem(tr("「ランタイム」で署名検証を準備してください（component install signatures）。"))
     verify_file(verifier, SIGNER_HASH)
     try:
         result = subprocess.run(
@@ -268,7 +273,7 @@ def authenticode(store, snapshot, ca, tsa, *, msix):
             env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"}, cwd=snapshot.parent, timeout=120,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
     except subprocess.TimeoutExpired as exc:
-        raise Problem("署名の検証がタイムアウトしました。証明書の失効確認先への接続を確認してください。") from exc
+        raise Problem(tr("署名の検証がタイムアウトしました。証明書の失効確認先への接続を確認してください。")) from exc
     output = result.stdout.decode("utf-8", errors="replace")
     subject = re.search(r"(?m)^\s*Subject: (.+)$", output)
     markers = {"Signature verification: ok"}
@@ -279,9 +284,8 @@ def authenticode(store, snapshot, ca, tsa, *, msix):
                         "Timestamp Server Signature CRL verification: ok"))
     if (result.returncode or not output.rstrip().endswith("Succeeded") or not subject
             or not markers.issubset(line.strip() for line in output.splitlines())):
-        kind = "MSIX" if msix else "インストーラー"
-        raise Problem(f"{kind} の署名・内容・証明書を検証できませんでした。処理を中止しました。"
-                      "公式の配布元、CA 証明書、失効確認先への通信を確認してください。")
+        kind = "MSIX" if msix else tr("インストーラー")
+        raise Problem(tr("{0} の署名・内容・証明書を検証できませんでした。処理を中止しました。公式の配布元、CA 証明書、失効確認先への通信を確認してください。", kind))
     return "".join(c for c in subject[1] if c.isprintable())[:512]
 
 
@@ -314,30 +318,30 @@ def registered_wine(store, db=None):
 
 def check_platform(key):
     if key not in ("fonts", "noto") and platform.machine() not in ("x86_64", "amd64"):
-        raise Problem("この追加機能の配布物は x86_64 Linux 用です。")
+        raise Problem(tr("この追加機能の配布物は x86_64 Linux 用です。"))
     if key == "wine" and CATALOG[key] is WOW64:
         try:
             libc = os.confstr("CS_GNU_LIBC_VERSION")
         except (OSError, ValueError):
             libc = None
         if not libc or not libc.startswith("glibc "):
-            raise Problem("この Wine には glibc が必要です。")
+            raise Problem(tr("この Wine には glibc が必要です。"))
         return
     if key in ("wine", "tpm", "vulkan", "ucrt") and not _noble():
-        raise Problem("この追加機能の自動インストールには Ubuntu 24.04 が必要です。")
+        raise Problem(tr("この追加機能の自動インストールには Ubuntu 24.04 が必要です。"))
     if key in ("steam", "wine", "tpm", "vulkan", "fonts", "noto", "ucrt") and not Path("/usr/bin/dpkg-deb").is_file():
-        raise Problem("この配布形式には dpkg-deb が必要です。")
+        raise Problem(tr("この配布形式には dpkg-deb が必要です。"))
     if key in ("steam", "wine") and not Path("/lib/ld-linux.so.2").is_file():
-        raise Problem("32 bit 用のライブラリがないため、自動で準備できません。"
-                      "Ubuntu では i386 を有効にし、libc6:i386 などの 32 bit 用ライブラリを追加してください。")
+        raise Problem(tr("32 bit 用のライブラリがないため、自動で準備できません。"
+                         "Ubuntu では i386 を有効にし、libc6:i386 などの 32 bit 用ライブラリを追加してください。"))
     if key == "directx" and not Path("/usr/bin/zstd").is_file():
-        raise Problem("展開用の zstd が必要です。")
+        raise Problem(tr("展開用の zstd が必要です。"))
 
 
 def validate(stage, key):
     program = stage / CATALOG[key].entry
     if not program.is_file() or program.resolve() != program:
-        raise Problem("展開した配布物の内容が一致しません。")
+        raise Problem(tr("展開した配布物の内容が一致しません。"))
     if key == "noto":
         verify_file(program, "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a")
         verify_file(program.with_name("NotoSansCJK-Bold.ttc"),
@@ -370,7 +374,7 @@ def validate(stage, key):
         for path, target in (("libtpms.so.0", "libtpms.so.0.9.3"),
                              ("swtpm/libswtpm_libtpms.so.0", "swtpm/libswtpm_libtpms.so.0.0.0")):
             if (libs / path).resolve() != libs / target:
-                raise Problem("仮想 TPM のライブラリのリンクが一致しません。")
+                raise Problem(tr("仮想 TPM のライブラリのリンクが一致しません。"))
     if key == "ucrt":
         verify_file(program, "51cbbde17a768930300236facd9738f54b7801e6715771ff8af90bfbe3fad44f")
     if key == "nvidia":
@@ -390,7 +394,7 @@ def validate(stage, key):
                         "bd03625bda94a12868a1bed83c14e66c652d863209d909a3b6f69775e244deea")
         wine = Wine.detect({"id": "local", "loader": str(program), "server": str(program.with_name("wineserver"))})
         if wine.version != "11.0":
-            raise Problem("Wine 11.0 を確認できませんでした。")
+            raise Problem(tr("Wine 11.0 を確認できませんでした。"))
 
 
 def install(store, key, *, local=None, progress=lambda message: None, require_existing=False):
@@ -404,13 +408,13 @@ def install(store, key, *, local=None, progress=lambda message: None, require_ex
         with locked(store.paths.locks / f"{key}.component"):
             if os.path.lexists(target):
                 if target.is_symlink() or not installed(store, key):
-                    raise Problem(f"既存のフォルダーを保護するため中止しました: {target}")
+                    raise Problem(tr("既存のフォルダーを保護するため中止しました: {0}", target))
                 validate(target, key)
             else:
                 if require_existing:
-                    raise Problem("保存済みのファイルが見つかりません。もう一度準備してください。")
+                    raise Problem(tr("保存済みのファイルが見つかりません。もう一度準備してください。"))
                 if shutil.disk_usage(base).free < item.space_mb * 1_000_000:
-                    raise Problem(f"作業用に約 {item.space_mb} MB の空き容量が必要です。")
+                    raise Problem(tr("作業用に約 {0} MB の空き容量が必要です。", item.space_mb))
                 with tempfile.TemporaryDirectory(dir=base) as tmp:
                     stage = Path(tmp) / "new"
                     stage.mkdir(mode=0o700)
@@ -418,14 +422,15 @@ def install(store, key, *, local=None, progress=lambda message: None, require_ex
 
                     def report(count):
                         pct = (completed + count) * 100 // item.size
-                        progress(f"{item.title} を{'検査' if local else '取得'}中… {pct}%")
+                        progress(tr("{0} を検査中… {1}%", item.display_title, pct) if local else
+                                 tr("{0} を取得中… {1}%", item.display_title, pct))
 
                     for source in item.sources:
                         report(0)
                         package = Path(tmp) / source.name
                         fetch(source, package, report, local)
                         completed += source.size
-                        progress(f"SHA-256 一致 · {source.name} を展開中…")
+                        progress(tr("SHA-256 一致 · {0} を展開中…", source.name))
                         if key == "ucrt" and package.suffix == ".exe":
                             _extract_ucrt(package, stage)
                         else:
@@ -435,11 +440,11 @@ def install(store, key, *, local=None, progress=lambda message: None, require_ex
                     stage.rename(target)
             if key == "wine":
                 register_wine(store)
-            return {"id": key, "name": item.title, "path": str(entry(store, key)), "installed": True}
+            return {"id": key, "name": item.display_title, "path": str(entry(store, key)), "installed": True}
     except BlockingIOError as exc:
-        raise Problem(f"{item.title} は別の画面で準備中です。") from exc
+        raise Problem(tr("{0} は別の画面で準備中です。", item.display_title)) from exc
     except (subprocess.SubprocessError, tarfile.TarError) as exc:
-        raise Problem(f"{item.title} の展開に失敗しました。既存の環境は変更していません。") from exc
+        raise Problem(tr("{0} の展開に失敗しました。既存の環境は変更していません。", item.display_title)) from exc
 
 
 def register_wine(store):
@@ -452,7 +457,7 @@ def register_wine(store):
 
 
 def describe(store):
-    return [{"id": key, "name": item.title, "size": item.size, "installed": installed(store, key),
+    return [{"id": key, "name": item.display_title, "size": item.size, "installed": installed(store, key),
              "sources": [asdict(source) for source in item.sources],
-             "path": str(entry(store, key)), "phase": "導入済み" if installed(store, key) else "未導入"}
+             "path": str(entry(store, key)), "phase": tr("導入済み") if installed(store, key) else tr("未導入")}
             for key, item in CATALOG.items()]

@@ -6,11 +6,12 @@ from importlib.resources import files
 from urllib.parse import unquote, urlsplit
 
 from .common import Problem, label
+from .i18n import tr
 
 STORE = "https://apps.microsoft.com/detail/"
 START = "start:"
 PRODUCT = re.compile(r"[0-9A-Za-z]{12}")
-INVALID = "Xbox または Microsoft Store の商品ページを指定してください。"
+INVALID = tr("Xbox または Microsoft Store の商品ページを指定してください。")
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,7 @@ class Xbox:
         if self.product != "" and (not isinstance(self.product, str) or not PRODUCT.fullmatch(self.product)):
             raise Problem(INVALID)
         if self.title != "" and (self.product or not isinstance(self.title, str) or label(self.title) != self.title):
-            raise Problem("Windows のスタートメニューに表示されるゲーム名を指定してください。")
+            raise Problem(tr("Windows のスタートメニューに表示されるゲーム名を指定してください。"))
 
     @classmethod
     def from_saved(cls, value):
@@ -62,13 +63,12 @@ class Xbox:
     @property
     def hint(self):
         if self.title:
-            return ("Windows のエクスプローラーで「WINHARBOR」の「Play」を開いてください。"
-                    f"スタートメニューに「{self.title}」が 1 件だけある場合に起動します。")
+            return tr("Windows のエクスプローラーで「WINHARBOR」の「Play」を開いてください。スタートメニューに「{0}」が 1 件だけある場合に起動します。", self.title)
         if self.product:
-            return ("Windows のエクスプローラーで「WINHARBOR」の「Store」を開いてください。"
-                    "Microsoft Store で PC 版の対応状況と利用条件を確認できます。")
-        return ("Windows のエクスプローラーで「WINHARBOR」の「Xbox」を開いてください。"
-                "Xbox が未導入の場合は Microsoft Store が開きます。")
+            return tr("Windows のエクスプローラーで「WINHARBOR」の「Store」を開いてください。"
+                      "Microsoft Store で PC 版の対応状況と利用条件を確認できます。")
+        return tr("Windows のエクスプローラーで「WINHARBOR」の「Xbox」を開いてください。"
+                  "Xbox が未導入の場合は Microsoft Store が開きます。")
 
     def disc_files(self):
         if self.product:

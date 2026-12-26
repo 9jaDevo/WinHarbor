@@ -87,10 +87,27 @@ def show(app, parent, job=None):
             raise Problem(tr("画像は 5 枚までです。"))
         task(app, form, tr("画像を確認中…"), lambda _: [(Path(p).name, reports.photo(p)) for p in paths], added)
 
+    def scrub():
+        if len(description.props.text) > reports.MAX_LOG_CHARS:
+            raise Problem(tr("説明が長すぎます。短くしてから、もう一度お試しください。"))
+        for buffer in (description, log):
+            buffer.set_text(reports.redact(buffer.props.text))
+        form.append(text(tr("説明とログを処理しました。画像も含め、保存前に内容をご確認ください。"), "dim-label"))
+
+    def send_text():
+        value = description.props.text.strip()
+        if not value or len(value) > 20000:
+            raise Problem(tr("説明は1文字以上、2万文字以内で入力してください。"))
+        form.get_clipboard().set(f"WinHarbor {reports.VERSION}\n\n{value}\n")
+        open_page(form, reports.ISSUES)
+
     form.append(button(tr("セキュリティの問題を非公開で報告"), lambda: open_page(form, reports.SECURITY), style="flat"),
                 text(tr("どんな問題が起きましたか？"), "heading"),
                 text(tr("使ったアプリ、直前の操作、起きたことを教えてください。")), field,
-                selector, view, photos,
+                button(tr("説明だけをコピーして GitHub を開く"), lambda: form.invoke(send_text)),
+                text(tr("説明を「起きたこと」に貼り付けてから公開します。ログや画像を添える場合は、下で選んで「報告ファイルを作成」を押してください。"),
+                     "dim-label"), selector, view, photos,
+                button(tr("説明とログの個人情報を隠す"), lambda: form.invoke(scrub), "changes-prevent-symbolic"),
                 button(tr("画像を追加"), lambda: choose_file(form, attach, programs=False, multiple=True,
                                                    title=tr("スクリーンショットや写真を選択")), "list-add-symbolic"),
                 text(tr("ここでは ZIP をこの PC に保存します。ログは編集できます。画像やログに個人情報が残っていないか確認してください。"

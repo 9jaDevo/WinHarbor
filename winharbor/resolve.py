@@ -1,4 +1,4 @@
-"""Enable CUDA for Windows Resolve without replacing the bundled Windows driver."""
+"""Opt-in CUDA bridge for 64-bit apps shipping a local Windows driver DLL."""
 
 import hashlib
 import os
@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import components, diagnostics, graphics
 from .common import Problem
+from .i18n import tr
 from .registry import user_values
 from .wine import prepare_window
 
@@ -20,19 +21,36 @@ COMPONENTS = ("directx", "nvidia", "ucrt")
 _OFFLOAD = {"__NV_PRIME_RENDER_OFFLOAD": "1", "__GLX_VENDOR_LIBRARY_NAME": "nvidia"}
 
 
+def bundled_driver(info):
+    path = Path(info.path).with_name("nvcuda.dll")
+    return (info.arch == "x64" and path.is_file() and not path.is_symlink()
+            and path.exists() and path.resolve() == path)
+
+
+def driver_present():
+    return Path("/proc/driver/nvidia/version").is_file()
+
+
 def supported(info):
     return (os.environ.get("WINHARBOR_DISABLE_ADAPTERS") != "1"
-            and info.arch == "x64" and diagnostics.resolve_program(info.path)
-            and Path("/proc/driver/nvidia/version").is_file())
+            and bundled_driver(info)
+            and driver_present())
 
 
 def nvapi(prefix):
     return prefix / "drive_c/windows/system32/nvapi64.dll"
 
 
-def configured(store, prefix):
+def _permission(prefix, path):
+    return "cuda:" + prefix.name + ":" + hashlib.sha256(os.fsencode(path)).hexdigest()
+
+
+def configured(store, prefix, path=None):
     with store.transaction() as db:
-        return store.preference(db, "resolve-cuda:" + prefix.name) == "1"
+        if path and store.preference(db, _permission(prefix, path)) == "1":
+            return True
+        # The old preference applies only to the original integration.
+        return (not path or diagnostics.resolve_program(path)) and store.preference(db, "resolve-cuda:" + prefix.name) == "1"
 
 
 def _glx_vendor(env):
@@ -52,8 +70,8 @@ def _glx_vendor(env):
     return None
 
 
-def prepare_display(session, output):
-    """Keep Resolve's OpenGL preview on the GPU used for CUDA processing."""
+def prepare_display(session, output, exe="Resolve.exe"):
+    """Keep OpenGL on the GPU used for CUDA processing."""
     env = session.env
     if not env.get("DISPLAY") or "DRI_PRIME" in env:
         return session
@@ -66,21 +84,21 @@ def prepare_display(session, output):
     if offload != env:
         vendor = _glx_vendor(offload)
     if vendor != b"NVIDIA Corporation":
-        print("[WinHarbor] Resolve · NVIDIA OpenGL is unavailable on this display.", flush=True)
+        print("[WinHarbor] NVIDIA OpenGL is unavailable on this display.", flush=True)
         return session
     # Wine 11 prefers EGL, which can still select llvmpipe even when the
-    # offloaded GLX context works. Respect explicit Resolve.exe settings.
+    # offloaded GLX context works. Respect explicit application settings.
     common = r"Software\Wine\X11 Driver"
-    app = r"Software\Wine\AppDefaults\Resolve.exe\X11 Driver"
+    app = rf"Software\Wine\AppDefaults\{exe}\X11 Driver"
     try:
         settings = user_values(session.prefix, common, app)
     except OSError as exc:
-        print(f"[WinHarbor] Resolve · Cannot read Wine display settings: {exc}", flush=True)
+        print(f"[WinHarbor] Cannot read Wine display settings: {exc}", flush=True)
         return session
     effective = settings[common] | settings[app]
-    if not prepare_window(session, "Resolve.exe", "UseEGL", output, section=effective):
+    if not prepare_window(session, exe, "UseEGL", output, section=effective):
         return session
-    print("[WinHarbor] Resolve · NVIDIA OpenGL (GLX)", flush=True)
+    print("[WinHarbor] NVIDIA OpenGL (GLX)", flush=True)
     return replace(session, env=offload)
 
 
@@ -89,15 +107,22 @@ def prompt(store, prefix, info):
         return None
     # A failure recorded before setup must not block the first CUDA launch.
     if supported(info):
-        return None if configured(store, prefix) else "prepare"
-    return "retry" if diagnostics.resolve_gpu_failure(prefix) else None
+        if configured(store, prefix, info.path):
+            return None
+        try:
+            for component in COMPONENTS:
+                components.check_platform(component)
+        except Problem:
+            return None
+        return "prepare"
+    return "retry" if diagnostics.resolve_program(info.path) and diagnostics.resolve_gpu_failure(prefix) else None
 
 
 def _add_nvapi(source, target):
     # Resolve loads NVAPI explicitly from System32. Publish a complete copy
     # without replacing another installer’s file or linking to our cache.
     if target.parent.resolve(strict=True) != target.parent:
-        raise Problem("Windows のシステムフォルダーがリンクになっています。")
+        raise Problem(tr("Windows のシステムフォルダーがリンクになっています。"))
     if not os.path.lexists(target):
         with tempfile.NamedTemporaryFile(dir=target.parent) as stage:
             with source.open("rb") as stream:
@@ -108,10 +133,10 @@ def _add_nvapi(source, target):
     components.verify_file(target, components.NVAPI_HASH)
 
 
-def prepare(store, envs, key, progress):
+def prepare(store, envs, key, progress, *, path=None):
     env = store.get("environments", key)
     if not graphics.supports_directx(env["arch"], envs.wine(env).version):
-        raise Problem("Windows 版 Resolve で GPU を使うには 64 ビット版の Wine 11 以降が必要です。")
+        raise Problem(tr("CUDA を使うには 64 ビット版の Wine 11 以降が必要です。"))
     # Check the entire plan before downloading any part of it.
     for component in COMPONENTS:
         components.check_platform(component)
@@ -119,10 +144,11 @@ def prepare(store, envs, key, progress):
         components.install(store, component, progress=progress)
     with envs.maintenance(key) as (current, prefix):
         if not prefix or current != env:
-            raise Problem("設定が変更されました。もう一度起動してください。")
+            raise Problem(tr("設定が変更されました。もう一度起動してください。"))
         _add_nvapi(components.entry(store, "nvidia").with_name("nvapi64.dll"), nvapi(prefix))
         with store.transaction(write=True) as db:
-            store.set_preference(db, "resolve-cuda:" + prefix.name, "1")
+            permission = _permission(prefix, path) if path else "resolve-cuda:" + prefix.name
+            store.set_preference(db, permission, "1")
 
 
 def _camera_mounts():
@@ -139,14 +165,14 @@ def _local_session(store, dx, options, stack):
     # AppArmor may allow bubblewrap in the development terminal but refuse it
     # from the desktop. Keep the original prefix and all project locations.
     if not dx.local_dlls or stack is None:
-        raise Problem("Resolve の起動に必要なファイルを準備できません。")
+        raise Problem(tr("GPU 連携の開始に必要なファイルを準備できません。"))
     try:
         content = files("winharbor").joinpath("assets", "resolve.so").read_bytes()
     except FileNotFoundError as exc:
-        raise Problem("ビルド済みの WinHarbor から Resolve を起動してください。") from exc
+        raise Problem(tr("ビルド済みの WinHarbor からアプリを起動してください。")) from exc
     work = Path(stack.enter_context(tempfile.TemporaryDirectory(dir="/tmp", prefix="winharbor-resolve-")))
     if os.statvfs(work).f_flag & os.ST_NOEXEC:
-        raise Problem("一時フォルダーで Resolve の動画再生用ライブラリを使用できません。")
+        raise Problem(tr("一時フォルダーで動画再生用ライブラリを使用できません。"))
     helper = work / "resolve.so"
     with helper.open("xb") as stream:
         stream.write(content)
@@ -169,23 +195,23 @@ def launch(store, env, session, info, *, stack=None):
     components.verify_file(nvapi(session.prefix), components.NVAPI_HASH)
     original = Path(info.path).with_name("nvcuda.dll")
     if not original.is_file() or original.resolve() != original:
-        raise Problem("Resolve に付属の nvcuda.dll が見つからないか、リンクになっています。")
+        raise Problem(tr("アプリに付属の nvcuda.dll が見つからないか、リンクになっています。"))
     dx = graphics.launch_session(store, env, session, game=True)
     # Resolve calls cabsf during playback. Wine 11 exports a stub that aborts.
     runtime = nvapi(session.prefix).with_name("ucrtbase.dll")
     components.validate(components.directory(store, "ucrt"), "ucrt")
     if not runtime.is_file() or runtime.resolve() != runtime:
-        raise Problem("Windows のランタイムを確認できません。")
+        raise Problem(tr("Windows のランタイムを確認できません。"))
     with runtime.open("rb") as stream:
         if not stream.read(96).startswith(b"Wine builtin DLL", 64):
-            raise Problem("既に別のランタイムが入っています。既存の設定を保護するため中止しました。")
+            raise Problem(tr("既に別のランタイムが入っています。既存の設定を保護するため中止しました。"))
     options = dict(dx.env, DXVK_CONFIG="dxgi.hideNvidiaGpu = False",
                    WINEDLLOVERRIDES=dx.env["WINEDLLOVERRIDES"] + ";nvcuda,nvapi64=n;ucrtbase,vcruntime140=n,b")
-    print("[WinHarbor] DaVinci Resolve · NVIDIA CUDA / DXVK", flush=True)
+    print("[WinHarbor] NVIDIA CUDA / DXVK", flush=True)
     if not dx.wrapper:
         return _local_session(store, dx, options, stack)
     mounts = (*dx.wrapper[:-1], "--ro-bind", str(components.entry(store, "nvidia")), str(original),
               "--ro-bind", str(components.entry(store, "ucrt")), str(runtime), *_camera_mounts())
     if not graphics._probe(mounts):
-        raise Problem("Resolve で NVIDIA のライブラリを読み込めませんでした。")
+        raise Problem(tr("アプリで NVIDIA のライブラリを読み込めませんでした。"))
     return replace(dx, env=options, wrapper=(*mounts, "--"), short_game_paths=False)

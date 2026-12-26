@@ -54,11 +54,11 @@ def _desktop_requirements():
         host = {}
     systems = {host.get("ID"), *host.get("ID_LIKE", "").split()}
     if systems & {"debian", "ubuntu"}:
-        packages = "python3-gi、gir1.2-gtk-4.0、gir1.2-adw-1"
+        packages = tr("python3-gi、gir1.2-gtk-4.0、gir1.2-adw-1")
     elif "fedora" in systems:
-        packages = "python3-gobject、gobject-introspection、gtk4、libadwaita"
+        packages = tr("python3-gobject、gobject-introspection、gtk4、libadwaita")
     elif "arch" in systems:
-        packages = "python-gobject、gtk4、libadwaita"
+        packages = tr("python-gobject、gtk4、libadwaita")
     else:
         packages = tr("PyGObject、GTK 4.10 以上、libadwaita 1.4 以上")
     message = (tr("WinHarbor の画面を表示できません。Linux のソフトウェア管理画面で次のパッケージを"
@@ -122,19 +122,23 @@ def main(argv=None):
                 if (record and record["trusted"] and record["trusted"] == digest(info)
                         and diagnostics.kind(info) not in diagnostics.ASSISTED
                         and not diagnostics.line_issue(jobs.apps, info)):
-                    files = document[1].checked_paths() if document else []
-                    job = jobs.wait(jobs.run(record, expected=info, desktop=True, files=files), mode="started")
+                    files = document[1] if document else ()
+                    if files:
+                        files.checked_paths()
+                    job = jobs.desktop_start(jobs.run(record, expected=info, desktop=True, files=files))
                     if not job["error"] and not job["code"]:
                         return 0
                     raise Problem(job["error"] or tr("終了値 {0}", job['code']))
             except (Problem, OSError, sqlite3.Error, ValueError) as exc:
                 # Surface errors from a file manager even without a terminal.
                 failure = str(exc)
-        if opts.group in (None, "gui", "desktop", "open-with"):
+        if opts.group in (None, "gui", "desktop", "open-with", "file-set"):
             try:
                 from .ui import launch
             except (ImportError, ValueError) as exc:
                 raise Problem(f"{_desktop_requirements()}\n{exc}") from exc
+            if opts.group == "file-set":
+                return launch(set_key=checked_id(opts.key))
             return launch(getattr(opts, "path", None), failure=failure, quick=getattr(opts, "quick", False),
                           document=document, show=getattr(opts, "show", None) if opts.group == "gui" else None,
                           choose_files=opts.files if opts.group == "open-with" else None)

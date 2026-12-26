@@ -37,6 +37,8 @@ def prepare_window(session, exe, name, output, *, section=None):
     """Set a missing per-app X11 default. Return whether the value is N."""
     from .registry import user_values
 
+    if not exe or any(ch in exe for ch in "\\/[]\r\n"):
+        return False
     key = rf"Software\Wine\AppDefaults\{exe}\X11 Driver"
     try:
         if section is None:
@@ -48,7 +50,7 @@ def prepare_window(session, exe, name, output, *, section=None):
         command = session._helper("reg", "add", "HKCU\\" + key, "/v", name, "/d", "N")
         session._setup(command, output)
     except (OSError, Problem) as exc:
-        print(f"[WinHarbor] {exe} のウィンドウ設定を変更できませんでした ({name}): {exc}", flush=True)
+        print(tr("[WinHarbor] {0} のウィンドウ設定を変更できませんでした ({1}): {2}", exe, name, exc), flush=True)
         return False
     return True
 

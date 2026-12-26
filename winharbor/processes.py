@@ -19,6 +19,7 @@ from .common import (
     pe_arch,
     unprivileged,
 )
+from .i18n import tr
 
 LOADERS = {"wine", "wine64", "wine-preloader", "wine64-preloader"}
 
@@ -80,11 +81,11 @@ def _host_image(path, launcher):
     # The association is for window messages only. Do not make .bin a
     # launchable extension and never send signals to this shared process.
     if path.resolve(strict=True) != path or not path.is_file():
-        raise Problem("文書を開いたプログラムの場所を確認できません。")
+        raise Problem(tr("文書を開いたプログラムの場所を確認できません。"))
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as stream:
         info = os.fstat(stream.fileno())
         if not stat.S_ISREG(info.st_mode) or pe_arch(stream, stream.read(512), info.st_size) != launcher.arch:
-            raise Problem("文書を開いたプログラムの種類を確認できません。")
+            raise Problem(tr("文書を開いたプログラムの種類を確認できません。"))
         return FileInfo(str(path), "bin", launcher.arch, file_identity(info))
 
 
@@ -147,7 +148,7 @@ def _targets(stack, prefix, tag, info):
 def _exited(poller, timeout):
     for fd, events in poller.poll(timeout):
         if not events & (select.POLLIN | select.POLLHUP):
-            raise Problem("アプリの終了を確認できません。")
+            raise Problem(tr("アプリの終了を確認できません。"))
         poller.unregister(fd)
         yield fd
 
@@ -196,9 +197,9 @@ def _window_request(action, pids):
     except subprocess.TimeoutExpired:
         return False
     if action == "_close-document" and result.returncode == 4:
-        raise Problem("複数の文書を開いています。閉じたい文書をアプリの画面で選んでください。")
+        raise Problem(tr("複数の文書を開いています。閉じたい文書をアプリの画面で選んでください。"))
     if action in ("_close-windows", "_close-document") and result.returncode == 3:
-        raise PendingDialog("アプリの確認画面を閉じてから、もう一度停止してください。")
+        raise PendingDialog(tr("アプリの確認画面を閉じてから、もう一度停止してください。"))
     return result.returncode == 0
 
 
@@ -206,28 +207,33 @@ def _window_request(action, pids):
 def _identified(job, prefix, host=None):
     unprivileged()
     if not hasattr(os, "pidfd_open") or not hasattr(signal, "pidfd_send_signal"):
-        raise Problem("この Linux ではアプリを個別に停止できません。ウィンドウから終了してください。")
+        raise Problem(tr("この Linux ではアプリを個別に停止できません。ウィンドウから終了してください。"))
     info = inspect_file(job["path"])
     if info.path != job["path"] or info.kind != "exe":
-        raise Problem("起動した実行ファイルを確認できません。")
+        raise Problem(tr("起動した実行ファイルを確認できません。"))
     tag = launch_tag(job["id"], info)
     with ExitStack() as stack:
         targets = _targets(stack, prefix, tag, info)
         if not targets:
-            raise Problem("この起動に対応するアプリを特定できません。終了済みか、更新前の起動かもしれません。"
-                          "アプリのウィンドウから終了してください。")
+            raise Problem(tr("この起動に対応するアプリを特定できません。終了済みか、更新前の起動かもしれません。"
+                             "アプリのウィンドウから終了してください。"))
         if host is not None:
             # Verify both images under the original launch tag. A prefix or
             # process name alone cannot distinguish two sessions.
             targets = _targets(stack, prefix, tag, _host_image(host, info))
             if len(targets) != 1:
-                raise Problem("文書を開いているプロセスを一つに特定できません。")
+                raise Problem(tr("文書を開いているプロセスを一つに特定できません。"))
         yield targets
 
 
 def present(job, prefix):
     with _identified(job, prefix, document_host(job, prefix)) as targets:
         return _window_request("_present-window", targets)
+
+
+def visible(job, prefix):
+    with _identified(job, prefix, document_host(job, prefix)) as targets:
+        return _window_request("_windows-visible", targets)
 
 
 def hidden(job, prefix):
@@ -269,11 +275,11 @@ def _remaining(handles, timeout):
 def stop(job, prefix, *, force):
     host = document_host(job, prefix)
     if force and host:
-        raise Problem(f"ほかの文書も同時に閉じるおそれがあります。{host.parent.parent.name} から終了してください。")
+        raise Problem(tr("ほかの文書も同時に閉じるおそれがあります。{0} から終了してください。", host.parent.parent.name))
     with _identified(job, prefix, host) as targets:
         if host:
             if not _window_request("_close-document", targets):
-                raise Problem("閉じる文書を確認できません。アプリの画面で閉じてください。")
+                raise Problem(tr("閉じる文書を確認できません。アプリの画面で閉じてください。"))
             return True
         if not force:
             return _window_request("_close-windows", targets)
@@ -296,7 +302,7 @@ def stop(job, prefix, *, force):
             except ProcessLookupError:
                 continue
         if not sent:
-            raise Problem("このアプリはすでに終了しています。")
+            raise Problem(tr("このアプリはすでに終了しています。"))
     return True
 
 
@@ -325,7 +331,7 @@ def program_windows(info, tag, *, native_frame=False):
                 helper.stdin.write(data or bytes(64 * 64 * 4))
                 helper.stdin.flush()
     except (OSError, ValueError, ImportError, Problem) as exc:
-        logging.getLogger(__name__).warning("ウィンドウの表示を調整できませんでした: %s", exc)
+        logging.getLogger(__name__).warning(tr("ウィンドウの表示を調整できませんでした: %s"), exc)
     try:
         yield
     finally:

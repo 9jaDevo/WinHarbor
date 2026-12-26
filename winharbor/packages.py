@@ -28,6 +28,7 @@ from .common import (
     unprivileged,
 )
 from .environments import Environments
+from .i18n import tr
 from .jobs import Jobs
 
 SUFFIXES = (".msix", ".appx", ".msixbundle", ".appxbundle")
@@ -45,8 +46,8 @@ FOUNDATION = "{http://schemas.microsoft.com/appx/manifest/foundation/windows10}"
 UAP3 = "{http://schemas.microsoft.com/appx/manifest/uap/windows10/3}"
 BLOCK_NS = "{http://schemas.microsoft.com/appx/2010/blockmap}"
 METADATA = {BLOCKS, SIGNATURE, "[Content_Types].xml", "[Content_Types].old", "AppxMetadata/CodeIntegrity.cat"}
-UNSUPPORTED = ("このパッケージには単独で動く Win32 アプリがありません。"
-               "UWP、Microsoft Store、Xbox ゲームの登録には Windows が必要です。")
+UNSUPPORTED = tr("このパッケージには単独で動く Win32 アプリがありません。"
+                 "UWP、Microsoft Store、Xbox ゲームの登録には Windows が必要です。")
 
 
 @dataclass(frozen=True)
@@ -105,16 +106,16 @@ def _resource_hash(directory, name, info):
     with os.fdopen(os.open(name, flags, dir_fd=directory), "rb") as stream:
         before = file_identity(os.fstat(stream.fileno()))
         if before != file_identity(info):
-            raise Problem("署名済みアプリのファイルが変更されています。")
+            raise Problem(tr("署名済みアプリのファイルが変更されています。"))
         digest = hashlib.file_digest(stream, "sha256").digest()
         if file_identity(os.fstat(stream.fileno())) != before:
-            raise Problem("署名済みアプリのファイルが変更されています。")
+            raise Problem(tr("署名済みアプリのファイルが変更されています。"))
         return digest
 
 
 def payload_hash(folder):
     """Bind return links to the EXE, its libraries and all adjacent resources."""
-    reason = "署名済みアプリのファイルが変更されています。"
+    reason = tr("署名済みアプリのファイルが変更されています。")
     hashes = {}
     size = count = 0
 
@@ -158,7 +159,7 @@ class PackageLinks:
 
     def verify(self):
         if payload_hash(self.folder) != self.fingerprint:
-            raise Problem("アプリのファイルが署名済みの内容と異なるため、ログインを中止しました。")
+            raise Problem(tr("アプリのファイルが署名済みの内容と異なるため、ログインを中止しました。"))
         return self.fingerprint
 
 
@@ -186,7 +187,7 @@ def installed_links(store, app):
             raise ValueError
         return PackageLinks(base / parts[0], links, metadata["hash"])
     except (KeyError, TypeError, ValueError) as exc:
-        raise Problem("アプリのリンク情報を確認できません。元のパッケージを再度追加してください。") from exc
+        raise Problem(tr("アプリのリンク情報を確認できません。元のパッケージを再度追加してください。")) from exc
 
 
 def _member(name):
@@ -194,11 +195,11 @@ def _member(name):
     # Windows paths, even if the host filesystem would accept them.
     if (not name or len(name) > 1024 or not name.replace("　", " ").isprintable()
             or any(c in name for c in '<>:"\\|?*')):
-        raise Problem("パッケージ内のファイル名に使用できない文字があります。")
+        raise Problem(tr("パッケージ内のファイル名に使用できない文字があります。"))
     parts = name.split("/")
     if len(parts) > MAX_DEPTH or any(not p or p.endswith((".", " ")) or
                               re.fullmatch(r"(?i)(con|aux|prn|nul|com\d|lpt\d)(\..*)?", p) for p in parts):
-        raise Problem("パッケージ内のファイルパスが不正です。")
+        raise Problem(tr("パッケージ内のファイルパスが不正です。"))
     return name
 
 
@@ -207,7 +208,7 @@ def _index(archive):
     size = 0
     for item in archive.infolist():
         if item.orig_filename != item.filename or item.flag_bits & 1:
-            raise Problem("暗号化または不正なファイル名を含むパッケージです。")
+            raise Problem(tr("暗号化または不正なファイル名を含むパッケージです。"))
         name = unquote(item.filename, errors="strict")
         if item.is_dir():
             name = name[:-1]
@@ -215,12 +216,12 @@ def _index(archive):
         key = name.casefold()
         mode = stat.S_IFMT(item.external_attr >> 16)
         if mode not in (0, stat.S_IFREG, stat.S_IFDIR) or key in names:
-            raise Problem("パッケージにリンク、特殊ファイル、または名前の重複があります。")
+            raise Problem(tr("パッケージにリンク、特殊ファイル、または名前の重複があります。"))
         if item.compress_type not in (zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED):
-            raise Problem("このパッケージの圧縮形式は未対応です。")
+            raise Problem(tr("このパッケージの圧縮形式は未対応です。"))
         size += item.file_size
         if size > MAX_SIZE:
-            raise Problem("展開サイズが上限の 8 GiB を超えています。")
+            raise Problem(tr("展開サイズが上限の 8 GiB を超えています。"))
         names[key] = (name, item)
     return {name: item for name, item in names.values() if not item.is_dir()}
 
@@ -232,11 +233,11 @@ def _archive(file):
     file.seek(0, 2)
     size = file.tell()
     if size < 22 or size > 4_294_967_295:
-        raise Problem("4 GiB 未満の単一の MSIX / AppX を指定してください。")
+        raise Problem(tr("4 GiB 未満の単一の MSIX / AppX を指定してください。"))
     file.seek(-22, 2)
     magic, disk, start, n, total, length, pos, note = struct.unpack("<4s4H2IH", file.read(22))
     if magic != b"PK\x05\x06" or disk or start or n != total or note:
-        raise Problem("単一の MSIX / AppX パッケージを選択してください。")
+        raise Problem(tr("単一の MSIX / AppX パッケージを選択してください。"))
     end = size - 22
     if size >= 98:
         file.seek(-42, 2)
@@ -249,45 +250,45 @@ def _archive(file):
             if (volume or volumes != 1 or offset != end or tag != b"PK\x06\x06" or data_len != 44
                     or disk or start or n64 != total64 or total not in (65535, total64)
                     or length not in (0xffffffff, length64) or pos not in (0xffffffff, pos64)):
-                raise Problem("ZIP64 の目録に矛盾があります。")
+                raise Problem(tr("ZIP64 の目録に矛盾があります。"))
             total, length, pos = total64, length64, pos64
     if total > MAX_ENTRIES or length > 8 * 1024**2 or length + pos != end:
-        raise Problem("パッケージの目録が破損しているか、対応上限を超えています。")
+        raise Problem(tr("パッケージの目録が破損しているか、対応上限を超えています。"))
     try:
         with zipfile.ZipFile(file) as archive:
             if len(archive.infolist()) != total or archive.start_dir != pos:
-                raise Problem("パッケージの目録が一致しません。")
+                raise Problem(tr("パッケージの目録が一致しません。"))
             yield archive, _index(archive)
     except (zipfile.BadZipFile, UnicodeError, ET.ParseError, EOFError, zlib.error, NotImplementedError) as exc:
-        raise Problem(f"パッケージの形式または内容が不正です（{exc}）。") from exc
+        raise Problem(tr("パッケージの形式または内容が不正です（{0}）。", exc)) from exc
 
 
 def _xml(archive, index, name, limit):
     item = index.get(name)
     if not item or not 0 < item.file_size <= limit:
-        raise Problem(f"{name} がないか、サイズが不正です。")
+        raise Problem(tr("{0} がないか、サイズが不正です。", name))
     raw = archive.read(item)
     if b"\0" in raw or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
-        raise Problem("外部定義やエンティティを含まない UTF-8 の XML が必要です。")
+        raise Problem(tr("外部定義やエンティティを含まない UTF-8 の XML が必要です。"))
     return ET.fromstring(raw.decode("utf-8-sig"))
 
 
 def _describe(path, identity, archive, index):
     if "AppxMetadata/AppxBundleManifest.xml" in index:
-        raise Problem("複数パッケージのバンドルは未対応です。単体の x64 / x86 MSIX または EXE を選んでください。")
+        raise Problem(tr("複数パッケージのバンドルは未対応です。単体の x64 / x86 MSIX または EXE を選んでください。"))
     root = _xml(archive, index, MANIFEST, 1024**2)
     if root.tag != FOUNDATION + "Package":
         raise Problem(UNSUPPORTED)
     identity_node = root.find("./{*}Identity")
     if identity_node is None:
-        raise Problem("パッケージの識別情報がありません。")
+        raise Problem(tr("パッケージの識別情報がありません。"))
     name = label(identity_node.get("Name", ""))
     version = identity_node.get("Version", "")
     if not re.fullmatch(r"[0-9]{1,5}(\.[0-9]{1,5}){3}", version):
-        raise Problem("パッケージのバージョンが不正です。")
+        raise Problem(tr("パッケージのバージョンが不正です。"))
     arch = identity_node.get("ProcessorArchitecture", "neutral")
     if arch not in ("x86", "x64", "neutral"):
-        raise Problem("この CPU 用パッケージは未対応です。x64 / x86 版を使用してください。")
+        raise Problem(tr("この CPU 用パッケージは未対応です。x64 / x86 版を使用してください。"))
     files = {k.casefold(): k for k in index}
     choices = []
     for app in root.findall("./{*}Applications/{*}Application"):
@@ -299,7 +300,7 @@ def _describe(path, identity, archive, index):
     if not choices:
         raise Problem(UNSUPPORTED)
     if SIGNATURE not in index or not 0 < index[SIGNATURE].file_size <= 4 * 1024**2:
-        raise Problem("MSIX 署名がないか不正です。署名済みの配布物を入手してください。")
+        raise Problem(tr("MSIX 署名がないか不正です。署名済みの配布物を入手してください。"))
     services = any(el.get("Name") in ("localSystemServices", "packagedServices")
                    for el in root.findall("./{*}Capabilities/{*}Capability"))
     return Package(str(path), identity, name, version, arch, tuple(choices),
@@ -310,14 +311,14 @@ def _describe(path, identity, archive, index):
 def _source(filename, expected=None):
     path = Path(filename).expanduser().resolve(strict=True)
     if path.suffix.lower() not in SUFFIXES or not path.is_file():
-        raise Problem("ローカルの MSIX / AppX を選択してください。")
+        raise Problem(tr("ローカルの MSIX / AppX を選択してください。"))
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
         status = os.fstat(file.fileno())
         if not stat.S_ISREG(status.st_mode) or (expected and expected != file_identity(status)):
-            raise Problem("パッケージが変更されました。もう一度選択してください。")
+            raise Problem(tr("パッケージが変更されました。もう一度選択してください。"))
         yield file, file_identity(status)
         if file_identity(status) != file_identity(os.fstat(file.fileno())):
-            raise Problem("読み込み中にパッケージが変更されました。")
+            raise Problem(tr("読み込み中にパッケージが変更されました。"))
 
 
 def preview(filename):
@@ -365,17 +366,17 @@ def _extract(file, package, destination, progress):
     """Verify the uncompressed blocks as well as the signed archive structure."""
     with _archive(file) as (archive, index):
         if _describe(package.path, package.identity, archive, index) != package:
-            raise Problem("確認時と異なるパッケージです。")
+            raise Problem(tr("確認時と異なるパッケージです。"))
         mapping = _xml(archive, index, BLOCKS, 16 * 1024**2)
         if (mapping.tag != BLOCK_NS + "BlockMap" or
                 mapping.get("HashMethod") != "http://www.w3.org/2001/04/xmlenc#sha256"):
-            raise Problem("SHA-256 のブロック一覧が必要です。")
+            raise Problem(tr("SHA-256 のブロック一覧が必要です。"))
         remaining = set(index) - METADATA
         unpacked, percent = 0, -1
         for item in mapping.findall(BLOCK_NS + "File"):
             name = _member(item.get("Name", "").replace("\\", "/"))
             if name not in remaining or str(index[name].file_size) != item.get("Size"):
-                raise Problem("ブロック一覧とファイル名またはサイズが一致しません。")
+                raise Problem(tr("ブロック一覧とファイル名またはサイズが一致しません。"))
             remaining.remove(name)
             target = destination / name
             target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -384,17 +385,17 @@ def _extract(file, package, destination, progress):
                     data = source.read(65536)
                     value = base64.b64encode(hashlib.sha256(data).digest()).decode("ascii")
                     if not data or value != block.get("Hash"):
-                        raise Problem(f"展開したファイルの SHA-256 が一致しません: {name}")
+                        raise Problem(tr("展開したファイルの SHA-256 が一致しません: {0}", name))
                     out.write(data)
                     unpacked += len(data)
                     current = unpacked * 100 // package.expanded
                     if current > percent:
                         percent = current
-                        progress(f"内容を照合して展開中… {percent}%")
+                        progress(tr("内容を照合して展開中… {0}%", percent))
                 if source.read(1) or out.tell() != index[name].file_size:
-                    raise Problem("ブロックの数が一致しません。")
+                    raise Problem(tr("ブロックの数が一致しません。"))
         if remaining:
-            raise Problem("ブロック一覧にないファイルがあります。")
+            raise Problem(tr("ブロック一覧にないファイルがあります。"))
 
 
 def _snapshot(package, snapshot):
@@ -402,11 +403,11 @@ def _snapshot(package, snapshot):
     with _source(package.path, package.identity) as (source, _), snapshot.open("xb") as out:
         while data := source.read(1024 * 1024):
             if out.tell() + len(data) > package.identity[2]:
-                raise Problem("パッケージのサイズが変わりました。")
+                raise Problem(tr("パッケージのサイズが変わりました。"))
             sha.update(data)
             out.write(data)
         if out.tell() != package.identity[2]:
-            raise Problem("パッケージのサイズが変わりました。")
+            raise Problem(tr("パッケージのサイズが変わりました。"))
     return sha.hexdigest()
 
 
@@ -446,7 +447,7 @@ def _publish(store, env, stage, relative, sha, name, args):
             env = store.get("environments", env["id"])
             prefix = environments.prefix(env)
             if not prefix or env["phase"] != "ready":
-                raise Problem("使用する環境が変更されました。もう一度やり直してください。")
+                raise Problem(tr("使用する環境が変更されました。もう一度やり直してください。"))
             base = private_dir(prefix / "drive_c" / PACKAGE_FOLDER)
             dest = base / sha
             path = dest / relative
@@ -454,7 +455,7 @@ def _publish(store, env, stage, relative, sha, name, args):
                 # Never replace a payload or silently adopt a new executable.
                 known = store.query("SELECT * FROM apps WHERE environment=? AND path=?", env["id"], str(path))
                 if path.resolve() != path or not _matches(stage, dest):
-                    raise Problem("展開済みのファイルと署名済みの内容が一致しません。既存のファイルを保護して中止しました。")
+                    raise Problem(tr("展開済みのファイルと署名済みの内容が一致しません。既存のファイルを保護して中止しました。"))
                 if known:
                     return store.get("apps", known[0]["id"]), False
                 return apps.add(inspect_file(path), env["id"], name=name, args=args), True
@@ -467,47 +468,47 @@ def _publish(store, env, stage, relative, sha, name, args):
                     dest.rename(stage)
                 raise
     except BlockingIOError as exc:
-        raise Problem("実行環境を準備しています。しばらくしてからやり直してください。") from exc
+        raise Problem(tr("実行環境を準備しています。しばらくしてからやり直してください。")) from exc
 
 
 def import_package(store, package, *, environment=None, progress=lambda message: None):
     """Verify first, then make a new, version-specific copy on the selected C: drive."""
     unprivileged()
     if shutil.disk_usage(store.paths.data).free < package.identity[2] + package.expanded + 64 * 1024**2:
-        raise Problem("MSIX の検査と展開に必要な空き容量がありません。")
+        raise Problem(tr("MSIX の検査と展開に必要な空き容量がありません。"))
     environments = Environments(store)
     env = store.get("environments", environment) if environment else environments.standard()
     if not env and environments.defaults()["mode"] == "separate":
-        raise Problem("導入先の環境を指定してください。")
+        raise Problem(tr("導入先の環境を指定してください。"))
     if env and env["arch"] == "win32" and package.arch == "x64":
-        raise Problem("64 bit パッケージには win64 の環境が必要です。")
+        raise Problem(tr("64 bit パッケージには win64 の環境が必要です。"))
     with tempfile.TemporaryDirectory(dir=store.paths.data, prefix="package-") as temp:
         snapshot = Path(temp) / "input.msix"
         stage = Path(temp) / "app"
         stage.mkdir(mode=0o700)
-        progress("パッケージを確認中…")
+        progress(tr("パッケージを確認中…"))
         sha = _snapshot(package, snapshot)
-        progress("署名と証明書を検証中…")
+        progress(tr("署名と証明書を検証中…"))
         signer = _verify(store, snapshot)
         if package.claude and not signer.startswith(r"CN=Anthropic\, PBC,O=Anthropic\, PBC,"):
-            raise Problem("Claude の署名者が Anthropic, PBC と一致しません。")
+            raise Problem(tr("Claude の署名者が Anthropic, PBC と一致しません。"))
         with snapshot.open("rb") as file:
             _extract(file, package, stage, progress)
         relative = package.executables[0]
         info = inspect_file(stage / relative)
         if package.arch not in ("neutral", info.arch):
-            raise Problem("実行ファイルとパッケージの CPU 形式が一致しません。")
+            raise Problem(tr("実行ファイルとパッケージの CPU 形式が一致しません。"))
         if env is None:
             env = environments.standard(create=True)
         if env["arch"] == "win32" and info.arch == "x64":
-            raise Problem("64 bit アプリには win64 の環境が必要です。")
+            raise Problem(tr("64 bit アプリには win64 の環境が必要です。"))
         if env["phase"] != "ready":
-            progress("実行環境を初期化中…")
+            progress(tr("実行環境を初期化中…"))
             jobs = Jobs(store)
             result = jobs.wait(jobs.submit(env), mode="session", timeout=600)
             if result["phase"] != "done":
-                raise Problem(result["error"] or "環境の初期化に失敗しました。")
-        progress("アプリを登録中…")
+                raise Problem(result["error"] or tr("環境の初期化に失敗しました。"))
+        progress(tr("アプリを登録中…"))
         # This is package metadata, not a login grant. Another import of the
         # same archive can reuse it only after validating the complete tree.
         fingerprint = payload_hash(stage) if package.links else None
@@ -524,13 +525,13 @@ def install_claude(store, *, environment=None, progress=lambda message: None):
     """Opt-in download of the tested, hash-pinned x64 build. Verify Authenticode as well."""
     unprivileged()
     if not components.installed(store, "signatures"):
-        raise Problem("先に component install signatures で署名検証を準備してください。")
+        raise Problem(tr("先に component install signatures で署名検証を準備してください。"))
     if shutil.disk_usage(store.paths.data).free < 2 * 1024**3:
-        raise Problem("Claude の取得と展開には 2 GiB 以上の空き容量が必要です。")
+        raise Problem(tr("Claude の取得と展開には 2 GiB 以上の空き容量が必要です。"))
     with tempfile.TemporaryDirectory(dir=store.paths.data) as tmp:
         path = Path(tmp) / CLAUDE_MSIX.name
-        components.fetch(CLAUDE_MSIX, path, lambda n: progress(f"Claude を取得中… {n * 100 // CLAUDE_MSIX.size}%"))
+        components.fetch(CLAUDE_MSIX, path, lambda n: progress(tr("Claude を取得中… {0}%", n * 100 // CLAUDE_MSIX.size)))
         package = preview(path)
         if not package.claude:
-            raise Problem("Claude のパッケージ情報が一致しません。")
+            raise Problem(tr("Claude のパッケージ情報が一致しません。"))
         return import_package(store, package, environment=environment, progress=progress)

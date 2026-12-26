@@ -14,7 +14,7 @@ struct request {
     unsigned long pids[256];
     Window clients[MAX_WINDOWS], prompt, prompt_root;
     int count, sent, remaining, clients_found;
-    bool single, probe;
+    bool single, probe, visible;
 };
 
 /* It is normal for a window to disappear during enumeration. */
@@ -163,6 +163,19 @@ static bool managed_windows(Display *display, Window root, struct request *reque
         for (unsigned long i = size; i > 0; --i) {
             Window window = windows[i - 1];
             if (!targeted(display, window, request)) continue;
+            /* A mapped 1x1 utility can stay above a minimized document.
+             * Ignore it for focus and launch feedback only. The conservative
+             * rules for stopping a program must still account for every window. */
+            if (!request->probe && !request->single) {
+                XWindowAttributes attrs;
+                if (!XGetWindowAttributes(display, window, &attrs) || attrs.override_redirect ||
+                    (attrs.width <= 1 && attrs.height <= 1)) continue;
+                if (request->visible) {
+                    if (attrs.map_state != IsViewable) continue;
+                    success = true;
+                    break;
+                }
+            }
             if (request->probe) {
                 success = false;
                 break;
@@ -183,9 +196,10 @@ int manage_windows(const char *action) {
     bool present = strcmp(action, "_present-window") == 0;
     bool single = strcmp(action, "_close-document") == 0;
     bool probe = strcmp(action, "_windows-hidden") == 0;
-    if (!present && !single && !probe && strcmp(action, "_close-windows") != 0)
+    bool visible = strcmp(action, "_windows-visible") == 0;
+    if (!present && !single && !probe && !visible && strcmp(action, "_close-windows") != 0)
         return -1;
-    struct request request = { .remaining = MAX_WINDOWS, .single = single, .probe = probe };
+    struct request request = { .remaining = MAX_WINDOWS, .single = single, .probe = probe, .visible = visible };
     unsigned long pid;
     while (scanf("%lu", &pid) == 1) {
         if (pid <= 1 || pid > 0x7fffffff || request.count == 256) return 2;
@@ -208,7 +222,7 @@ int manage_windows(const char *action) {
                 XCloseDisplay(display);
                 return 1;
             }
-        } else if (!present && !single) {
+        } else if (!present && !single && !visible) {
             visit(display, root, 3, &request);
         } else if (managed_windows(display, root, &request)) {
             request.sent++;

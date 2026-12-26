@@ -1,14 +1,18 @@
 """Additional 64-bit Media Foundation encoders for managed Wine prefixes."""
 
 import hashlib
+import json
+import logging
 import os
 import subprocess
 import tempfile
+import time
 from contextlib import nullcontext
 from importlib.resources import files
 from pathlib import Path
 
-from .common import Problem
+from .common import Problem, private_dir, xdg
+from .i18n import tr
 
 # The video transform uses a private Wine class. Even another 11.0 build
 # may ship a different implementation, so check the actual builtin as well.
@@ -23,7 +27,38 @@ _RANK = "nvcudah264enc:1024,openh264enc:1000"
 _BLOCK = ";wh-aac,wh-h264="
 
 
+def _cache_key(session):
+    paths = (Path("/usr/bin/gst-inspect-1.0"), Path("/usr/lib/x86_64-linux-gnu/gstreamer-1.0"))
+    values = [(p.stat().st_ino, p.stat().st_mtime_ns) for p in paths]
+    values.extend(sorted((k, v) for k, v in session.env.items() if k.startswith(("GST_", "LD_", "CUDA_"))))
+    return hashlib.sha256(json.dumps(values).encode()).hexdigest()
+
+
 def _available(session):
+    """Cache only a positive, short-lived codec probe. Always reverify the Wine DLLs."""
+    try:
+        directory = private_dir(xdg("XDG_CACHE_HOME", ".cache") / "winharbor" / "media")
+        marker = directory / "gst-probe"
+        key = _cache_key(session)
+        if (not marker.is_symlink() and marker.is_file() and marker.stat().st_size == 64
+                and 0 <= time.time() - marker.stat().st_mtime < 60 and marker.read_bytes() == key.encode()):
+            return True
+    except (OSError, Problem):
+        return _probe(session)
+    if not _probe(session):
+        return False
+    try:
+        with tempfile.TemporaryDirectory(dir=directory) as private:
+            source = Path(private) / "stamp"
+            source.write_text(key)
+            if not marker.exists() or (marker.is_file() and not marker.is_symlink() and marker.stat().st_size == 64):
+                source.replace(marker)
+    except OSError as exc:
+        logging.getLogger(__name__).debug("Codec probe cache unavailable: %s", exc)
+    return True
+
+
+def _probe(session):
     if not Path("/usr/bin/gst-inspect-1.0").is_file():
         return False
     for codec in ("openh264enc", "nvcudah264enc"):
@@ -34,6 +69,10 @@ def _available(session):
         ).returncode == 0:
             return True
     return False
+
+
+def bundle_id(payload):
+    return hashlib.sha256(b"".join(payload.values())).hexdigest()
 
 
 def _payload():
@@ -55,7 +94,7 @@ def _installed(path, payload):
 def _registered(prefix, directory):
     snapshot = prefix / "system.reg"
     if snapshot.resolve() != snapshot or not snapshot.is_file() or snapshot.stat().st_size > 64 * 1024**2:
-        raise Problem("動画のエンコーダーの登録先を確認できません。")
+        raise Problem(tr("動画のエンコーダーの登録先を確認できません。"))
     with snapshot.open("rb") as stream:
         data = stream.read(64 * 1024**2 + 1)
     registered = set()
@@ -98,7 +137,7 @@ def configure(session, output, *, lease=nullcontext):
         # Retry on a later launch once the other client has exited.
         pass
     except (OSError, Problem, subprocess.TimeoutExpired) as exc:
-        print(f"[WinHarbor] H.264 / AAC の設定を見送りました: {exc}", flush=True)
+        print(tr("[WinHarbor] H.264 / AAC の設定を見送りました: {0}", exc), flush=True)
 
     # A prior registration can outlive a damaged file or an interrupted
     # upgrade. Never run that DLL, even to unregister it with regsvr32.
@@ -107,21 +146,25 @@ def configure(session, output, *, lease=nullcontext):
     return False
 
 
+def verified_builtin(session):
+    builtin = session.prefix / "drive_c/windows/system32/mfh264enc.dll"
+    return (builtin.is_file() and builtin.resolve() == builtin and builtin.stat().st_size == 611239
+            and hashlib.sha256(builtin.read_bytes()).hexdigest() == _BUILTIN)
+
+
 def _configure(session, output, lease):
     drive = session.prefix / "drive_c"
-    builtin = drive / "windows/system32/mfh264enc.dll"
-    if (not builtin.is_file() or builtin.resolve() != builtin or builtin.stat().st_size != 611239
-            or hashlib.sha256(builtin.read_bytes()).hexdigest() != _BUILTIN):
+    if not verified_builtin(session):
         return False
     payload = _payload()
-    directory = hashlib.sha256(b"".join(payload.values())).hexdigest()
+    directory = bundle_id(payload)
     parent = drive / "WinHarbor Media"
     path = parent / directory
     if path.resolve() != path:
-        raise Problem("動画のエンコーダーの保存先がリンクです。")
+        raise Problem(tr("動画のエンコーダーの保存先がリンクです。"))
     exists = path.exists()
     if exists and not _installed(path, payload):
-        raise Problem("動画のエンコーダーのファイルが変更されています。")
+        raise Problem(tr("動画のエンコーダーのファイルが変更されています。"))
     active = _registered(session.prefix, directory) if exists else set()
     enabled = os.environ.get("WINHARBOR_DISABLE_ADAPTERS") != "1"
     if enabled and not _available(session):
@@ -140,5 +183,5 @@ def _configure(session, output, lease):
                     Path(temporary).rename(path)
             _register(session, output, directory, target ^ active, remove=not enabled)
             if _registered(session.prefix, directory) != target:
-                raise Problem("動画のエンコーダーの登録を確認できませんでした。")
+                raise Problem(tr("動画のエンコーダーの登録を確認できませんでした。"))
     return enabled

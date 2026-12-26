@@ -188,10 +188,14 @@ class Preferences:
                         button(tr("配布ページを開く"), lambda: report_view.open_page(
                             form, "https://github.com/AtsukiMC/WinHarbor/releases/latest")))
 
-        def finished(_):
+        def finished(warning):
             form.submit_button.set_visible(False)
             form.dismiss.set_label(tr("WinHarbor を終了"))
             form.append(text(tr("更新が完了しました。WinHarbor を終了し、アプリメニューから開き直してください。")))
+            if isinstance(warning, str) and warning:
+                form.append(text(tr("ファイルマネージャーとの連携を更新できませんでした。"
+                                    "開き直して「設定」の「ファイルマネージャー」から保存し直してください。"),
+                                 "warning"), text(warning, selectable=True))
             form.connect("close-request", lambda *_: self.app.quit())
 
         def ready(release):
@@ -200,7 +204,10 @@ class Preferences:
                 return
             form.append(text(tr("バージョン {0} に更新できます。", release.version)))
             if source == "system":
-                # Do not shadow a distro package with a second installation.
+                if release.package:
+                    url = f"https://github.com/{updates.REPOSITORY}/releases/download/v{release.version}/{release.package}"
+                    form.append(button(tr("更新ファイルを入手"), lambda: report_view.open_page(form, url),
+                                       style="suggested-action"), text(release.package, "caption"))
                 return
             form.append(text(tr("このアカウントだけを更新します。作業を保存し、Windows アプリを閉じてください。"
                              "設定は引き継がれます。システムのパッケージは変更しません。")))
@@ -219,8 +226,9 @@ class Preferences:
 
             form.submit(tr("更新する"), install)
 
-        form.append(Gtk.LinkButton.new_with_label(
-            f"https://github.com/{updates.REPOSITORY}/releases/latest", tr("ブラウザーで配布ページを開く")))
+        if source != "system":
+            form.append(Gtk.LinkButton.new_with_label(
+                f"https://github.com/{updates.REPOSITORY}/releases/latest", tr("ブラウザーで配布ページを開く")))
         form.present()
         task(self.app, form, tr("GitHub で更新を確認中…"), lambda _: updates.latest(), ready)
 

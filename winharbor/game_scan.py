@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .common import Problem, inspect_file, working_directory
 from .diagnostics import installer_file
+from .i18n import mark, tr, translate_marked
 
 MAX_ENTRIES = 65536
 MAX_DIRS = 4096
@@ -21,9 +22,9 @@ HELPER = re.compile(
     r"beservice.*|dotnet|cefsharp\.browsersubprocess|steam(?:service|webhelper)?|"
     r"updater?|reporter|.*(?:crashreporter|crashhandler|_uninstall)"
 )
-STORE_NOTE = ("Microsoft Store や Xbox のパッケージは検索から除いています。"
-              "Gaming Services や Game Pass の認証が必要な版は、Linux だけでは起動できません。")
-LIMIT_NOTE = "検索範囲の上限に達しました。ゲームごとのフォルダーを選ぶと、さらに詳しく探せます。"
+STORE_NOTE = mark("Microsoft Store や Xbox のパッケージは検索から除いています。"
+                  "Gaming Services や Game Pass の認証が必要な版は、Linux だけでは起動できません。")
+LIMIT_NOTE = mark("検索範囲の上限に達しました。ゲームごとのフォルダーを選ぶと、さらに詳しく探せます。")
 
 
 def _package(path):
@@ -45,22 +46,22 @@ def _candidate(path, names, gdk):
     elif "engine" in names:
         kind = "Unreal Engine"
     elif name.endswith("-shipping"):
-        kind = "Unreal Engine 内部ファイル"
+        kind = tr("Unreal Engine 内部ファイル")
     else:
         kind = ""
     # A GDK configuration can exist in a Steam release as well. It is not
     # evidence of an entitlement or a reason to select a different launcher.
     if gdk:
-        kind = "GDK  ·  配布元の起動設定を確認してください"
+        kind = tr("GDK  ·  配布元の起動設定を確認してください")
     return {"name": info.title, "arch": info.arch, "path": info.path, "detail": kind}
 
 
 def scan(folder):
     if not folder:
-        raise Problem("ゲームのフォルダーを選択してください。")
+        raise Problem(tr("ゲームのフォルダーを選択してください。"))
     base = Path(working_directory(folder))
     if base in {Path("/"), Path.home().resolve()} or base.parts[1:2] in (("dev",), ("sys",), ("proc",)):
-        raise Problem("検索範囲をゲームのフォルダーに絞ってください。")
+        raise Problem(tr("検索範囲をゲームのフォルダーに絞ってください。"))
     queue = deque([(base, 0, False)])
     games, notes = [], set()
     count = 0
@@ -68,7 +69,7 @@ def scan(folder):
     while queue:
         path, depth, inherited = queue.popleft()
         if _package(path):
-            notes.add(STORE_NOTE)
+            notes.add(translate_marked(STORE_NOTE))
             continue
         visited += 1
         children, files, names = [], [], set()
@@ -79,7 +80,7 @@ def scan(folder):
                 for entry in entries:
                     count += 1
                     if count > MAX_ENTRIES:
-                        notes.add(LIMIT_NOTE)
+                        notes.add(translate_marked(LIMIT_NOTE))
                         break
                     if entry.name.startswith("."):
                         continue
@@ -93,15 +94,15 @@ def scan(folder):
                         if name in SKIP or name.endswith("_data"):
                             continue
                         if depth == MAX_DEPTH or visited + len(queue) + len(children) >= MAX_DIRS:
-                            notes.add(LIMIT_NOTE)
+                            notes.add(translate_marked(LIMIT_NOTE))
                         else:
                             children.append(Path(entry.path))
                     elif name.endswith(".exe") and entry.is_file(follow_symlinks=False):
                         files.append(Path(entry.path))
         except (OSError, RuntimeError) as exc:
             if path == base:
-                raise Problem("ゲームのフォルダーを読み取れません。") from exc
-            notes.add("読み取れないフォルダーはスキップしました。")
+                raise Problem(tr("ゲームのフォルダーを読み取れません。")) from exc
+            notes.add(tr("読み取れないフォルダーはスキップしました。"))
             continue
         if count > MAX_ENTRIES:
             # The unread part of this folder may still contain a manifest.
@@ -109,7 +110,7 @@ def scan(folder):
         if "appxmanifest.xml" in names or "appxblockmap.xml" in names or (
             "microsoftgame.config" in names and "gamelaunchhelper.exe" in names
         ):
-            notes.add(STORE_NOTE)
+            notes.add(translate_marked(STORE_NOTE))
             continue
         gdk = inherited or "microsoftgame.config" in names
         queue.extend((child, depth + 1, gdk) for child in sorted(children))
@@ -118,9 +119,9 @@ def scan(folder):
                 if item := _candidate(file, names, gdk):
                     games.append(item)
             except (OSError, Problem, RuntimeError):
-                notes.add("未対応の形式や読み取れないファイルはスキップしました。")
+                notes.add(tr("未対応の形式や読み取れないファイルはスキップしました。"))
             if len(games) >= MAX_GAMES:
-                notes.add(LIMIT_NOTE)
+                notes.add(translate_marked(LIMIT_NOTE))
                 queue.clear()
                 break
 

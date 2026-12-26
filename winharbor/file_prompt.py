@@ -106,6 +106,14 @@ class LaunchSettings:
             shared = path and any(a["folder"] and path.is_relative_to(a["folder"]) for a in self.app.apps.list())
             if not shared:
                 current = "separate"
+        self.conflict = ""
+        if env and self.app.jobs.exclusive(env["id"]):
+            self.conflict_key = env["id"]
+            running = self.app.jobs.list(active=True, environment=env["id"])
+            self.conflict = tr("「{0}」がこの環境を使用中です。", ", ".join(r["title"] for r in running[:3]) or env["name"])
+            if not managed and not self.registered and current == default.get("id") and not (
+                    path and any(a["folder"] and path.is_relative_to(a["folder"]) for a in self.app.apps.list())):
+                current = "separate"
         options = {"auto": tr("Windows（初回に自動作成）")} if default["mode"] == "auto" else {}
         for item in self.app.envs.list():
             suffix = tr(" ・ 標準") if item["id"] == default.get("id") else ""
@@ -149,6 +157,9 @@ class LaunchSettings:
             self.preparation.add_css_class("warning")
         else:
             self.preparation.remove_css_class("warning")
+        if self.conflict and (target == "separate" or target == self.conflict_key):
+            message = self.conflict + (message or tr("終了後に開き直してください。"))
+            self.preparation.add_css_class("warning")
         self.preparation.set_label(message)
         self.preparation.set_visible(bool(message))
         parts = []

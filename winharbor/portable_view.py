@@ -204,6 +204,12 @@ class PortablePrompt(Form):
             # restored the value from before the file-type switch was enabled.
             self.menu.menu.set_active(False)
 
+    def failure(self, exc):
+        super().failure(exc)
+        if getattr(self, "import_notice", None):
+            self.import_notice.set_visible(False)
+            self.dismiss.set_label(tr("キャンセル"))
+
     def _add(self, *, run):
         if not self.member or not self.rows[self.member].get_visible():
             raise Problem(tr("表示されているアプリから選び直してください。"))
@@ -244,4 +250,10 @@ class PortablePrompt(Form):
                 self.app.notify(tr("{0} を追加しました", record['name']))
             self.close()
 
+        # Once extraction starts the worker commits or rolls back the entire import.
+        self.dismiss.set_label(tr("閉じる"))
+        if not getattr(self, "import_notice", None):
+            self.import_notice = text(tr("ここで閉じても追加は続きます。完了後に自動で起動することはありません。"), "dim-label")
+            self.append(self.import_notice)
+        self.import_notice.set_visible(True)
         task(self.app, self, tr("アプリを準備中…"), work, complete)

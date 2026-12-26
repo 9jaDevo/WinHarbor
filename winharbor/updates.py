@@ -39,6 +39,29 @@ class Release:
     asset_id: int
     size: int
     sha256: str
+    package: str = ""
+
+
+def package_asset(version, assets):
+    """Only offer a native package when its installed owner and release name agree."""
+    _version(version)
+    for binary, args, name in (
+        ("/usr/bin/dpkg-query", ["-S"], f"winharbor_{version}_amd64.deb"),
+        ("/usr/bin/rpm", ["-qf", "--queryformat", "%{NAME}"], f"winharbor-{version}-1.x86_64.rpm"),
+        ("/usr/bin/pacman", ["-Qoq"], f"winharbor-{version}-1-x86_64.pkg.tar.zst"),
+    ):
+        if not Path(binary).is_file():
+            continue
+        try:
+            owner = subprocess.run([binary, *args, str(desktop.SYSTEM_PROGRAM)], capture_output=True,
+                                   cwd="/", timeout=3, check=True).stdout.strip().split(b":")[0]
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if owner == b"winharbor" and any(
+            isinstance(a, dict) and a.get("name") == name and a.get("state") == "uploaded" for a in assets
+        ):
+            return name
+    return ""
 
 
 def _version(value):
@@ -67,7 +90,8 @@ def select(metadata):
             or type(size) is not int or not 0 < size <= MAX_SIZE or not isinstance(digest, str)
             or not re.fullmatch(r"sha256:[a-f0-9]{64}", digest)):
         raise Problem(tr("更新ファイルの検証情報が不完全です。"))
-    return Release(version, key, size, digest[7:])
+    package = package_asset(version, assets) if install_source() == "system" else ""
+    return Release(version, key, size, digest[7:], package)
 
 
 class _AssetRedirect(HTTPRedirectHandler):
@@ -153,6 +177,16 @@ def apply(release, jobs):
             if jobs.list(active=True) or desktop.managed_snapshot(program) != original:
                 raise Problem(tr("使用状況が変わりました。アプリを閉じて更新をやり直してください。"))
             # Reuse the receipt checks, association preservation and rollback of install.
-            subprocess.run([*command, "install"], check=True, capture_output=True, timeout=90)
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise Problem(tr("更新を完了できませんでした。起動中のアプリとブラウザー連携を確認してください。")) from exc
+            result = subprocess.run([*command, "--json", "install"], check=True, capture_output=True, timeout=90)
+        except subprocess.CalledProcessError as exc:
+            detail = (exc.stderr or b"").decode(errors="replace").strip()[-512:]
+            raise Problem(tr("更新を完了できませんでした。{0}", detail)) from exc
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise Problem(tr("更新処理を確認できませんでした。{0}", exc)) from exc
+        try:
+            status = json.loads(result.stdout)
+            if isinstance(status, dict) and isinstance(status.get("error"), str):
+                return status["error"]
+        except (ValueError, RecursionError):
+            pass
+        raise Problem(tr("更新結果を確認できません。WinHarbor を開き直してバージョンを確認してください。"))

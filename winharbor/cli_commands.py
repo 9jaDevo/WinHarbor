@@ -27,7 +27,7 @@ from .common import (
     label,
 )
 from .environments import Environments
-from .i18n import tr
+from .i18n import tr, translate_marked
 from .jobs import WARNING, Jobs, phase_label
 from .xbox import Xbox
 
@@ -100,7 +100,7 @@ def _launch(opts, store, extra, envs, apps, jobs, watch, progress):
             if not opts.separate:
                 line_setup.check_environment(target)
                 if not opts.reinstall and line_setup.installed_issue(store, target):
-                    raise Problem(tr("{0}\n再インストールする場合は --reinstall を指定してください。", line_setup.CLIENT_HINT))
+                    raise Problem(tr("{0}\n再インストールする場合は --reinstall を指定してください。", line_setup.client_hint()))
         info = line_setup.prepare(store, local=opts.from_dir, progress=progress)
         if opts.verify_only:
             return {"name": "LINE", "version": line_setup.VERSION, "path": info.path, "sha256": line_setup.FULL.sha256}
@@ -142,7 +142,7 @@ def _launch(opts, store, extra, envs, apps, jobs, watch, progress):
         info = inspect_file(record["path"] if record else opts.path)
         if (not opts.original and not getattr(opts, "separate", False)
                 and diagnostics.line_issue(apps, info, environment=getattr(opts, "env", None))):
-            raise Problem(tr("{0}\n選択したファイルを試す場合は --original を指定してください。", line_setup.CLIENT_HINT))
+            raise Problem(tr("{0}\n選択したファイルを試す場合は --original を指定してください。", line_setup.client_hint()))
         kind = None if opts.original else diagnostics.kind(info)
         if kind == "xbox-game":
             raise Problem(tr("Xbox のゲーム用フォルダーまたは起動ツールです。ゲーム サービスが必要な版は Wine では起動できません。"
@@ -166,7 +166,8 @@ def _launch(opts, store, extra, envs, apps, jobs, watch, progress):
                 raise Problem(tr("Claude は「{0}」に登録済みです。本体を起動するには winharbor run {1} を使用してください。元のセットアップを実行するには --original を指定してください。", existing['env_name'], existing['id']))
             cached = jobs.cached_claude(info.path)
             action = f"package import {shlex.quote(str(cached))}" if cached else "package claude"
-            raise Problem(tr("{0}\n署名検証を準備して winharbor {1} を使用できます。元のセットアップを実行するには --original を指定してください。", diagnostics.CLAUDE_HINT, action))
+            raise Problem(tr("{0}\n署名検証を準備して winharbor {1} を使用できます。元のセットアップを実行するには --original を指定してください。",
+                             translate_marked(diagnostics.CLAUDE_HINT), action))
         if record:
             return watch(jobs.run(record, extra, expected=info, game=opts.game, files=getattr(opts, "file", ())))
         return watch(jobs.open(info, environment=opts.env, extra=extra, fresh=opts.separate, game=opts.game))
@@ -351,7 +352,7 @@ def _activity(opts, store, jobs):
             report = jobs.report(key)
             report.pop("output")
             job = store.get("jobs", key)
-            if report["message"] == diagnostics.LINE_HINT:
+            if report["message"] == translate_marked(diagnostics.LINE_HINT):
                 targets = store.query("SELECT id,arch FROM environments WHERE id=? AND archived=0", job["environment"])
                 if targets:
                     report["message"] += "  " + _line_command(targets[0])

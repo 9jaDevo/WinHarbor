@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .common import Problem, file_identity
 from .documents import EXACT_TYPES
+from .i18n import tr
 from .locations import valid_component, windows_case_key
 from .start_menu import local_program
 
@@ -129,7 +130,7 @@ def _index(path, identity):
         for line in stream:
             remaining -= len(line)
             if remaining < 0:
-                raise Problem("アプリの登録情報が大きすぎます。")
+                raise Problem(tr("アプリの登録情報が大きすぎます。"))
             if line.startswith(b"["):
                 current = application = None
                 if len(line) > 4096:
@@ -148,7 +149,7 @@ def _index(path, identity):
                             values[current] = None
                             current = None
                         elif len(values) >= _MAX_KEYS:
-                            raise Problem("アプリの登録項目が多すぎます。")
+                            raise Problem(tr("アプリの登録項目が多すぎます。"))
                         else:
                             values[current] = ""
                 elif b"applications" in section:
@@ -186,16 +187,16 @@ def _registries(prefix):
                 info = source.lstat()
             except FileNotFoundError:
                 if attempt:
-                    raise Problem("登録情報が見つかりません。少し待ってから再検索してください。") from None
+                    raise Problem(tr("登録情報が見つかりません。少し待ってから再検索してください。")) from None
                 break
             if not stat.S_ISREG(info.st_mode) or info.st_size > _MAX_REGISTRY:
-                raise Problem("アプリの登録情報を安全に読み取れません。")
+                raise Problem(tr("アプリの登録情報を安全に読み取れません。"))
             try:
                 index = _index(source, file_identity(info))
             except (_RegistryChanged, FileNotFoundError) as exc:
                 # Recheck the replacement file, including its type and size.
                 if attempt:
-                    raise Problem("アプリの登録情報を更新中です。少し待ってから再検索してください。") from exc
+                    raise Problem(tr("アプリの登録情報を更新中です。少し待ってから再検索してください。")) from exc
                 continue
             yield index
             break

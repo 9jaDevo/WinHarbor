@@ -57,7 +57,7 @@ def _check_size(pairs):
         raise Problem(tr("セットには 1～{0} 件のファイルを追加してください。", MAX_FILES))
 
 
-def _checked_app(jobs, app):
+def _checked_app(jobs, app, *, review=False, approved=()):
     current = jobs.store.get("apps", app["id"])
     if any(app[key] != value for key, value in current.items()) or is_installer(current):
         raise Problem(tr("アプリの登録が変わりました。もう一度選んでください。"))
@@ -65,7 +65,8 @@ def _checked_app(jobs, app):
     if info.kind != "exe" or info.path != current["path"]:
         raise Problem(tr("文書を開くアプリの本体を選んでください。"))
     fingerprint = digest(info)
-    if jobs.file_changed(current, info, fingerprint=fingerprint):
+    if not review and (app["id"], info.path, fingerprint) not in approved and jobs.file_changed(
+            current, info, fingerprint=fingerprint):
         raise Problem(tr("アプリ本体が変更されています。先に「アプリ」から本体を確認してください。"))
     return current, info, fingerprint
 
@@ -84,6 +85,7 @@ def save(jobs, name, pairs, previous=None):
     paths = set()
     targets = {}
     entries = []
+    approved = {(e.app_id, e.app_path, e.fingerprint) for e in previous.entries} if previous else set()
     for path, app in pairs:
         path = str(path)
         _document(path)
@@ -91,7 +93,7 @@ def save(jobs, name, pairs, previous=None):
             raise Problem(tr("同じファイルが複数あります。1 件だけ残してください。"))
         paths.add(path)
         if app["id"] not in targets:
-            targets[app["id"]] = _checked_app(jobs, app)
+            targets[app["id"]] = _checked_app(jobs, app, approved=approved)
         current, info, fingerprint = targets[app["id"]]
         entries.append(Entry(path, current["id"], current["name"], info.path, fingerprint))
 
@@ -111,34 +113,80 @@ def save(jobs, name, pairs, previous=None):
     return FileSet(key, name, revision, tuple(entries))
 
 
-def open_all(jobs, group):
-    """Check every pair first. Each job retains its own environment and log."""
+@dataclass(frozen=True)
+class Issue:
+    entry: Entry
+    reason: str
+    changed: str = ""
+
+
+def check_set(jobs, group):
+    """Collect all problems before starting any app. No files are silently skipped."""
     _check_size(group.entries)
     store = jobs.store
     apps = {app["id"]: app for app in jobs.apps.list()}
     targets = {}
-    pending = []
+    pending, issues = [], []
     for entry in group.entries:
         app = apps.get(entry.app_id)
-        if not app or app["path"] != entry.app_path:
-            raise Problem(tr("「{0}」が見つかりません。セットを編集してアプリを選び直してください。", entry.app_name))
-        if app["id"] not in targets:
-            targets[app["id"]] = _checked_app(jobs, app)
-        current, info, fingerprint = targets[app["id"]]
-        if fingerprint != entry.fingerprint:
-            raise Problem(tr("「{0}」が変更されました。アプリ本体を確認し、セットを保存し直してください。", entry.app_name))
-        env = store.get("environments", current["environment"])
-        pending.append((env, current, info, fingerprint, _document(entry.path)))
-
+        try:
+            if not app or app["path"] != entry.app_path:
+                raise Problem(tr("「{0}」が見つかりません。セットを編集してアプリを選び直してください。", entry.app_name))
+            if app["id"] not in targets:
+                targets[app["id"]] = _checked_app(jobs, app, review=True)
+            current, info, fingerprint = targets[app["id"]]
+            if fingerprint != entry.fingerprint:
+                issues.append(Issue(entry, tr("アプリ本体が変更されました。"), fingerprint))
+                continue
+            env = store.get("environments", current["environment"])
+            pending.append((env, current, info, fingerprint, _document(entry.path)))
+        except (OSError, Problem) as exc:
+            issues.append(Issue(entry, str(exc)))
     with store.transaction() as db:
         _check_revision(db, group)
+    return pending, issues
+
+
+def approve_changes(jobs, group, issues):
+    """Pin only the replacements shown in the review. Never grant desktop trust."""
+    for issue in issues:
+        if not issue.changed or issue.entry not in group.entries:
+            raise Problem(tr("確認するアプリを選び直してください。"))
+        app = jobs.store.get("apps", issue.entry.app_id)
+        _, info, fingerprint = _checked_app(jobs, app, review=True)
+        if info.path != issue.entry.app_path or fingerprint != issue.changed:
+            raise Problem(tr("確認中にアプリが変更されました。もう一度開いてください。"))
+    with jobs.store.transaction(write=True) as db:
+        _check_revision(db, group)
+        for issue in issues:
+            db.execute("UPDATE file_set_entries SET fingerprint=? WHERE set_id=? AND path=? AND app_id=?",
+                       (issue.changed, group.id, issue.entry.path, issue.entry.app_id))
+        db.execute("UPDATE file_sets SET revision=revision+1 WHERE id=?", (group.id,))
+
+
+class ReviewRequired(Problem):
+    def __init__(self, issues):
+        self.issues = issues
+        super().__init__("\n".join(f"{Path(i.entry.path).name} — {i.reason}" for i in issues))
+
+
+class Interrupted(Problem):
+    def __init__(self, message, keys):
+        self.keys = keys
+        super().__init__(message)
+
+
+def open_all(jobs, group):
+    pending, issues = check_set(jobs, group)
+    if issues:
+        raise ReviewRequired(issues)
     keys = []
     for env, app, info, fingerprint, request in pending:
         try:
             request.checked_paths()
             keys.append(jobs.submit(env, info, app=app, game=app["game"],
-                                    expected_digest=fingerprint, files=request))
+                                    expected_digest=fingerprint, files=request, file_set=True))
         except (OSError, Problem) as exc:
             name = Path(request.files[0]["path"]).name
-            raise Problem(tr("「{0}」で中断しました。起動を依頼したファイルは {1} 件です。\n{2}", name, len(keys), exc)) from exc
+            raise Interrupted(tr("「{0}」で中断しました。起動を依頼したファイルは {1} 件です。\n{2}", name, len(keys), exc), keys) from exc
     return keys

@@ -70,6 +70,8 @@ def _wait_options(p):
 
 
 def _desktop(commands):
+    group = commands.add_parser("file-set", help=tr("保存したファイルセットを開く"))
+    group.add_argument("key")
     gui = commands.add_parser("gui", help=tr("管理画面を開く"))
     gui.add_argument("--show", choices=("open", "games", "folders", "activity"),
                      help=tr("ファイル選択、ゲーム、フォルダー、実行状況を直接表示"))

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import archives, diagnostics, documents, file_support, start_menu
 from .common import Problem, file_identity, inspect_file
+from .i18n import tr
 from .locations import valid_component
 
 # Inspect only distribution-like folders and archives. A Windows or portable
@@ -20,7 +21,7 @@ _DISTRIBUTION = re.compile(
     r"^(?:sakura(?:-editor)?|サクラエディタ|npp|notepad(?:\+\+|[23])|terapad|emeditor|"
     r"hidemaru|秀丸エディタ|vscode|sublime[ _-]?text|sumatrapdf|qview|iview|vlc|7z)(?=$|[\d ._(-])",
     re.IGNORECASE)
-_CHANGED = "ダウンロードしたファイルが変わりました。もう一度選んでください。"
+_CHANGED = tr("ダウンロードしたファイルが変わりました。もう一度選んでください。")
 
 
 def enabled(store):
@@ -53,8 +54,8 @@ class Download:
     @property
     def kind(self):
         if self.installer:
-            return "インストーラー"
-        return "ZIP" if self.member else "アプリ本体"
+            return tr("インストーラー")
+        return "ZIP" if self.member else tr("アプリ本体")
 
     def supports(self, selection):
         extensions = selection.extensions

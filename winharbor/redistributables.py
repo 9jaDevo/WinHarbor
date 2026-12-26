@@ -11,6 +11,7 @@ from pathlib import Path
 from . import components
 from .common import Problem, inspect_file, locked, private_dir, unprivileged
 from .components import Source
+from .i18n import tr
 
 _PKI = "https://www.microsoft.com/pki/certs/"
 _CODE_SIGNING = Source(_PKI + "MicRooCerAut2011_2011_03_22.crt", 1521,
@@ -74,7 +75,7 @@ def pinned(store, source, title, *, local, progress):
         # Share the existing lock with older WinHarbor installations.
         with locked(store.paths.locks / "microsoft-installers.lock"):
             if shutil.disk_usage(base).free < source.size + 64 * 1024**2:
-                raise Problem("インストーラーの検証に必要な空き容量がありません。")
+                raise Problem(tr("インストーラーの検証に必要な空き容量がありません。"))
             with tempfile.TemporaryDirectory(dir=base) as tmp:
                 dest = private_dir(base / source.sha256)
                 existing = dest / source.name
@@ -82,8 +83,9 @@ def pinned(store, source, title, *, local, progress):
                 candidate = Path(tmp) / source.name
 
                 def report(total):
-                    stage = "確認" if origin else "取得"
-                    progress(f"{title} を{stage}中… {total * 100 // source.size}%")
+                    percent = total * 100 // source.size
+                    progress(tr("{0} を確認中… {1}%", title, percent) if origin else
+                             tr("{0} を取得中… {1}%", title, percent))
 
                 components.fetch(source, candidate, report, origin)
                 yield candidate, existing
@@ -92,7 +94,7 @@ def pinned(store, source, title, *, local, progress):
                     candidate.unlink()
                 components.verify_file(existing, source.sha256)
     except BlockingIOError as exc:
-        raise Problem("別の画面で依存ソフトを確認しています。完了後にやり直してください。") from exc
+        raise Problem(tr("別の画面で依存ソフトを確認しています。完了後にやり直してください。")) from exc
 
 
 def prepare(store, env, key, *, local=None, progress=lambda message: None):
@@ -100,11 +102,11 @@ def prepare(store, env, key, *, local=None, progress=lambda message: None):
     unprivileged()
     item = CATALOG[key]
     if not valid_for(item, env):
-        raise Problem("この実行環境には x86 用のインストーラーを選択してください。")
+        raise Problem(tr("この実行環境には x86 用のインストーラーを選択してください。"))
     if not components.installed(store, "signatures"):
         components.install(store, "signatures", local=local, progress=progress)
     with pinned(store, item.source, item.product, local=local, progress=progress) as (candidate, existing):
-        progress("Microsoft の証明書を確認中…")
+        progress(tr("Microsoft の証明書を確認中…"))
 
         def certificate(source):
             # Trust only these two roots for this single, pinned Microsoft executable.
@@ -115,10 +117,10 @@ def prepare(store, env, key, *, local=None, progress=lambda message: None):
             return pem
 
         ca, tsa = certificate(_CODE_SIGNING), certificate(_TIME_STAMP)
-        progress("発行元・タイムスタンプ・失効情報を確認中…")
+        progress(tr("発行元・タイムスタンプ・失効情報を確認中…"))
         signer = components.authenticode(store, candidate, ca, tsa, msix=False)
         if not signer.startswith(f"CN={item.signer},O=Microsoft Corporation,"):
-            raise Problem("Microsoft の署名者を確認できません。")
+            raise Problem(tr("Microsoft の署名者を確認できません。"))
     return inspect_file(existing)
 
 

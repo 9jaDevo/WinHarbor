@@ -86,17 +86,17 @@ class AppChooser(Form):
         extensions = self.pending.extensions
 
         def rank(path):
-            matches = file_support.matches(path, extensions, hints, infer=not self.pending.precise)
+            matches = file_support.matches(path, extensions, hints, infer=True)
             return 1 if matches else 2
 
         rows = [(0 if item["id"] in preferred else rank(item["path"]), item["name"], item["env_name"], item)
                 for item in records]
         rows.extend((rank(item.path), item.name, item.env_name, item) for item in programs)
         rows.sort(key=lambda row: (row[0], row[1].casefold(), row[2]))
-        # Browsing for an EXE is independent of the optional download suggestions.
-        # Only the legacy library flow scans a folder for known products.
+        # Exact extensions constrain association grants, not which entry point
+        # can offer a compatible download for explicit review.
         recent = []
-        if not self.pending.precise:
+        if self.directory and not self.pending.folder:
             recent = [item for item in downloads.find(self.directory, sources) if item.supports(self.pending)]
         return rows, recent, warnings
 
@@ -148,12 +148,28 @@ class AppChooser(Form):
             others = [item for item in choices if item[0] == 2]
             if matches:
                 results.append(self._programs(matches, counts))
-            if available:
-                results.append(text(tr("ダウンロードから追加"), "heading"))
-                results.append(download_list(self.directory, available, lambda item: self.invoke(lambda: self._select(item))))
             if others:
                 results.append(text(tr("その他のアプリ") if matches or available else tr("登録済みのアプリ"), "heading"))
                 results.append(self._programs(others, counts))
+            if available:
+                # A loose EXE identified by filename alone must not outrank an
+                # installed handler. Offer it only after an explicit expansion.
+                packages = [item for item in available if item.member]
+                loose = [item for item in available if not item.member]
+
+                def suggest(items):
+                    return download_list(self.directory, items, lambda item: self.invoke(lambda: self._select(item)))
+
+                if packages:
+                    results.append(text(tr("ダウンロードから追加"), "heading"))
+                    results.append(suggest(packages))
+                if loose:
+                    def reveal():
+                        expand.set_visible(False)
+                        results.append(suggest(loose))
+                    expand = button(tr("ダウンロードした EXE を表示（{0} 件）", len(loose)), reveal,
+                                    "folder-download-symbolic")
+                    results.append(expand)
             if not choices and not available:
                 results.append(text(tr("一致するアプリがありません。"), "dim-label"))
             elif len(matches) > 60 or len(others) > 60:

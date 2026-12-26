@@ -6,16 +6,17 @@ import sqlite3
 import subprocess
 import sys
 
-from . import desktop, drives, packages, protocols
+from . import access, desktop, drives, packages, protocols
 from .common import Problem, digest, inspect_file, unprivileged
 from .environments import Environments
 from .graphics import launch_session
+from .i18n import tr
 from .jobs import Jobs
 from .store import Store
 
-CHANGED = "リンクを受け取るアプリが変更されています。アプリ設定で連携先を確認してください。"
-CLOSED = "対象の Windows アプリを開いたまま、ログインをやり直してください。"
-FAILED = "リンクを渡せませんでした。対象のアプリからもう一度お試しください。"
+CHANGED = tr("リンクを受け取るアプリが変更されています。アプリ設定で連携先を確認してください。")
+CLOSED = tr("対象の Windows アプリを開いたまま、ログインをやり直してください。")
+FAILED = tr("リンクを渡せませんでした。対象のアプリからもう一度お試しください。")
 
 
 def _targets(store, app):
@@ -56,7 +57,7 @@ def decline(store, app):
 def _binding(store, app, scheme):
     options, package = _targets(store, app)
     if scheme not in options:
-        raise Problem("このアプリに対応するログイン用リンクの登録が見つかりません。")
+        raise Problem(tr("このアプリに対応するログイン用リンクの登録が見つかりません。"))
     if scheme == "claude":
         from . import claude_links
         claude_links.verify_payload(store, app["environment"])
@@ -90,6 +91,8 @@ def allow(store, app, scheme):
         current = store.get("apps", app["id"])
         if any(current[key] != app[key] for key in current):
             raise Problem(CHANGED)
+        if access.rule(store, current["path"]):
+            raise Problem(tr("アクセス制限を使うアプリではブラウザー連携を設定できません。"))
         rule = _binding(store, current, scheme)
         with store.transaction(write=True) as db:
             # App edits and removals take the same catalog lock before updating
@@ -181,7 +184,7 @@ def confirm_handoff(store, scheme, job):
         try:
             Jobs(store).present(job["id"])
         except (Problem, OSError, sqlite3.Error, ValueError):
-            logging.getLogger(__name__).debug("リンクの受け取り後にアプリを表示できませんでした。")
+            logging.getLogger(__name__).debug(tr("リンクの受け取り後にアプリを表示できませんでした。"))
 
 
 def dispatch(store, scheme, uri):
@@ -203,7 +206,7 @@ def dispatch(store, scheme, uri):
         return
     recover(store, scheme)
     if not state["previous"]:
-        raise Problem("この種類のリンクを開くアプリがありません。")
+        raise Problem(tr("この種類のリンクを開くアプリがありません。"))
     from gi.repository import Gio
     app = Gio.DesktopAppInfo.new(state["previous"])
     if not app or not app.supports_uris() or not app.launch_uris([uri], None):

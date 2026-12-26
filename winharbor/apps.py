@@ -22,13 +22,14 @@ from .common import (
 from .desktop import document_settings, update_menu
 from .diagnostics import installer_file, is_installer
 from .environments import Environments, available_name, create_record
+from .i18n import tr
 from .locations import shared_folder, valid_component
 from .pe_resources import description
 
 
 def compatible(env, info):
     if env["arch"] == "win32" and info.arch == "x64":
-        raise Problem("64 bit アプリには win64 の実行環境を選んでください。")
+        raise Problem(tr("64 bit アプリには win64 の実行環境を選んでください。"))
 
 
 def unavailable_paths(paths):
@@ -50,7 +51,7 @@ def _folder(path, enabled):
         return None
     folder = Path(path).parent
     if shared_folder(folder):
-        raise Problem("共有にはアプリ専用のフォルダーを選択してください。")
+        raise Problem(tr("共有にはアプリ専用のフォルダーを選択してください。"))
     return str(folder)
 
 
@@ -118,6 +119,25 @@ def setup_matches(title, programs):
     return []
 
 
+def recommended_programs(prefix, title, programs, warnings):
+    """Combine independent installation hints, but never add an application silently."""
+    named = setup_matches(title, programs)
+    if len(named) == 1 or len(programs) < 2:
+        return named
+    eligible = named or programs
+    try:
+        shortcuts = {str(path) for path in start_menu.programs(prefix)}
+        registered = {str(path) for path in registry.programs(prefix)}
+    except (OSError, Problem) as exc:
+        warnings.append(str(exc))
+        return named
+    for evidence in (shortcuts & registered, shortcuts | registered):
+        candidates = [item for item in eligible if item.path in evidence]
+        if len(candidates) == 1:
+            return candidates
+    return named
+
+
 def _hidden_key(env_id, path):
     return f"hidden-program:{env_id}:{path}"
 
@@ -140,7 +160,7 @@ class Applications:
             return None
         parts = path.relative_to(root).parts
         if len(parts) < 3 or parts[1] != "drive_c":
-            raise Problem("管理フォルダー内では各環境の C ドライブにあるアプリだけを起動できます。")
+            raise Problem(tr("管理フォルダー内では各環境の C ドライブにあるアプリだけを起動できます。"))
         return self.store.get("environments", parts[0], db=db)
 
     def _resolve(self, db, info, requested=None):
@@ -165,7 +185,7 @@ class Applications:
             else:
                 return Environments(self.store).standard(db=db), None
         if owner and owner["id"] != env["id"]:
-            raise Problem("別の環境の C ドライブにあるアプリは共有できません。")
+            raise Problem(tr("別の環境の C ドライブにあるアプリは共有できません。"))
         if app and app["environment"] != env["id"]:
             app = None
         return env, app
@@ -199,9 +219,9 @@ class Applications:
                     update_menu(self.store, [app], enabled=True, group=file_types, multiple=multiple)
                 return app
             if db.execute("SELECT 1 FROM apps WHERE path=?", (info.path,)).fetchone():
-                raise Problem("このパスは登録済みです。アプリ設定から実行環境を変更できます。")
+                raise Problem(tr("このパスは登録済みです。アプリ設定から実行環境を変更できます。"))
             if fresh and self._contained(db, info):
-                raise Problem("このアプリは保存先の環境を使用してください。")
+                raise Problem(tr("このアプリは保存先の環境を使用してください。"))
             if not env and not fresh and self.store.preference(db, "default") != "separate":
                 env = Environments(self.store).standard(db=db, create=True)
             if fresh or not env:
@@ -224,8 +244,9 @@ class Applications:
     def _game(db, key, info, env, enabled):
         if enabled:
             if info.kind != "exe" or env["arch"] != "win64":
-                raise Problem("ゲーム用 DirectX は 64 bit 環境に登録した EXE に設定できます。")
-            db.execute("INSERT INTO game_mode(app) VALUES (?) ON CONFLICT DO NOTHING", (key,))
+                raise Problem(tr("ゲーム用 DirectX は 64 bit 環境に登録した EXE に設定できます。"))
+            if db.execute("INSERT OR IGNORE INTO game_mode(app) VALUES (?)", (key,)).rowcount:
+                db.execute("INSERT OR IGNORE INTO game_library(app) VALUES (?)", (key,))
         else:
             db.execute("DELETE FROM game_mode WHERE app=?", (key,))
 
@@ -233,7 +254,7 @@ class Applications:
     def _controls(db, key, info, enabled):
         if enabled:
             if info.kind != "exe" or installer_file(info.path):
-                raise Problem("タイトルバーの設定はアプリ本体の EXE を選んでください。")
+                raise Problem(tr("タイトルバーの設定はアプリ本体の EXE を選んでください。"))
             db.execute("INSERT INTO app_controls(app) VALUES (?) ON CONFLICT DO NOTHING", (key,))
         else:
             db.execute("DELETE FROM app_controls WHERE app=?", (key,))
@@ -243,14 +264,14 @@ class Applications:
         key = record["id"]
         with self.store.transaction(write=True) as db:
             if record != self.store.get("apps", key, db=db) or info.path != record["path"]:
-                raise Problem("確認中にアプリの設定が変更されました。もう一度開いてください。")
+                raise Problem(tr("確認中にアプリの設定が変更されました。もう一度開いてください。"))
             if selection:
                 # Digest calculation may take time. Check the shortcut again
                 # under the same write lock used by shortcut edits.
                 group, multiple = document_settings(self.store, key, verify=True)
                 documents.selected_files(group, selection.checked_paths(), multiple=multiple)
                 if inspect_file(info.path) != info:
-                    raise Problem("確認中にアプリ本体が変更されました。もう一度選んでください。")
+                    raise Problem(tr("確認中にアプリ本体が変更されました。もう一度選んでください。"))
             env = self.store.get("environments", record["environment"], db=db)
             self._game(db, key, info, env, game)
             db.execute("UPDATE apps SET trusted=? WHERE id=?", (fingerprint, key))
@@ -262,11 +283,11 @@ class Applications:
             "SELECT 1 FROM apps WHERE folder=? AND environment<>? AND id<>?",
             (folder, environment, key)
         ).fetchone():
-            raise Problem("このフォルダーは既に別の環境で共有されています。")
+            raise Problem(tr("このフォルダーは既に別の環境で共有されています。"))
 
     def edit(self, key, *, name=None, environment=None, cwd=None, args=None, share=None,
              path=None, trust=None, game=None, menu=None, documents=None, multiple=None, relocation=None,
-             app_controls=None):
+             app_controls=None, listed_game=None):
         before = self.store.get("apps", key)
         info = inspect_file(path or before["path"])
         name = label(name if name is not None else before["name"])
@@ -277,7 +298,7 @@ class Applications:
         fingerprint = digest(info) if trust else ""
         with self.store.transaction(write=True) as db:
             if before != self.store.get("apps", before["id"], db=db):
-                raise Problem("別の操作で登録が変更されました。もう一度開いてください。")
+                raise Problem(tr("別の操作で登録が変更されました。もう一度開いてください。"))
             if relocation:
                 self._check_relocation(db, before, info, *relocation)
             self.store.get("environments", before["environment"], db=db)
@@ -288,6 +309,11 @@ class Applications:
                        "trusted=? WHERE id=?", (name, info.path, env["id"], info.arch, cwd, args,
                                               folder, fingerprint, before["id"]))
             self._game(db, before["id"], info, env, before["game"] if game is None else game)
+            if listed_game is not None:
+                if listed_game and info.kind == "exe":
+                    db.execute("INSERT OR IGNORE INTO game_library(app) VALUES (?)", (before["id"],))
+                else:
+                    db.execute("DELETE FROM game_library WHERE app=?", (before["id"],))
             moved = before["path"] != info.path or before["environment"] != env["id"]
             if moved or app_controls is not None:
                 self._controls(db, before["id"], info, app_controls)
@@ -301,22 +327,22 @@ class Applications:
     @staticmethod
     def _check_relocation(db, before, info, original, selected):
         if before != original or info != selected or inspect_file(info.path) != selected:
-            raise Problem("確認中にアプリが変わりました。もう一度選んでください。")
+            raise Problem(tr("確認中にアプリが変わりました。もう一度選んでください。"))
         old_path = before["path"]
         reason = unavailable_paths([old_path]).get(old_path)
         if reason == "inaccessible":
-            raise Problem("元の場所にアクセスできません。接続やアクセス権を確認してください。")
+            raise Problem(tr("元の場所にアクセスできません。接続やアクセス権を確認してください。"))
         if not reason:
-            raise Problem("元の場所にアプリがあります。一覧から開き直してください。")
+            raise Problem(tr("元の場所にアプリがあります。一覧から開き直してください。"))
         if db.execute("SELECT 1 FROM jobs WHERE app=? AND ended IS NULL", (before["id"],)).fetchone():
-            raise Problem("アプリが終了してから場所を変更してください。")
+            raise Problem(tr("アプリが終了してから場所を変更してください。"))
         if db.execute("SELECT 1 FROM apps WHERE path=?", (info.path,)).fetchone():
-            raise Problem("このアプリは既に登録されています。一覧から開いてください。")
+            raise Problem(tr("このアプリは既に登録されています。一覧から開いてください。"))
 
     def relocate(self, original, selected):
         """Repair a moved EXE without granting the replacement access to old shortcuts."""
         if is_installer(original) or selected.kind != "exe" or installer_file(selected.path):
-            raise Problem("インストーラーではなく、アプリ本体の .exe を選んでください。")
+            raise Problem(tr("インストーラーではなく、アプリ本体の .exe を選んでください。"))
         # An explicit working directory follows the EXE only if it was its own
         # folder. Never redirect an unrelated directory or inherit a folder rule.
         cwd = "" if original["cwd"] == str(Path(original["path"]).parent) else original["cwd"]
@@ -328,7 +354,7 @@ class Applications:
             app = self.store.get("apps", key, db=db)
             self.store.get("environments", app["environment"], db=db)
             update_menu(self.store, [app], enabled=not remove, group=documents, multiple=multiple)
-            return {"name": app["name"], "phase": "メニューから削除しました" if remove else "メニューに追加しました"}
+            return {"name": app["name"], "phase": tr("メニューから削除しました") if remove else tr("メニューに追加しました")}
 
     def offer_documents(self, app, info, previous, groups, *, multiple=None):
         """Add only the types the user chose in the file-open dialog."""
@@ -337,7 +363,7 @@ class Applications:
             self.store.get("environments", app["environment"], db=db)
             if (self.store.get("apps", key, db=db) != app or inspect_file(app["path"]) != info
                     or document_settings(self.store, key) != previous):
-                raise Problem("アプリかファイルの設定が変わりました。もう一度選び直してください。")
+                raise Problem(tr("アプリかファイルの設定が変わりました。もう一度選び直してください。"))
             old, _ = previous
             group = ",".join(([old] if old != "none" else []) + list(groups))
             update_menu(self.store, [app], enabled=True, group=group, multiple=multiple)
@@ -362,7 +388,7 @@ class Applications:
         prefix = Environments(self.store).prefix(env)
         if (not prefix or env["phase"] != "ready" or not Path(item.path).is_relative_to(prefix / "drive_c")
                 or inspect_file(item.path) != item.info):
-            raise Problem("検索したアプリが変更されました。もう一度アプリを探してください。")
+            raise Problem(tr("検索したアプリが変更されました。もう一度アプリを探してください。"))
         return self.add(item.info, item.environment, name=item.name, game=game, menu=menu,
                         file_types=file_types, multiple=multiple)
 
@@ -382,7 +408,7 @@ class Applications:
                     if _hidden_key(env["id"], info.path) not in hidden:
                         results.append(Program(info, discovered_name(info), env["id"], env["name"]))
             except (Problem, OSError) as exc:
-                warnings.append(f'{env["name"]} を検索できませんでした。{exc}')
+                warnings.append(tr("{0} を検索できませんでした。{1}", env['name'], exc))
         results.sort(key=lambda item: (item.info.wine_builtin, item.name.casefold(), item.env_name, item.path))
         return results, warnings
 
@@ -410,7 +436,7 @@ class Applications:
     def _candidates(self, env, registered, *, menu_only=False, warnings=None):
         """Return candidates only. Never execute registry commands or follow user links."""
         if env["phase"] != "ready" or not (path := Environments(self.store).prefix(env)):
-            raise Problem("先にこの実行環境を初期化してください。")
+            raise Problem(tr("先にこの実行環境を初期化してください。"))
         root = path / "drive_c"
         seen = set(registered)
 
@@ -422,7 +448,7 @@ class Applications:
                 except (Problem, OSError) as exc:
                     if warnings is None:
                         raise
-                    warnings.append(f'{env["name"]} の候補を一部読み取れませんでした。{exc}')
+                    warnings.append(tr("{0} の候補を一部読み取れませんでした。{1}", env['name'], exc))
 
         for candidate in entries():
             if str(candidate) in seen:
@@ -452,7 +478,7 @@ class Applications:
             for folder, dirs, files in os.walk(top, followlinks=False, onerror=_raise):
                 visited += 1
                 if visited > 20000:
-                    raise Problem("検索対象が多すぎます。必要なアプリの .exe を直接選んでください。")
+                    raise Problem(tr("検索対象が多すぎます。必要なアプリの .exe を直接選んでください。"))
                 dirs.sort()
                 for name in sorted(files):
                     path = Path(folder) / name

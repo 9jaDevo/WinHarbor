@@ -201,6 +201,11 @@ class FolderView:
             raise Problem(tr("アプリの場所が変わりました。もう一度選択してください。"))
         self._reveal(Path(info.path))
 
+    def reveal_folder(self, path):
+        if not path.is_dir() or path.resolve() != path:
+            raise Problem(tr("フォルダーの場所を確認してください。"))
+        self._reveal(path)
+
     def _reveal(self, path):
         # Use the containing-folder operation for files, including programs.
         # A pasted path must never double as a request to execute anything.
@@ -319,7 +324,6 @@ class FolderView:
         request = (selection if isinstance(selection, documents.Selection) else
                    documents.Selection.capture(selection, allow_folder=True))
         paths = request.checked_paths()
-        selected = request.files
         if not original and line_setup.client_prefix(self.app.store, info.path):
             self.app.installers.line_problem(lambda: self.open_document(app, request, original=True))
             return
@@ -346,10 +350,10 @@ class FolderView:
                 kinds, multiple = document_settings(self.app.store, record["id"], verify=True)
                 documents.selected_files(kinds, paths, multiple=multiple)
 
-        def start(target):
+        def start(target, reviewed=None):
             check_files()
-            key = self.app.jobs.run(target, expected=info, files=[item["path"] for item in selected],
-                                    desktop=bool(self.app.document))
+            key = self.app.jobs.run(target, expected=info, files=request,
+                                    desktop=bool(self.app.document), reviewed=reviewed)
             self.app.dialogs.watch(form, key, pending=request, review=(target, info))
 
         def launch():
@@ -372,11 +376,33 @@ class FolderView:
             else:
                 start(record)
 
-        def ready(changed):
-            if changed:
-                form.failure(Problem(tr("アプリ本体が変更されています。先に「アプリ」から本体を確認してください。")))
+        def check():
+            if record:
+                fingerprint = digest(info)
+                return fingerprint, self.app.jobs.file_changed(record, info, fingerprint=fingerprint)
+            return None, False
+
+        def ready(result):
+            fingerprint, changed = result
+            if not changed:
+                form.submit(tr("開く"), launch)
                 return
-            form.submit(tr("開く"), launch)
+            if remember:
+                remember.set_active(False)
+                remember.set_sensitive(False)
+            if offer.widget:
+                offer.widget.set_sensitive(False)
+            self.app.dialogs.show_change(form, info, fingerprint)
+
+            def approve():
+                check_files()
+                # Revoke any older shortcut grant. The worker hashes this exact
+                # image again, even if the document was dropped on an app row.
+                target = self.app.apps.confirm(record, info, game=bool(record["game"]), fingerprint="",
+                                               selection=request if self.app.document else None)
+                start(target, fingerprint)
+
+            form.submit(tr("変更を確認して開く"), approve)
 
         form.present()
-        task(self.app, form, tr("アプリを確認中…"), lambda _: self.app.jobs.file_changed(record, info), ready)
+        task(self.app, form, tr("アプリを確認中…"), lambda _: check(), ready)

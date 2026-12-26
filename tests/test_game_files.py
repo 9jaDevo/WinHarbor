@@ -9,6 +9,7 @@ from support import Case, pe
 
 from winharbor import game_files, graphics
 from winharbor.common import Problem, inspect_file
+from winharbor.wine import WineSession
 
 
 class LocalGame(Case):
@@ -44,6 +45,21 @@ class LocalGame(Case):
         save.write_bytes(b"progress")
         self.assertEqual(first, self.launch())
         self.assertEqual(b"progress", save.read_bytes())
+
+    def test_disabling_and_reenabling_graphics_preserves_save_directory(self):
+        first = self.launch()
+        save = first.with_name("progress.sav")
+        save.write_bytes(b"progress")
+        dlls = {str(p.relative_to(self.root)): h for p, h in self.libraries.items()}
+        original = WineSession(None, self.prefix, {"WINEDLLOVERRIDES": ""}, short_game_paths=True)
+        with patch.object(game_files.components, "directory", return_value=self.root), patch.object(graphics, "DLLS", dlls):
+            for enabled in (False, True):
+                session = game_files.keep_save_view(None, original, self.info, game=enabled)
+                self.assertFalse(session.short_game_paths)
+                self.assertEqual(session.local_dlls, self.libraries)
+                self.assertEqual("dxgi=b" in session.env["WINEDLLOVERRIDES"], not enabled)
+                self.assertEqual(first, self.launch())
+                self.assertEqual(save.read_bytes(), b"progress")
 
     def test_layout_preserves_sibling_data_and_skips_symbolic_links(self):
         folder = self.folder / "Binaries/Win64"

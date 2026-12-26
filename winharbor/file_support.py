@@ -7,6 +7,7 @@ from pathlib import Path
 from . import documents, registry
 from .common import Problem
 from .environments import Environments
+from .i18n import tr
 from .locations import windows_case_key
 
 
@@ -70,7 +71,7 @@ def display_name(info):
     if item := product(info.path):
         return item.title
     if item := setup_product(info.path):
-        return f"{item.title} セットアップ"
+        return tr("{0} セットアップ", item.title)
     return info.title
 
 
@@ -102,7 +103,7 @@ def hints(store, paths, warnings):
                 if env["phase"] == "ready" and (prefix := Environments(store).prefix(env)):
                     declarations[key] = registry.file_types(prefix)
             except (OSError, Problem) as exc:
-                warnings.append(f"対応するファイルの種類を一部確認できませんでした。{exc}")
+                warnings.append(tr("対応するファイルの種類を一部確認できませんでした。{0}", exc))
         if (extensions := declarations[key].get(windows_case_key(path.name))) is not None:
             result[str(source)] = extensions
     return result
@@ -137,4 +138,4 @@ def label(group):
         return documents.type_title(group)
     name, types = documents.TYPES[group]
     example = next(iter(types.values()))[0]
-    return f"{name}（{example} など）"
+    return tr("{0}（{1} など）", name, example)
