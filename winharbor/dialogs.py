@@ -225,11 +225,11 @@ class Dialogs(LaunchMonitor):
             raise Problem(tr("先にインストールを済ませてから、文書を開くアプリ本体を選んでください。"))
         self.review_document(info, pending, installer=kind != "exe")
 
-    def review_document(self, info, pending, *, installer=False):
+    def review_document(self, info, pending, *, installer=False, after_setup=False):
         # Reuse the registered app's document checks even if the user found it
         # through a setup result. Never reset existing trust to bypass a change.
         if not installer and (record := self.apps.suggest(info)[1]):
-            self.app.folders.open_document(record, pending)
+            self.app.folders.open_document(record, pending, after_setup=after_setup)
             return
         FilePrompt(self.app, info, game=False, installer=installer, pending=pending).present()
 
@@ -584,7 +584,7 @@ class Dialogs(LaunchMonitor):
     def program_controls(self, form, item, *, game=False, after_setup=False, menu=None, pending=None):
         if pending:
             def select():
-                self.app.folders.open_document(item, pending)
+                self.app.folders.open_document(item, pending, after_setup=after_setup)
                 form.close()
             return (button(tr("選択"), lambda: form.invoke(select)),)
 

@@ -309,7 +309,7 @@ class FolderView:
         choose_file(self.app.window, review, initial_folder=Path(record["path"]).parent,
                     title=tr("Windows アプリを選ぶ"))
 
-    def open_document(self, app, selection, *, original=False):
+    def open_document(self, app, selection, *, original=False, after_setup=False):
         """A drop is never permission to execute an unreviewed replacement EXE."""
         if isinstance(app, Program):
             record = None
@@ -325,7 +325,7 @@ class FolderView:
                    documents.Selection.capture(selection, allow_folder=True))
         paths = request.checked_paths()
         if not original and line_setup.client_prefix(self.app.store, info.path):
-            self.app.installers.line_problem(lambda: self.open_document(app, request, original=True))
+            self.app.installers.line_problem(lambda: self.open_document(app, request, original=True, after_setup=after_setup))
             return
         offer = OpenWithChoice(self.app, record, request)
         height = (330 if len(paths) == 1 else 415) + (130 if offer.widget else 0)
@@ -392,6 +392,11 @@ class FolderView:
                 remember.set_sensitive(False)
             if offer.widget:
                 offer.widget.set_sensitive(False)
+            # A setup program can replace an existing handler. Do not let its
+            # result screen authorize that replacement for a pending document.
+            if after_setup:
+                form.failure(Problem(tr("アプリ本体が変更されています。先に「アプリ」から本体を確認してください。")))
+                return
             self.app.dialogs.show_change(form, info, fingerprint)
 
             def approve():

@@ -588,7 +588,7 @@ class Installers:
                 raise Problem(tr("セットアップや更新用のファイルは使えません。アプリ本体の .exe ファイルを選んでください。"))
             compatible(env, info)
             if pending:
-                self.dialogs.review_document(info, pending)
+                self.dialogs.review_document(info, pending, after_setup=True)
             else:
                 self.dialogs.open_file(info, game=game)
             form.close()
