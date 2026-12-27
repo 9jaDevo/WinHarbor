@@ -9,6 +9,18 @@ function showMenu(open) {
   nav.classList.toggle("open", open);
 }
 
+// Keep the next Tab stop after the menu button inside the open navigation.
+function placeNavigation() {
+  showMenu(false);
+  if (compactGuide.matches) menu.after(nav);
+  else document.querySelector("header .brand").after(nav);
+}
+
+placeNavigation();
+compactGuide.addEventListener("change", placeNavigation);
+menu.parentElement.addEventListener("focusout", (event) => {
+  if (!menu.parentElement.contains(event.relatedTarget)) showMenu(false);
+});
 menu.onclick = () => showMenu(!nav.classList.contains("open"));
 document.addEventListener("click", (event) => {
   if (!menu.contains(event.target)) showMenu(false);
