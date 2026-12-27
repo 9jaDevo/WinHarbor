@@ -101,6 +101,11 @@ def create_app(origin, database, client="", secret=""):
     app = Flask(__name__, static_folder=None, template_folder=str(SITE))
     app.config.update(MAX_CONTENT_LENGTH=16384, TRUSTED_HOSTS=[url.hostname])
     records = {lang: compatibility.catalog(lang) for lang in ("ja", "en")}
+    # Link to the same record in both languages, even when the display name changes.
+    for english, japanese in zip(records["en"]["apps"], records["ja"]["apps"], strict=True):
+        name = english["name"].lower().replace("+", " plus ")
+        slug = re.sub(r"[^a-z0-9]+", "-", name).strip("-")
+        english["anchor"] = japanese["anchor"] = "app-" + slug
     # Change the URL whenever a deployed asset changes, even behind a caching proxy.
     app.jinja_env.globals["asset_versions"] = {
         name: hashlib.sha256((SITE / name).read_bytes()).hexdigest()[:16]
@@ -376,6 +381,7 @@ def create_app(origin, database, client="", secret=""):
     @app.get("/sitemap.xml")
     def sitemap():
         paths = ["/", "/ja", "/en"]
+        paths.extend(f"/{lang}/compatibility" for lang in records)
         paths.extend(f"/{lang}/guides/{slug}" for lang in records for slug in GUIDES)
         return app.response_class(
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -402,15 +408,18 @@ def create_app(origin, database, client="", secret=""):
     @app.get("/ja", defaults={"language": "ja"})
     @app.get("/en", defaults={"language": "en"})
     @app.get("/<language>/guides/<topic>")
-    def index(language=None, topic=None):
-        if topic is not None and (language not in records or topic not in GUIDES):
+    @app.get("/<language>/compatibility", defaults={"compare": True})
+    def index(language=None, topic=None, compare=False):
+        if language is not None and language not in records:
+            abort(404)
+        if topic is not None and topic not in GUIDES:
             abort(404)
         if language is None:
             preferred = (tag.lower().split("-")[0] for tag, weight in request.accept_languages if weight > 0)
             language = next((lang for lang in preferred if lang in {"ja", "en"}), "en")
         page = app.make_response(render_template(
             "index.html", language=language, origin=origin, version=VERSION, records=records[language],
-            topic=topic,
+            topic=topic, compare=compare,
         ))
         page.headers["Content-Language"] = language
         if request.path == "/":

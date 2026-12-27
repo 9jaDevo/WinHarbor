@@ -2,7 +2,7 @@
 
 **Edit files on your Linux desktop with Windows apps. Save your changes in place.**
 
-[Download for x86-64 Linux](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [Quick start](docs/QUICKSTART.en.md) · [Check your app](https://winharbor.hikariserver.com/en#compatibility) · [日本語](#linux-で-windows-アプリを使う)
+[Download for x86-64 Linux](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [Quick start](docs/QUICKSTART.en.md) · [Check your app](https://winharbor.hikariserver.com/en/compatibility) · [日本語](#linux-で-windows-アプリを使う)
 
 Drag an EXE, MSI or portable ZIP from a trusted source into WinHarbor. It offers to set up Wine if needed and remembers which environment each app uses. Select **Open documents or images** to [open a file with your Windows app](https://winharbor.hikariserver.com/en/guides/open-with). You can also add the app to your file manager’s **Open With** menu.
 
@@ -12,7 +12,7 @@ Save a PDF and your notes as a **file set**. Next time, select **Open all** to o
 
 ## Linux で Windows アプリを使う
 
-[最新版をダウンロード](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [インストール方法](#linux-別のダウンロード) · [アプリの動作確認](https://winharbor.hikariserver.com/ja#compatibility) · [公式サイト](https://winharbor.hikariserver.com/ja)
+[最新版をダウンロード](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [インストール方法](#linux-別のダウンロード) · [アプリの動作確認](https://winharbor.hikariserver.com/ja/compatibility) · [公式サイト](https://winharbor.hikariserver.com/ja)
 
 WinHarbor は、Linux で Windows アプリやゲームを使うためのオープンソースソフトウェアです。信頼できる配布元から入手した EXE、MSI、ZIP を WinHarbor にドラッグすると、必要に応じて Wine のダウンロードを案内します。
 
@@ -33,7 +33,7 @@ Tried a Windows app or game? [Share the steps that worked on your PC](https://gi
 - **File access** · Windows apps can access your files. Only run software you trust. In [Settings](docs/QUICKSTART.en.md#check-compatibility-and-protect-your-files), you can enable backups before editing and limit access to personal folders.
 - **Languages** · WinHarbor supports English and Japanese. Wine logs and messages from other programs retain their original language.
 
-[Website](https://winharbor.hikariserver.com/en) · [Changes](CHANGELOG.md) · [CI results](https://github.com/AtsukiMC/WinHarbor/actions/workflows/ci.yml) · [MIT license](LICENSE) · [Contribute](CONTRIBUTING.md)
+[Website](https://winharbor.hikariserver.com/en) · [Changes](CHANGELOG.md) · [CI results](https://github.com/AtsukiMC/WinHarbor/actions/workflows/ci.yml) · [MIT license](LICENSE) · [Your first contribution](CONTRIBUTING.md#your-first-contribution)
 
 ## Linux 別のダウンロード
 
@@ -132,7 +132,7 @@ Windows 専用のドライバーや一部のアンチチートが必要なゲー
 [対応アプリと制限](docs/COMPATIBILITY.md) · [変更履歴](CHANGELOG.md) · [互換機能の仕組みと無効化（英語）](docs/ADAPTERS.md) · [参加ルール](CODE_OF_CONDUCT.md)
 
 - **ユーザー向け**：[使い方ガイド](docs/GUIDE.md) · [アンインストール](docs/GUIDE.md#更新と削除)
-- **開発者向け**：[開発に参加する](CONTRIBUTING.md) · [設計](docs/ARCHITECTURE.md) · [テスト](docs/TESTING.md)
+- **開発者向け**：[開発に参加する](CONTRIBUTING.md#初めて参加する方へ) · [設計](docs/ARCHITECTURE.md) · [テスト](docs/TESTING.md)
 
 ## ライセンス
 

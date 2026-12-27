@@ -1,5 +1,6 @@
 """Real local HTTP and SQLite. Only GitHub's external identity response is substituted."""
 
+import re
 import tempfile
 import threading
 import unittest
@@ -12,7 +13,7 @@ from werkzeug.serving import make_server
 
 from issue_service.legacy_client import Inbox, Login, unread
 from issue_service.server import OWNER, create_app
-from winharbor import VERSION
+from winharbor import VERSION, compatibility
 
 
 class Reports(unittest.TestCase):
@@ -128,6 +129,37 @@ class Reports(unittest.TestCase):
             self.assertEqual(page.headers["Content-Language"], expected)
             self.assertIn("Accept-Language", page.headers["Vary"])
 
+    def test_compatibility_links_and_results_match_the_desktop_catalog(self):
+        sitemap = self.web.get("/sitemap.xml").get_data(as_text=True)
+        anchors = {}
+        for lang in ("en", "ja"):
+            path = f"/{lang}/compatibility"
+            home = self.web.get("/" + lang).get_data(as_text=True)
+            self.assertIn(f'href="{path}"', home)
+            self.assertIn(f"<loc>{self.url}{path}</loc>", sitemap)
+            response = self.web.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["Content-Language"], lang)
+            html = response.get_data(as_text=True)
+            self.assertIn(f'rel="canonical" href="{self.url}{path}"', html)
+            for other in ("en", "ja"):
+                self.assertIn(f'hreflang="{other}" href="{self.url}/{other}/compatibility"', html)
+
+            apps = compatibility.catalog(lang)["apps"]
+            ids = re.findall(r'<details id="(app-[a-z0-9-]+)"', html)
+            anchors[lang] = ids
+            self.assertEqual(len(set(ids)), len(apps))
+            for key, app in zip(ids, apps, strict=True):
+                self.assertIn(f'href="{path}#{key}"', home)
+                row = html.split(f'<details id="{key}"')[1].split("</details>")[0]
+                self.assertIn(f'href="{app["source"]}"', row)
+                self.assertEqual(re.findall(r'class="cell (\w+)"', row),
+                                 [result["status"] for result in app["results"]])
+            self.assertIn("app-notepad-plus-plus", ids)
+            self.assertIn("app-sakura-editor", ids)
+        self.assertEqual(anchors["en"], anchors["ja"])
+        self.assertEqual(self.web.get("/fr/compatibility").status_code, 404)
+
     def test_public_guides_are_linked_localized_and_indexable(self):
         sitemap = self.web.get("/sitemap.xml").get_data(as_text=True)
         titles = set()
@@ -170,7 +202,7 @@ class Reports(unittest.TestCase):
                     if mime == "text/plain":
                         self.assertIn("05:30", file.get_data(as_text=True))
         self.assertEqual(len(titles), 6)
-        self.assertEqual(sitemap.count("<loc>"), 9)
+        self.assertEqual(sitemap.count("<loc>"), 11)
         for missing in ("/fr/guides/run-exe", "/ja/guides/unknown", "/en/guides/login", "/assets/other.pdf"):
             self.assertEqual(self.web.get(missing).status_code, 404)
 

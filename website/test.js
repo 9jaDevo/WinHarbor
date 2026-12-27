@@ -223,12 +223,73 @@ async function checkGuides(browser, origin) {
   await basic.close();
 }
 
+async function checkComparison(browser, origin) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  page.setDefaultTimeout(6000);
+  const failures = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  const visible = page.locator(".matrix details:visible");
+  const field = page.locator("#app-search");
+  const task = page.locator("#task-filter");
+  for (const lang of ["en", "ja"]) {
+    await page.goto(origin + "/" + lang + "/compatibility");
+    const total = await visible.count();
+    assert.ok(total > 0);
+    for (const width of [320, 851, 1070, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.emulateMedia({ colorScheme: width < 900 ? "dark" : "light" });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    // For every operation, compare the filter against the detailed test notes.
+    for (let i = 0; i < 6; ++i) {
+      const expected = await page.locator(".matrix details").evaluateAll((rows, index) =>
+        rows.filter((row) => row.querySelectorAll("dd strong")[index].classList.contains("verified"))
+          .map((row) => row.id), i);
+      await task.selectOption(String(i));
+      assert.deepEqual(await visible.evaluateAll((rows) => rows.map((row) => row.id)), expected);
+      assert.equal(await page.locator("#matches").textContent(), expected.length + " / " + total);
+      assert.equal(await page.isVisible("#no-records"), expected.length === 0);
+    }
+    await task.selectOption("4");
+    await field.fill("ＸＬＳＸ");
+    assert.ok(await page.isVisible("#app-libreoffice[open]"));
+    await field.fill("nonexistent example");
+    assert.ok(await page.isVisible("#no-records"));
+    await task.selectOption("");
+    await field.fill("");
+    assert.equal(await visible.count(), total);
+  }
+
+  await page.goto(origin + "/en#compatibility");
+  await field.fill("Notepad++");
+  await page.click("#app-records details[open] .permalink");
+  await page.waitForURL(origin + "/en/compatibility#app-notepad-plus-plus");
+  await page.reload();
+  assert.ok(await page.isVisible("#app-notepad-plus-plus[open] dd"));
+  await page.click("#language");
+  await page.waitForURL(origin + "/ja/compatibility#app-notepad-plus-plus");
+  assert.ok(await page.isVisible("#app-notepad-plus-plus[open] dd"));
+  await field.fill("さくらえでぃた");
+  await page.waitForURL(origin + "/ja/compatibility");
+  assert.ok(await page.isVisible("#app-sakura-editor[open] dd"));
+  assert.deepEqual(failures, []);
+  await page.close();
+
+  const basic = await browser.newPage({ javaScriptEnabled: false });
+  await basic.goto(origin + "/ja/compatibility");
+  assert.ok(await basic.isHidden("#task-filter"));
+  await basic.click("#app-libreoffice summary");
+  await basic.waitForSelector("#app-libreoffice[open] dd", { state: "visible", timeout: 5000 });
+  await basic.close();
+}
+
 async function run() {
   const origin = process.argv[2] || "http://127.0.0.1:4173";
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--mute-audio"] });
   try {
     await check(browser, origin);
     await checkGuides(browser, origin);
+    await checkComparison(browser, origin);
     console.log("WinHarbor site checks passed");
   } finally {
     await browser.close();
