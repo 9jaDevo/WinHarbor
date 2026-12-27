@@ -12,7 +12,10 @@ from pathlib import Path
 HOME = Path.home()
 ROOT = Path(os.environ["WINHARBOR_TEST_ROOT"])
 assert os.getuid() and ROOT in HOME.parents and str(ROOT).startswith("/tmp/winharbor-qa.")
-PREVIOUS = "9ccf22fc5b5fd0f87b65a45790dfd3dd29aa3f5a97e38dea588e850ea7f82900"
+PREVIOUS = {
+    "3.5.1": "9ccf22fc5b5fd0f87b65a45790dfd3dd29aa3f5a97e38dea588e850ea7f82900",
+    "3.6.0": "dd316d72ff6ea1ac6f473b06bd8ce633d6b65eb3b961f0b653b48fd8db614f99",
+}
 PROGRAM = HOME / ".local/bin/winharbor"
 
 
@@ -36,7 +39,8 @@ def launch(shortcut, file, drive):
 
 def main():
     old = Path(sys.argv[1]).resolve(strict=True)
-    assert hashlib.sha256(old.read_bytes()).hexdigest() == PREVIOUS
+    version = old.name.removeprefix("WinHarbor-").removesuffix("-linux-x86_64")
+    assert hashlib.sha256(old.read_bytes()).hexdigest() == PREVIOUS[version]
     default = HOME / ".config/mimeapps.list"
     original = b"[Default Applications]\ntext/plain=original.desktop;\n"
     default.write_bytes(original)
@@ -60,7 +64,7 @@ def main():
     doc.write_text("edition 2")
     launch(shortcut, doc, drive)
     assert doc.read_text() == "edition 2" and default.read_bytes() == original
-    print("PASS 3.5.1 upgrade retained the Windows editor, live document path, prefix, shortcut and default")
+    print(f"PASS {version} upgrade retained the Windows editor, live document path, prefix, shortcut and default")
 
 
 if __name__ == "__main__":

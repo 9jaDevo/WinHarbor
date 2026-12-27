@@ -4,7 +4,7 @@
 
 Use the run for the exact commit under review. The **Checks** job covers lint, unit tests, a packaged build, the report service, the website in Chrome, selected GTK dialogs and DEB/RPM. **Wine** builds small Windows programs and MSI files and runs them under Wine. Passing these jobs does not imply compatibility with any particular commercial application.
 
-The Wine job also checks a desktop upgrade from the pinned 3.5.1 release. After building the fixtures, run `sh tools/isolated.sh tests/current_upgrade.py /path/to/WinHarbor-3.5.1-linux-x86_64`. The test checks the previous executable’s digest before running it. It opens the same Unicode document through GIO before and after the update, and verifies the shortcut, default, app registration and prefix identity. The GTK tests cover missing entries in a file set, offline compatibility search and document recovery.
+The Wine job also checks a desktop upgrade from both 3.5.1 and 3.6.0. After building the fixtures, run `sh tools/isolated.sh tests/current_upgrade.py /path/to/WinHarbor-3.6.0-linux-x86_64` and repeat for 3.5.1. Keep the original release filenames. The test checks the previous executable’s digest before running it. It opens the same Unicode document through GIO before and after the update, and verifies the shortcut, default, app registration and prefix identity. The GTK tests cover missing entries in a file set, offline compatibility search and document recovery.
 
 ## ビルドと通常のテスト
 
