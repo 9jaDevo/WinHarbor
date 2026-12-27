@@ -202,26 +202,32 @@ class FileSetView:
         form = self.app.dialogs.form(tr("セットを編集") if group else tr("セットを作成"), width=540, height=580)
         name = entry(tr("セット名"), group.name if group else "")
         files = box(gap=10)
+        # Key by the row, so changing its path preserves the order used by Save.
         selected = {}
         labels = {None: tr("アプリを選択")}
         counts = Counter(app["name"] for app in apps.values())
         for key, app in apps.items():
             labels[key] = app["name"] if counts[app["name"]] == 1 else f'{app["name"]} · {app["path"]}'
 
+        def selected_paths():
+            return {path for path, _ in selected.values()}
+
         def add(path, app_id=None):
             def remove():
                 files.remove(pair)
-                del selected[path]
+                del selected[pair]
 
             discard = button(tr("セットから外す"), remove, "list-remove-symbolic", compact=True)
             location = row(Path(path).name, str(Path(path).parent))
             def relocate(value):
                 target, = Selection.capture(value).checked_paths()
-                if target in selected:
+                if target in selected_paths():
                     raise Problem(tr("同じファイルが複数あります。1 件だけ残してください。"))
-                chosen = read()
-                remove()
-                add(target, chosen)
+                selected[pair] = target, read
+                document = Path(target)
+                location.set_title(document.name)
+                location.set_subtitle(str(document.parent))
+                location.set_tooltip_text(f"{document.name}\n{document.parent}")
 
             location.add_suffix(button(tr("ファイルを選び直す"), lambda: choose_file(
                 form, relocate, programs=False, title=tr("ファイルを選び直す")), "folder-open-symbolic", compact=True))
@@ -229,14 +235,14 @@ class FileSetView:
             picker, read = choice(tr("開くアプリ"), labels, app_id)
             pair = listing(location, picker)
             files.append(pair)
-            selected[path] = read
+            selected[pair] = path, read
 
         def add_files(paths):
             request = Selection.capture(paths)
             if len(selected) + len(paths) > file_sets.MAX_FILES:
                 raise Problem(tr("セットには 1～{0} 件のファイルを追加してください。", file_sets.MAX_FILES))
             local = request.checked_paths()
-            if len(set(local)) != len(local) or any(path in selected for path in local):
+            if len(set(local)) != len(local) or selected_paths().intersection(local):
                 raise Problem(tr("同じファイルが複数あります。1 件だけ残してください。"))
             for path in local:
                 add(path)
@@ -247,7 +253,7 @@ class FileSetView:
         def save():
             title = name.get_text()
             pairs = []
-            for path, read in selected.items():
+            for path, read in selected.values():
                 app = apps.get(read())
                 if not app:
                     raise Problem(tr("「{0}」を開くアプリを選んでください。", Path(path).name))

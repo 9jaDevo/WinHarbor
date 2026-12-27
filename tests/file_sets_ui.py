@@ -9,7 +9,7 @@ from gtk_flow import Adw, app, check, children, click, dialog, first, main, page
 from support import pe
 
 from winharbor import file_sets
-from winharbor.common import inspect_file
+from winharbor.common import Problem, inspect_file
 
 
 def exercise():
@@ -38,14 +38,48 @@ def exercise():
     yield from wait(lambda: not form.get_visible(), 10)
     group, = file_sets.saved_sets(app.store)
     check("File pairs survive save", [item.app_id for item in group.entries] == [a["id"] for a in apps])
+
+    target = Path.home() / "移動先" / "予定.txt"
+    target.parent.mkdir()
+    Path(files[0]).rename(target)
+    click(app.body, "編集")
+    form = dialog()
+
+    def displayed_paths():
+        return [str(Path(item.get_subtitle()) / item.get_title()) for item in children(form)
+                if isinstance(item, Adw.ActionRow) and item.get_subtitle()]
+
+    with patch("winharbor.file_set_view.choose_file") as pick:
+        click(form, "ファイルを選び直す")  # Dismissing the picker never calls its callback.
+        check("Cancelling keeps both documents", displayed_paths() == files)
+        click(form, "ファイルを選び直す")
+        try:
+            pick.call_args.args[1](files[1])
+        except Problem:
+            check("A duplicate leaves both rows intact", displayed_paths() == files)
+        else:
+            raise AssertionError("Reconnecting to the other document should fail")
+        click(form, "ファイルを選び直す")
+        pick.call_args.args[1](str(target))
+    files[0] = str(target)
+    check("The reconnected document is still first in the editor", displayed_paths() == files)
+    check("The tooltip shows the new location", first(form, Adw.ActionRow, target.name).get_tooltip_text()
+          == f"{target.name}\n{target.parent}")
+    click(form, "保存")
+    yield from wait(lambda: not form.get_visible(), 10)
+    group, = file_sets.saved_sets(app.store)
+    expected = [(path, app_record["id"]) for path, app_record in zip(files, apps)]
+    check("Reload preserves document order and apps", [(e.path, e.app_id) for e in group.entries] == expected)
+
     failure = {"phase": "failed", "ended": 1, "pid": None, "title": "read", "error": "test"}
     with patch.object(app.jobs, "submit", side_effect=["a", "b"]) as submit, (
         patch.object(app.jobs, "get", return_value=failure)
     ):
         click(app.body, "まとめて開く")
         yield from wait(lambda: not app.file_sets.opening, 10)
-        check("Open all routes both originals", [call.kwargs["files"].checked_paths()[0]
-                                                 for call in submit.call_args_list] == files)
+        check("Open all submits both documents with their apps in order",
+              [(call.kwargs["files"].checked_paths()[0], call.kwargs["app"]["id"])
+               for call in submit.call_args_list] == expected)
         yield from wait(lambda: app.last_toast and app.last_toast.get_button_label() == "ログを表示", 5)
         check("Startup failures offer the log", "read" in app.last_toast.get_title())
     # A different window can keep the same prefix busy after this process exits.
@@ -71,9 +105,15 @@ def exercise():
               submit.call_count == 1 and submit.call_args.kwargs["files"].checked_paths()[0] == files[0])
         yield 2100
     moved.rename(missing)
+    # Reconnect and remove in the same dialog: reopening would rebuild the remove callback.
+    files[0] = str(target.rename(target.with_name("移動後.txt")))
     click(app.body, "編集")
     form = dialog()
+    with patch("winharbor.file_set_view.choose_file") as pick:
+        click(form, "ファイルを選び直す")
+        pick.call_args.args[1](files[0])
     click(form, "セットから外す")
+    check("Removing the reconnected first row leaves the second", displayed_paths() == files[1:])
     click(form, "保存")
     yield from wait(lambda: not form.get_visible(), 10)
     edited, = file_sets.saved_sets(app.store)
