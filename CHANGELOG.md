@@ -2,6 +2,10 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.4
+
+- When you reconnect a moved file, it keeps its place in the file set and the Windows app you chose for it. **Open all** sends the files to their apps in the saved order. Thanks to [Orange-Kirk](https://github.com/AtsukiMC/WinHarbor/pull/54).
+
 ## 3.6.3
 
 - In Document backups, **Show more** keeps your place when another backup arrives. Versions with the same date remain separate. Thanks to [Shubham-Mohite7](https://github.com/AtsukiMC/WinHarbor/pull/52).
