@@ -132,16 +132,27 @@ def wait(condition, timeout=45):
 
 
 def file_chooser_window():
+    # GTK can keep a hidden native chooser alive after Escape. A later chooser
+    # can have exactly the same title, so inspect every matching X11 window.
     tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True, timeout=6)
-    return re.search(r'(0x[0-9a-f]+) "(?:ファイルを開く|Windows アプリを選ぶ|Windows アプリで開くファイルを選択|Open File|Open)"', tree)
+    titles = r'ファイルを開く|Windows アプリを選ぶ|Windows アプリで開くファイルを選択|Open File|Open'
+    for match in re.finditer(rf'(0x[0-9a-f]+) "(?:{titles})"', tree):
+        info = subprocess.run(["xwininfo", "-id", match[1]], check=False, text=True,
+                              capture_output=True, timeout=4)
+        if info.returncode and "BadWindow" in info.stderr:
+            continue  # Destroyed between the two X11 queries.
+        info.check_returncode()
+        assert "Map State:" in info.stdout, info.stdout
+        if "Map State: IsViewable" in info.stdout:
+            return match
 
 
 def wait_for_picker(timeout):
-    # X11 can report a title before the window accepts keyboard focus.
-    yield from wait(file_chooser_window, timeout)
-    window = file_chooser_window()
-    yield from wait(lambda: "Map State: IsViewable" in subprocess.check_output(
-        ["xwininfo", "-id", window[1]], text=True, timeout=4), 8)
+    deadline = time.monotonic() + timeout
+    while not (window := file_chooser_window()):
+        if time.monotonic() > deadline:
+            raise AssertionError("No visible file chooser appeared")
+        yield 125
     return window
 
 
