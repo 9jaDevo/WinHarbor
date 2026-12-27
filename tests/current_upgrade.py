@@ -15,6 +15,7 @@ assert os.getuid() and ROOT in HOME.parents and str(ROOT).startswith("/tmp/winha
 PREVIOUS = {
     "3.5.1": "9ccf22fc5b5fd0f87b65a45790dfd3dd29aa3f5a97e38dea588e850ea7f82900",
     "3.6.0": "dd316d72ff6ea1ac6f473b06bd8ce633d6b65eb3b961f0b653b48fd8db614f99",
+    "3.6.1": "c21a0432d16bd87764587ae742f5211af4c5864f1a2d077c8216cfc99d525e9a",
 }
 PROGRAM = HOME / ".local/bin/winharbor"
 
