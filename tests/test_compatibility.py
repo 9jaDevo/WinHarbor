@@ -6,6 +6,7 @@ import zipfile
 from pathlib import Path
 
 from winharbor import compatibility
+from winharbor.common import search_key
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,3 +53,15 @@ class CompatibilityTests(unittest.TestCase):
         self.assertEqual(statuses("Xbox PC / PC Game Pass")["Launch"], "unsupported")
         self.assertEqual(statuses("LibreOffice")["Save or export"], "verified")
         self.assertIn("サクラエディタ", apps["Sakura Editor"]["keywords"])
+
+    def test_search_matches_tested_extensions_with_or_without_dot(self):
+        for language in ("ja", "en"):
+            apps = compatibility.catalog(language)["apps"]
+            for extension, name in (("pdf", "SumatraPDF"), ("xlsx", "LibreOffice")):
+                with self.subTest(language=language, extension=extension):
+                    plain, dotted = (
+                        [app["name"] for app in apps if term in search_key(app["keywords"])]
+                        for term in (extension, f".{extension}")
+                    )
+                    self.assertIn(name, plain)
+                    self.assertEqual(dotted, plain)
