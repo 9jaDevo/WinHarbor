@@ -140,23 +140,26 @@ def backup(store, files, *, expected=None):
                 os.link(temporary.name, folder / key)
 
 
-def backups(store, *, before=None):
-    if before is None:
-        return store.query("SELECT * FROM document_backups ORDER BY created DESC, rowid DESC LIMIT ?",
-                           LIMIT)
-    key = checked_id(before["id"])
-    created = before["created"]
-    rows = store.query("SELECT rowid FROM document_backups WHERE id = ?", key)
-    if rows:
-        return store.query(
-            "SELECT * FROM document_backups "
-            "WHERE created < ? OR (created = ? AND rowid < ?) "
-            "ORDER BY created DESC, rowid DESC LIMIT ?",
-            created, created, rows[0]["rowid"], LIMIT)
-    return store.query(
-        "SELECT * FROM document_backups WHERE created < ? "
-        "ORDER BY created DESC, rowid DESC LIMIT ?",
-        created, LIMIT)
+def backup_page(store, *, before=None):
+    """Keep both sort keys from the same read, even if the last row later disappears."""
+    sql = "SELECT rowid AS position, * FROM document_backups "
+    if before is not None:
+        sql += "WHERE (created, rowid) < (?, ?) "
+    rows = store.query(sql + "ORDER BY created DESC, rowid DESC LIMIT ?",
+                       *(before or ()), LIMIT + 1)
+    cursor = None
+    if len(rows) > LIMIT:
+        rows.pop()
+        cursor = (rows[-1]["created"], rows[-1]["position"])
+    # restore() compares the saved values against the unmodified database record.
+    for row in rows:
+        del row["position"]
+    return rows, cursor
+
+
+def backups(store):
+    """Return the most recent document backups."""
+    return backup_page(store)[0]
 
 
 def restore(store, entry, directory):

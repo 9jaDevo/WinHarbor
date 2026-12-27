@@ -156,7 +156,7 @@ class DocumentProtection(Case):
 
         expected = [row["id"] for row in self.store.query(
             "SELECT id FROM document_backups ORDER BY created DESC, rowid DESC")]
-        page1 = protection.backups(self.store)
+        page1, cursor = protection.backup_page(self.store)
         self.assertEqual(len(page1), protection.LIMIT)
 
         # Insert a newer backup (including a tied timestamp) between page reads.
@@ -164,7 +164,8 @@ class DocumentProtection(Case):
             db.execute("INSERT INTO document_backups VALUES (?,?,?,?,?)",
                        (f"{protection.LIMIT + 1:032x}", repeated_path, stamp, 99, f"{99:064x}"))
 
-        page2 = protection.backups(self.store, before=page1[-1])
+        page2, end = protection.backup_page(self.store, before=cursor)
+        self.assertIsNone(end)
         self.assertEqual(len(page2), 1)
         combined = [row["id"] for row in page1 + page2]
         self.assertEqual(combined, expected)
@@ -176,12 +177,33 @@ class DocumentProtection(Case):
 
         # Deleting the cursor row between pages still advances past strictly older rows.
         self.store.execute("DELETE FROM document_backups WHERE id=?", page1[-1]["id"])
-        page2_after_delete = protection.backups(self.store, before=page1[-1])
+        page2_after_delete, end = protection.backup_page(self.store, before=cursor)
+        self.assertIsNone(end)
         self.assertEqual([row["id"] for row in page2_after_delete], [
             row["id"] for row in self.store.query(
                 "SELECT id FROM document_backups WHERE created < ? ORDER BY created DESC, rowid DESC LIMIT ?",
                 page1[-1]["created"], protection.LIMIT)
         ])
+
+    def test_tied_backup_dates_span_a_removed_page_boundary(self):
+        def insert(i):
+            self.store.execute("INSERT INTO document_backups VALUES (?,?,?,?,?)",
+                               f"{i:032x}", str(self.source), 1700000000.0, i, f"{i:064x}")
+
+        with patch.object(protection, "LIMIT", 3):
+            for i in range(3):
+                insert(i)
+            rows, cursor = protection.backup_page(self.store)
+            self.assertEqual([row["size"] for row in rows], [2, 1, 0])
+            self.assertIsNone(cursor)
+            insert(3)
+            first, cursor = protection.backup_page(self.store)
+            self.assertEqual([row["size"] for row in first], [3, 2, 1])
+            insert(4)
+            self.store.execute("DELETE FROM document_backups WHERE id=?", first[-1]["id"])
+            remaining, end = protection.backup_page(self.store, before=cursor)
+            self.assertEqual(remaining, [rows[-1]])
+            self.assertIsNone(end)
 
 
 class RestrictedLaunch(Case):
