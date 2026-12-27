@@ -70,14 +70,29 @@ class Download:
             raise Problem(_CHANGED) from exc
 
 
+def _primary_programs(programs):
+    """Filter suggestions only. The full ZIP review still shows every valid PE."""
+    names = {name.lower() for name in programs}
+    for name in programs:
+        path = Path(name)
+        if any(start_menu.auxiliary(part) for part in path.parts):
+            continue
+        # Finder writes AppleDouble sidecars with the same suffix as the original.
+        if path.parts[0] == "__MACOSX" and path.name.startswith("._"):
+            continue
+        # Only mark a generator as a helper of its own sibling executable.
+        suffix = "-cache-gen.exe"
+        if name.lower().endswith(suffix) and name.lower()[:-len(suffix)] + ".exe" in names:
+            continue
+        yield name
+
+
 @lru_cache(maxsize=32)
 def _inspect(path, identity):
     if path.suffix.casefold() == ".zip":
         programs = archives.program_names(path, identity)
         # A known filename is not a reason to pick it over a second app.
-        # Exclude updater subdirectories before counting candidates.
-        candidates = [name for name in programs if not any(
-            start_menu.auxiliary(part) for part in Path(name).parts)]
+        candidates = list(_primary_programs(programs))
         if len(candidates) != 1:
             return None
         member, = candidates

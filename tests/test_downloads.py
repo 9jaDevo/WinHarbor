@@ -103,6 +103,19 @@ class Downloads(Case):
             self.assertFalse(downloads.find(self.directory))
         self.assertCountEqual([ambiguous, helper], [call.args[0] for call in read.call_args_list])
 
+    def test_metadata_and_a_sibling_cache_generator_are_not_second_apps(self):
+        self.package("Sketch.portable.zip", "bin/Sketch.exe", "__MACOSX/bin/._Sketch.exe")
+        self.package("Paint.win64.zip", "Tools/Paint.exe", "Tools/paint-cache-gen.EXE")
+        self.package("Two.portable.zip", "Draw.exe", "bin/Draw-cache-gen.exe")
+        self.package("Tools.win64.zip", "Draw.exe", "Other-cache-gen.exe")
+        self.package("Image.win64.zip", "Image.exe", "._Other.exe")
+        self.package("Unrelated.portable.zip", "View.exe", "__MACOSX/Other.exe")
+        with patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("inflated a member")):
+            offers = downloads.find(self.directory)
+        self.assertCountEqual([item.member for item in offers], ["bin/Sketch.exe", "Tools/Paint.exe"])
+        self.assertTrue(all(not item.product.types for item in offers))
+        self.assertFalse(self.apps.list() or self.jobs.list())
+
     def test_a_familiar_name_cannot_decide_between_two_programs(self):
         self.package("Editor.portable.zip", "sakura.exe", "MyEditor.exe")
         self.package("Sketch-win64.zip", "update/tool.exe", "Sketch.exe")
