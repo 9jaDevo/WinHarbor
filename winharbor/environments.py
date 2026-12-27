@@ -9,6 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .common import Problem, checked_id, identifier, label, locked, private_dir
+from .i18n import tr
 from .wine import Wine
 
 WINDOWS = {"win10": "Windows 10", "win11": "Windows 11"}
@@ -25,14 +26,14 @@ def check_purge_mounts(path):
             decoded = re.sub(rb"\\([0-7]{3})", lambda m: bytes([int(m[1], 8)]), encoded)
             mount = Path(os.fsdecode(decoded))
             if mount.is_relative_to(path):
-                raise Problem(f"環境の中にマウントされた場所があります。先に解除してください: {mount}")
+                raise Problem(tr("環境の中にマウントされた場所があります。先に解除してください: {0}", mount))
     except (OSError, IndexError, ValueError) as exc:
-        raise Problem("マウント情報を確認できないため、完全削除を中止しました。") from exc
+        raise Problem(tr("マウント情報を確認できないため、完全削除を中止しました。")) from exc
 
 
 def check_options(arch, windows):
     if arch not in ("win64", "win32") or windows not in ("win10", "win11"):
-        raise Problem("環境は win64 / win32 と win10 / win11 の組み合わせで指定してください。")
+        raise Problem(tr("環境は win64 / win32 と win10 / win11 の組み合わせで指定してください。"))
 
 
 def create_record(db, name, runtime, arch, windows):
@@ -78,12 +79,12 @@ class Environments:
     def unregister(self, key):
         key = self.store.get("runtimes", key)["id"]
         if key == "system":
-            raise Problem("システムの Wine は登録解除できません。")
+            raise Problem(tr("システムの Wine は登録解除できません。"))
         if not self.store.execute(
             "DELETE FROM runtimes WHERE id=? AND NOT EXISTS "
             "(SELECT 1 FROM environments WHERE runtime=?)", key, key
         ):
-            raise Problem("削除済みの環境を含め、このランタイムを参照する環境があります。")
+            raise Problem(tr("削除済みの環境を含め、このランタイムを参照する環境があります。"))
 
     def list(self, *, archived=False):
         rows = self.store.query(
@@ -98,7 +99,7 @@ class Environments:
         runtime = self.store.get("runtimes", key)
         wow64 = self.paths.data / "components" / components.WOW64.directory / components.WOW64.entry
         if arch == "win32" and runtime["loader"] == str(wow64):
-            raise Problem("この Wine では「64 bit」を選んでください。32 bit のアプリも同じ環境で使えます。")
+            raise Problem(tr("この Wine では「64 bit」を選んでください。32 bit のアプリも同じ環境で使えます。"))
         return runtime
 
     def create(self, name, runtime="system", arch="win64", windows="win10"):
@@ -119,7 +120,7 @@ class Environments:
         default = self.store.preference(db, "default")
         if default == "separate":
             if create:
-                raise Problem("アプリごとに分ける設定です。先に標準の実行環境を選択してください。")
+                raise Problem(tr("アプリごとに分ける設定です。先に標準の実行環境を選択してください。"))
             return None
         if not default and create:
             runtime_id = self.store.get("runtimes", runtime or self.preferred_runtime(db), db=db)["id"]
@@ -129,7 +130,7 @@ class Environments:
             return None
         env = self.store.get("environments", checked_id(default), db=db)
         if runtime and env["runtime"] != self.store.get("runtimes", runtime, db=db)["id"]:
-            raise Problem("標準環境は作成済みです。別の Wine を使うには新しい環境を作成してください。")
+            raise Problem(tr("標準環境は作成済みです。別の Wine を使うには新しい環境を作成してください。"))
         return env
 
     def defaults(self):
@@ -139,14 +140,14 @@ class Environments:
                 return dict(env, mode="shared")
             separate = self.store.preference(db, "default") == "separate"
             return {"mode": "separate" if separate else "auto",
-                    "name": "アプリごとに分ける" if separate else "Windows（初回に自動作成）"}
+                    "name": tr("アプリごとに分ける") if separate else tr("Windows（初回に自動作成）")}
 
     def set_default(self, key=None, *, separate=False):
         with self.store.transaction(write=True) as db:
             if key is not None:
                 env = self.store.get("environments", key, db=db)
                 if env["arch"] != "win64":
-                    raise Problem("標準環境には 32 bit と 64 bit の両方を扱える win64 環境を選択してください。")
+                    raise Problem(tr("標準環境には 32 bit と 64 bit の両方を扱える win64 環境を選択してください。"))
                 value = env["id"]
             else:
                 value = "separate" if separate else ""
@@ -171,7 +172,7 @@ class Environments:
                 except BlockingIOError:
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
-                        raise Problem("ほかのアプリを準備中です。起動が終わってから、もう一度ログインしてください。") from None
+                        raise Problem(tr("ほかのアプリを準備中です。起動が終わってから、もう一度ログインしてください。")) from None
                     time.sleep(min(0.05, remaining))
             locks.enter_context(self.lease(key, shared=True))
             yield
@@ -180,14 +181,14 @@ class Environments:
         """Bind the catalog to a private directory, never adopt a replacement."""
         path = self.paths.prefix(env["id"])
         if path.parent.resolve() != path.parent or path.is_symlink():
-            raise Problem("環境の保存先がシンボリックリンクに変わりました。")
+            raise Problem(tr("環境の保存先がシンボリックリンクに変わりました。"))
         if env["phase"] == "purging" and not path.exists() and not create:
             # A crash may have occurred after removal, before catalog cleanup.
             return None
         if env["inode"] is None:
             if not create:
                 if path.exists():
-                    raise Problem("未登録のデータが環境の保存先にあります。内容を確認してください。")
+                    raise Problem(tr("未登録のデータが環境の保存先にあります。内容を確認してください。"))
                 return None
             path.mkdir(mode=0o700)
             info = path.stat()
@@ -195,13 +196,13 @@ class Environments:
                                info.st_dev, info.st_ino, env["id"])
             env.update(device=info.st_dev, inode=info.st_ino)
         if not path.is_dir() or private_dir(path) != path:
-            raise Problem(f"環境のフォルダーが見つかりません: {path}")
+            raise Problem(tr("環境のフォルダーが見つかりません: {0}", path))
         st = path.stat()
         if (st.st_dev, st.st_ino) != (env["device"], env["inode"]):
-            raise Problem("作成時と異なる環境フォルダーです。自動で上書きしません。")
+            raise Problem(tr("作成時と異なる環境フォルダーです。自動で上書きしません。"))
         for part in ("drive_c", "dosdevices", "system.reg", "user.reg", "userdef.reg"):
             if (path / part).is_symlink():
-                raise Problem(f"環境の構造が不正です: {part}")
+                raise Problem(tr("環境の構造が不正です: {0}", part))
         if env["phase"] == "ready":
             self.verify(path, env["arch"])
         return path
@@ -210,13 +211,13 @@ class Environments:
     def verify(path, arch):
         if ((path / "dosdevices" / "c:").resolve() != path / "drive_c"
                 or not (path / "drive_c" / "windows" / "system32").is_dir()):
-            raise Problem("環境の C ドライブが破損しています。バックアップを確認してください。")
+            raise Problem(tr("環境の C ドライブが破損しています。バックアップを確認してください。"))
         for item in ("system.reg", "user.reg"):
             if not (path / item).is_file():
-                raise Problem(f"環境の {item} がありません。")
+                raise Problem(tr("環境の {0} がありません。", item))
             with (path / item).open("rb") as f:
                 if f"#arch={arch}".encode() not in f.read(1024).splitlines():
-                    raise Problem(f"{item} のアーキテクチャが環境と一致しません。")
+                    raise Problem(tr("{0} のアーキテクチャが環境と一致しません。", item))
 
     def wine(self, env):
         return Wine.detect(self.store.get("runtimes", env["runtime"]))
@@ -232,7 +233,7 @@ class Environments:
                     self.wine(env).session(path, env["arch"]).wait_server(timeout=1)
                 yield env, path
         except BlockingIOError as exc:
-            raise Problem("この環境は使用中です。実行状況を確認してください。") from exc
+            raise Problem(tr("この環境は使用中です。実行状況を確認してください。")) from exc
 
     def configure(self, key, *, name=None, windows=None, runtime=None, accept_update=False):
         with self.maintenance(key) as (env, _):
@@ -241,7 +242,7 @@ class Environments:
             check_options(env["arch"], windows)
             runtime = self._runtime_for_arch(runtime or env["runtime"], env["arch"])["id"]
             if env["inode"] is not None and runtime != env["runtime"]:
-                raise Problem("初期化した環境の Wine は切り替えられません。別の環境を作成してください。")
+                raise Problem(tr("初期化した環境の Wine は切り替えられません。別の環境を作成してください。"))
             refresh = accept_update or runtime != env["runtime"] or windows != env["windows"]
             version = self.wine(env).signature if accept_update and env["inode"] is not None else env["version"]
             with self.store.transaction(write=True) as db:
@@ -260,7 +261,7 @@ class Environments:
     def archive(self, key, *, restore=False):
         with self.maintenance(key, archived=restore) as (env, _):
             if bool(env["archived"]) != restore or env["phase"] == "purging":
-                raise Problem("この環境は現在の状態では変更できません。")
+                raise Problem(tr("この環境は現在の状態では変更できません。"))
             with self.store.transaction(write=True) as db:
                 db.execute("UPDATE environments SET archived=? WHERE id=?", (int(not restore), env["id"]))
                 if not restore and self.store.preference(db, "default") == env["id"]:
@@ -270,10 +271,10 @@ class Environments:
     def purge(self, key, confirmation):
         with self.maintenance(key, archived=True) as (env, path):
             if not env["archived"] or confirmation != env["id"]:
-                raise Problem("完全削除には削除済みの環境と、その環境の完全な ID が必要です。")
+                raise Problem(tr("完全削除には削除済みの環境と、その環境の完全な ID が必要です。"))
             if path:
                 if not shutil.rmtree.avoids_symlink_attacks:
-                    raise Problem("安全に削除できない保存先です。")
+                    raise Problem(tr("安全に削除できない保存先です。"))
                 check_purge_mounts(path)
             with self.store.transaction(write=True) as db:
                 db.execute("UPDATE environments SET phase='purging' WHERE id=?", (env["id"],))
@@ -295,7 +296,12 @@ class Environments:
                 env = self.store.get("environments", key)
                 path = self.prefix(env)
                 if path is None:
-                    raise Problem("この環境はまだ初期化されていません。")
+                    raise Problem(tr("この環境はまだ初期化されていません。"))
+                from . import access
+                running = self.store.query("SELECT path FROM jobs WHERE environment=? AND phase='running' "
+                                           "AND ended IS NULL", key)
+                if any((access.rule(self.store, job["path"]) or {}).get("files") for job in running):
+                    raise Problem(tr("ファイルを制限しているアプリは、アプリの画面から終了してください。"))
                 self.wine(env).session(path, env["arch"]).stop()
                 # The same gate protects the transition from running to draining.
                 # Parents that had already exited keep their original outcome.
@@ -304,19 +310,20 @@ class Environments:
                     "AND phase IN ('running','waiting_exit') AND ended IS NULL",
                     key)
         except BlockingIOError as exc:
-            raise Problem("初期化または起動処理の完了を待ってください。") from exc
+            raise Problem(tr("初期化または起動処理の完了を待ってください。")) from exc
 
-    def prepare(self, env, output, progress):
+    def prepare(self, env, output, progress, *, restricted=False):
         """Must run under gate. The worker takes a lease before dropping the gate."""
         wine = self.wine(env)
         if env["version"] and env["version"] != wine.signature:
-            raise Problem("Wine の版または場所が変わりました。バックアップ後、環境設定で更新を承認してください。")
+            raise Problem(tr("Wine の版または場所が変わりました。バックアップ後、環境設定で更新を承認してください。"))
         path = self.prefix(env, create=True)
         from .fonts import complete_aliases, configure_session
         session = wine.session(path, env["arch"])
         settings = configure_session(self.store, env["id"], session)
         if env["phase"] == "ready":
-            complete_aliases(self, env["id"], session, output, progress, settings)
+            if not restricted:
+                complete_aliases(self, env["id"], session, output, progress, settings)
             return session
         try:
             with self.lease(env["id"]):
@@ -332,5 +339,5 @@ class Environments:
                     raise
                 self.store.execute("UPDATE environments SET phase='ready' WHERE id=?", env["id"])
         except BlockingIOError as exc:
-            raise Problem("環境の設定中は別の処理を開始できません。") from exc
+            raise Problem(tr("環境の設定中は別の処理を開始できません。")) from exc
         return session

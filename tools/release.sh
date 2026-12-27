@@ -77,7 +77,9 @@ git archive "$commit" | tar -x -C "$work"
     timeout 2m python3 -m unittest discover -s issue_service -t . -v
     for script in website/*.js; do node --check "$script"; done
     timeout 10m /usr/bin/python3 -I tools/check_downloads.py
-    timeout 2m sh tools/isolated.sh tests/inbox_ui.py
+    for dialog in inbox_ui app_rows_ui file_sets_ui protection_ui compatibility_ui; do
+        timeout 2m sh tools/isolated.sh "tests/$dialog.py"
+    done
     timeout 3m make test-report-ui test-presentation deb rpm arch
     timeout 2m sh tools/isolated.sh tests/update_ui.py
     # A second independent staging directory must yield the same RPM metadata.

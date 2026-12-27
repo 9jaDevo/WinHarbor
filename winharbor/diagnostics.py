@@ -7,19 +7,24 @@ from pathlib import Path
 
 from . import line_setup
 from .common import Problem, digest, file_identity
+from .i18n import mark, tr, translate_marked
 from .pe_resources import description
 
-MSIX_HINT = ("Wine で MSIX の署名を確認できませんでした（0x800B0003）。"
-             "ダウンロード済みの署名付き Win32 パッケージは WinHarbor で直接検証できます。")
-CLAUDE_HINT = ("このセットアップは MSIX を取得して Windows に登録します。Wine で署名形式を"
-               "確認できない場合は、取得済みの MSIX を直接検証するか Linux 版を開いてください。")
-MONO_HINT = ("このアプリで使う Wine Mono が見つかりません。「依存ソフトと導入履歴」から同じ環境に追加できます。"
-             "対応するのは .NET Framework 用アプリの一部です。")
+PARENT_EXIT = mark("親プロセスの終了値 {0}。ログを確認してください。")
+EXIT_255 = mark("終了値 255 だけでは原因を特定できません。")
+APP_MESSAGE = mark("アプリに表示されたメッセージを確認してください。")
+FULL_INSTALLER = mark("配布元が本体入りのインストーラーを提供している場合は、そちらも試せます。")
+MSIX_HINT = mark("Wine で MSIX の署名を確認できませんでした（0x800B0003）。"
+                 "ダウンロード済みの署名付き Win32 パッケージは WinHarbor で直接検証できます。")
+CLAUDE_HINT = mark("このセットアップは MSIX を取得して Windows に登録します。Wine で署名形式を"
+                   "確認できない場合は、取得済みの MSIX を直接検証するか Linux 版を開いてください。")
+MONO_HINT = mark("このアプリで使う Wine Mono が見つかりません。「依存ソフトと導入履歴」から同じ環境に追加できます。"
+                 "対応するのは .NET Framework 用アプリの一部です。")
 XBOX_INSTALLER = re.compile(r"xbox(?:pc)?[ _-]?(installer|setup|install)(?: ?\(\d+\))?", re.IGNORECASE)
 DISCORD_SETUP = re.compile(r"discord[ _-]?setup(?: ?\(\d+\))?", re.IGNORECASE)
 LINE_INSTALLER = re.compile(r"line[ _-]?inst(?:aller)?(?: ?\(\d+\))?", re.IGNORECASE)
-LINE_HINT = ("LINE の軽量インストーラーは Wine のシステムファイルの署名を確認できず、"
-             "途中で終了することがあります。公式の本体入り版をお試しください。")
+LINE_HINT = mark("LINE の軽量インストーラーは Wine のシステムファイルの署名を確認できず、"
+                 "途中で終了することがあります。公式の本体入り版をお試しください。")
 ASSISTED = {"claude", "discord", "line", "steam", "xbox", "msix-installer", "xbox-game"}
 INSTALLER = re.compile(r"(?i)(?:setup|installer|[-_ ]install)(?:[ ._\-()\d]|$)")
 
@@ -113,7 +118,7 @@ def _sample(info):
     with os.fdopen(os.open(info.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
         status = os.fstat(file.fileno())
         if not stat.S_ISREG(status.st_mode) or file_identity(status) != info.identity:
-            raise Problem("ファイルが変更されました。もう一度選択してください。")
+            raise Problem(tr("ファイルが変更されました。もう一度選択してください。"))
         return file.read(12 * 1024 * 1024)
 
 
@@ -232,79 +237,92 @@ def line_failed(path, code, fingerprint=""):
             and Path(path).suffix.lower() == ".exe" and LINE_INSTALLER.fullmatch(Path(path).stem) is not None)
 
 
+def launch_advice(message, code):
+    # Jobs saved before a language change can still carry the Japanese log text.
+    if not message or message in (PARENT_EXIT.format(code), translate_marked(PARENT_EXIT).format(code)):
+        return tr("アプリのエラー表示を確認してください。起動時の記録は「ログを表示」で読めます。")
+    if message in (MONO_HINT, LINE_HINT, MSIX_HINT):
+        return translate_marked(message)
+    if message == line_setup.CLIENT_HINT:
+        return line_setup.client_hint()
+    if message in (EXIT_255 + APP_MESSAGE, EXIT_255 + APP_MESSAGE + FULL_INSTALLER):
+        return translate_marked(APP_MESSAGE) + (translate_marked(FULL_INSTALLER) if message.endswith(FULL_INSTALLER) else "")
+    return message.removeprefix(translate_marked(EXIT_255))
+
+
 def explain(output, *, failed, prefix=None, path="", code=None, fingerprint=""):
     normalized = output.casefold()
     if prefix is not None:
         if ((fingerprint == line_setup.FULL.sha256 and code == 0 or line_failed(path, code, fingerprint))
                 and line_setup.client_issue(prefix)):
-            return line_setup.CLIENT_HINT
+            return line_setup.client_hint()
         if Path(path).name in ("LINE.exe", "LineLauncher.exe") and line_setup.client_issue(prefix, path):
-            return line_setup.CLIENT_HINT
+            return line_setup.client_hint()
     if "0x800b0003" in normalized and ("msix" in normalized or "appx" in normalized):
-        return MSIX_HINT
+        return translate_marked(MSIX_HINT)
     if prefix is not None and claude_download(prefix, output)[1]:
-        return MSIX_HINT
+        return translate_marked(MSIX_HINT)
     if failed_framework_install(output):
-        return MONO_HINT
+        return translate_marked(MONO_HINT)
     if not failed:
         return ""
     if XBOX_INSTALLER.fullmatch(Path(path).stem) or "xboxinstaller.app.." in normalized:
-        return ("Xbox PC アプリは Microsoft Store とゲーム サービスを使うため、Windows が必要です。"
-                "別途入手したゲームは「ゲーム」の「PC 版を探す」から開けます。")
+        return tr("Xbox PC アプリは Microsoft Store とゲーム サービスを使うため、Windows が必要です。"
+                  "別途入手したゲームは「ゲーム」の「PC 版を探す」から開けます。")
     if "msix" in normalized and ("downloading msix" in normalized or "add-appxpackage" in normalized):
-        return "MSIX を使うセットアップです。取得済みのファイルを直接開き、署名と対応形式を確認できます。"
+        return tr("MSIX を使うセットアップです。取得済みのファイルを直接開き、署名と対応形式を確認できます。")
     if "winetrust" in normalized or "signature verification failed" in normalized or "0x800b0109" in normalized:
-        return "署名を確認できません。検証を無効にせず、配布元と証明書を確認してください。"
+        return tr("署名を確認できません。検証を無効にせず、配布元と証明書を確認してください。")
     if "open ebadf" in normalized and "node:" in normalized:
-        return "Electron が出力先を開けません。Wine 11 の環境でアプリ本体の EXE を開いてください。"
+        return tr("Electron が出力先を開けません。Wine 11 の環境でアプリ本体の EXE を開いてください。")
     if "win_util.cc" in normalized and "0x7f" in normalized:
-        return "この Windows API を使うには、新しい Wine が必要な場合があります。Wine 11 の環境を試してください。"
+        return tr("この Windows API を使うには、新しい Wine が必要な場合があります。Wine 11 の環境を試してください。")
     if "bwrap:" in normalized:
-        return ("アプリの起動に必要な bubblewrap が動作しませんでした。"
-                "ログでアクセス権やユーザー名前空間に関するエラーを確認してください。")
+        return tr("アプリの起動に必要な bubblewrap が動作しませんでした。"
+                  "ログでアクセス権やユーザー名前空間に関するエラーを確認してください。")
     if "vkgetphysicaldevicesurfacecapabilities2khr" in normalized:
-        return ("Vulkan の描画先を確認できませんでした。GPU ドライバーと、X11 または Xwayland で GLX が"
-                "使えるかを確認してください。ゲーム用 DirectX をオフにして試すこともできます。")
+        return tr("Vulkan の描画先を確認できませんでした。GPU ドライバーと、X11 または Xwayland で GLX が"
+                  "使えるかを確認してください。ゲーム用 DirectX をオフにして試すこともできます。")
     if any(t in normalized for t in ("vulkan driver", "vk_error_", "failed to create vulkan")):
-        return "Vulkan の処理に失敗しました。GPU ドライバーとゲーム用 DirectX の設定を確認してください。"
+        return tr("Vulkan の処理に失敗しました。GPU ドライバーとゲーム用 DirectX の設定を確認してください。")
     if "winegl_initopenglinfo" in normalized or "failed to load libegl" in normalized:
-        return "OpenGL を初期化できませんでした。GPU ドライバーと OpenGL・EGL のライブラリを確認してください。"
+        return tr("OpenGL を初期化できませんでした。GPU ドライバーと OpenGL・EGL のライブラリを確認してください。")
     if "no adapters found" in normalized or "no suitable device" in normalized:
-        return "アプリが使用できる機器を検出できませんでした。ログで対象の機器と必要なドライバーを確認してください。"
+        return tr("アプリが使用できる機器を検出できませんでした。ログで対象の機器と必要なドライバーを確認してください。")
     if "wine32 is missing" in normalized or "wine32:i386" in normalized:
-        return "32 bit アプリを実行するための Wine の部品が見つかりません。32 bit 対応の Wine を選んでください。"
+        return tr("32 bit アプリを実行するための Wine の部品が見つかりません。32 bit 対応の Wine を選んでください。")
     if "could not load kernel32.dll" in normalized:
-        return "Wine が kernel32.dll を読み込めませんでした。使用中の Wine と実行環境の設定を確認してください。"
+        return tr("Wine が kernel32.dll を読み込めませんでした。使用中の Wine と実行環境の設定を確認してください。")
     if "nodrv_createwindow" in normalized:
-        return "画面に接続できません。X11 または Xwayland のあるデスクトップで起動してください。"
+        return tr("画面に接続できません。X11 または Xwayland のあるデスクトップで起動してください。")
     if "webview2" in normalized:
-        return "WebView2 を必要とするアプリです。Wine では埋め込みブラウザーが動作しない場合があります。"
+        return tr("WebView2 を必要とするアプリです。Wine では埋め込みブラウザーが動作しない場合があります。")
     if "wine mono is not installed" in normalized:
-        return MONO_HINT
+        return translate_marked(MONO_HINT)
     if any(t in normalized for t in ("hostfxr.dll", "must install or update .net",
                                     "mscoree.dll", "0x80131700")):
-        return ".NET が必要です。製品が指定する種類・版・ビット数を確認し、同じ環境に導入してください。"
+        return tr(".NET が必要です。製品が指定する種類・版・ビット数を確認し、同じ環境に導入してください。")
     missing = re.search(r"(?i)import_dll Library ([\w.+-]{1,100}\.dll) .*?not found", output)
     if missing:
         dll = missing[1]
-        if "ゲーム用 directx" in normalized and dll.lower().startswith(("d3d", "dxgi")):
-            return (f"{dll} を読み込めません。ゲーム用 DirectX の追加前に起動したアプリがある場合は、"
-                    "作業を保存してこの環境の全アプリを閉じ、再度起動してください。")
+        if (("ゲーム用 directx" in normalized or "directx for games" in normalized)
+                and dll.lower().startswith(("d3d", "dxgi"))):
+            return tr("{0} を読み込めません。ゲーム用 DirectX の追加前に起動したアプリがある場合は、作業を保存してこの環境の全アプリを閉じ、再度起動してください。", dll)
         if dll.lower().startswith(("vcruntime", "msvcp", "msvcr", "concrt")):
-            return f"{dll} がありません。同じ環境に製品指定の Visual C++ 再頒布可能パッケージを導入してください。"
-        return f"{dll} がありません。アプリの配布ファイル一式と、同じ環境に導入した依存ソフトを確認してください。"
+            return tr("{0} がありません。同じ環境に製品指定の Visual C++ 再頒布可能パッケージを導入してください。", dll)
+        return tr("{0} がありません。アプリの配布ファイル一式と、同じ環境に導入した依存ソフトを確認してください。", dll)
     if "0xc000007b" in normalized or "status c000007b" in normalized:
-        return "DLL または実行ファイルの形式が合いません。32 bit / 64 bit の組み合わせを確認してください。"
+        return tr("DLL または実行ファイルの形式が合いません。32 bit / 64 bit の組み合わせを確認してください。")
     if "0x80070070" in normalized or "no space left on device" in normalized:
-        return "保存先の空き容量が不足しています。"
+        return tr("保存先の空き容量が不足しています。")
     if line_failed(path, code, fingerprint):
-        return LINE_HINT
+        return translate_marked(LINE_HINT)
     if "no_signature" in normalized:
-        return ("アプリがファイルの署名を確認できませんでした。Wine のシステムファイルを"
-                "指定された場合は、アプリがこの環境に対応していない可能性があります。")
+        return tr("アプリがファイルの署名を確認できませんでした。Wine のシステムファイルを"
+                  "指定された場合は、アプリがこの環境に対応していない可能性があります。")
     if code == 255:
-        message = "終了値 255 だけでは原因を特定できません。アプリに表示されたメッセージを確認してください。"
+        message = translate_marked(EXIT_255) + translate_marked(APP_MESSAGE)
         if INSTALLER.search(Path(path).stem) and fingerprint != line_setup.FULL.sha256:
-            message += "配布元が本体入りのインストーラーを提供している場合は、そちらも試せます。"
+            message += translate_marked(FULL_INSTALLER)
         return message
     return ""

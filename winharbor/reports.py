@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import VERSION
 from .common import Problem, private_dir
+from .i18n import tr
 
 REPOSITORY = "https://github.com/AtsukiMC/WinHarbor"
 ISSUES = REPOSITORY + "/issues/new?template=bug.yml"
@@ -24,7 +25,7 @@ def _tail(log):
     # A partial first line can contain a credential without its identifying key.
     if len(log) <= MAX_LOG_CHARS:
         return log
-    marker = "[古いログを省略]\n"
+    marker = tr("[古いログを省略]\n")
     start = log.find("\n", len(log) - MAX_LOG_CHARS + len(marker) - 1)
     return marker + log[start + 1:] if start >= 0 else marker
 
@@ -35,14 +36,14 @@ def redact(log):
     log = re.sub(r"\x1b\[[0-9;?]*[ -/]*[@-~]", "", _tail(log))
     log = log.replace(str(Path.home()) + "/", "~/")
     # Avoid retrying a long URL scheme or mail address at every character.
-    log = re.sub(r"://\S+", "://[非表示]", log)
+    log = re.sub(r"://\S+", tr("://[非表示]"), log)
     log = re.sub(r"(?im)^.*(?:authorization|cookie|password|passwd|secret|token|api[_-]?key|bearer\s"
                  r"|(?:auth|login|device)[_-]?code|[?&#]code=|session[_-]?id|\bgithub_pat_|\bgh[pousr]_"
                  r"|\b(?:session|key|sig|credential|otp)\s*[:=]|\bsk-[\w-]{12,}"
                  r"|\beyJ[\w-]+\.[\w-]+\.[\w-]+).*$",
-                 "[認証情報を含む行を省略]", log)
-    log = re.sub(r"(?i)([a-z]:[\\/]users[\\/]|/home/)[^\\/\r\n]+", r"\1[ユーザー]", log)
-    log = re.sub(r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", "[メール]", log)
+                 tr("[認証情報を含む行を省略]"), log)
+    log = re.sub(r"(?i)([a-z]:[\\/]users[\\/]|/home/)[^\\/\r\n]+", r"\1" + tr("[ユーザー]"), log)
+    log = re.sub(r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", tr("[メール]"), log)
     # Mask the home directory itself without exposing a longer, similarly named account.
     return _tail(log.replace(str(Path.home()), "~"))
 
@@ -55,12 +56,12 @@ def photo(path):
 
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
         if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
-            raise Problem("画像ファイルを選択してください。")
+            raise Problem(tr("画像ファイルを選択してください。"))
         data = stream.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
-        raise Problem("画像は 1 枚 10 MB までです。")
+        raise Problem(tr("画像は 1 枚 10 MB までです。"))
     if not data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
-        raise Problem("PNG または JPEG の画像を選択してください。")
+        raise Problem(tr("PNG または JPEG の画像を選択してください。"))
     try:
         loader = GdkPixbuf.PixbufLoader.new_with_type("png" if data.startswith(b"\x89") else "jpeg")
         loader.connect("size-prepared", lambda obj, w, h: obj.set_size(
@@ -69,30 +70,30 @@ def photo(path):
         loader.close()
         pixels = loader.get_pixbuf()
         if pixels is None:
-            raise Problem("画像を読み込めません。別の画像を選んでください。")
+            raise Problem(tr("画像を読み込めません。別の画像を選んでください。"))
         pixels = pixels.apply_embedded_orientation()
         # Re-encode pixels without filenames, EXIF coordinates or comments.
         encoded = bytes(pixels.save_to_bufferv("png", [], [])[1])
     except GLib.Error as exc:
-        raise Problem("この画像を読み込めません。別の画像を選択してください。") from exc
+        raise Problem(tr("この画像を読み込めません。別の画像を選択してください。")) from exc
     if len(encoded) > MAX_BYTES:
-        raise Problem("画像が大きすぎます。必要な部分を切り取ってください。")
+        raise Problem(tr("画像が大きすぎます。必要な部分を切り取ってください。"))
     return encoded
 
 
 def check_images(images):
     if any(len(data) > MAX_BYTES for data in images):
-        raise Problem("画像は 1 枚 10 MB までです。")
+        raise Problem(tr("画像は 1 枚 10 MB までです。"))
     if len(images) > MAX_IMAGES or sum(map(len, images)) > MAX_TOTAL_BYTES:
-        raise Problem("画像は 5 枚、合計 20 MB までです。")
+        raise Problem(tr("画像は 5 枚、合計 20 MB までです。"))
 
 
 def save(folder, description, log, images):
     if not description.strip():
-        raise Problem("何が起きたかを入力してください。")
+        raise Problem(tr("何が起きたかを入力してください。"))
     check_images(images)
     if len(log) > 100_000 or len(description) > 20_000:
-        raise Problem("説明は 2 万文字、ログは 10 万文字以内にしてください。")
+        raise Problem(tr("説明は 2 万文字、ログは 10 万文字以内にしてください。"))
     body = f"WinHarbor {VERSION}\n\n{description.strip()}\n"
     path = None
     try:

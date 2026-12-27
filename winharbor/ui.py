@@ -107,10 +107,10 @@ GLib.set_prgname(DESKTOP_ID)
 
 
 class Harbor(Adw.Application):
-    def __init__(self, filename=None, failure=None, *, quick=False, document=None, choose_files=None):
+    def __init__(self, filename=None, failure=None, *, quick=False, document=None, choose_files=None, set_key=None):
         # Only the manager shares one window via the session bus. Independent
         # file opens must never be redirected to an earlier request's dialog.
-        standalone = any(value is not None for value in (filename, failure, document, choose_files))
+        standalone = any(value is not None for value in (filename, failure, document, choose_files, set_key))
         flags = Gio.ApplicationFlags.NON_UNIQUE if standalone else Gio.ApplicationFlags.HANDLES_COMMAND_LINE
         super().__init__(application_id=DESKTOP_ID, flags=flags)
         self.workers = Workers(self)
@@ -120,7 +120,8 @@ class Harbor(Adw.Application):
         self.quick = quick
         self.failure = failure
         self.window = None
-        self.page = Page.APPS
+        self.set_key = set_key
+        self.page = Page.FILE_SETS if set_key else Page.APPS
         self.filter = ""
         self.app_tools = None
         self.visible_apps = APP_BATCH
@@ -203,6 +204,8 @@ class Harbor(Adw.Application):
                 self.build()
                 self.refresh()
                 self.window.present()
+                if self.set_key:
+                    self.file_sets.by_id(self.set_key)
                 self.refresh_wine()
                 self.recover_links()
                 GLib.timeout_add(1100, self.tick)
@@ -614,9 +617,20 @@ class Harbor(Adw.Application):
     def refresh_apps(self):
         # Keep one snapshot per library change. A keystroke should not read
         # SQLite, enumerate all running jobs or parse unrelated executables.
+        from . import protection
+        from .file_sets import saved_sets
+
+        # Read these once per library revision, never per keystroke.
+        self.has_history = protection.options(self.store)[0]
+        groups = saved_sets(self.store)
+        last = self.store.query("SELECT value FROM preferences WHERE key='recent-set'")
+        self.resume_set = next((g for g in groups if last and g.id == last[0]["value"]), groups[0] if groups else None)
+        recent = self.store.query("SELECT app, MAX(started) AS used FROM jobs WHERE app IS NOT NULL "
+                                  "AND pid IS NOT NULL AND phase NOT IN ('failed','lost') GROUP BY app")
+        order = {row["app"]: row["used"] for row in recent}
         self.library_rows = [
             (app, search_key(" ".join((app["name"], app["env_name"], app["path"]))))
-            for app in self.apps.list()
+            for app in sorted(self.apps.list(), key=lambda a: -order.get(a["id"], 0))
         ]
         self.app_states = (self.running_apps(), self.jobs.recent_failures(details=True)) if self.library_rows else ({}, {})
         self.installer_rows = {}
@@ -754,6 +768,19 @@ class Harbor(Adw.Application):
         return GLib.SOURCE_REMOVE
 
     def settings_page(self):
+        from . import compatibility, protection_view, readiness, restore_points
+
+        self.body.append(text(tr("利用前の確認"), "heading"))
+        checks = listing()
+        for name, description, callback in (
+            (tr("アプリの動作確認"), tr("動作を確認した機能や制限を検索する"), compatibility.show),
+            (tr("この PC の診断"), tr("動画・音声の書き出し、GPU、DirectX を確認する"), readiness.show),
+            (tr("ファイルの保護と履歴"), tr("アクセス制限やファイルの控えを設定する"), protection_view.settings),
+            (tr("復元ポイント"), tr("インストールや更新の前に環境を保存する"), restore_points.show),
+        ):
+            checks.append(row(name, description, controls=(button(
+                name, self.guard(lambda action=callback: action(self)), "go-next-symbolic", compact=True, style="flat"),)))
+        self.body.append(checks)
         self.preferences.integrations(self.body)
         self.body.append(text(tr("Windows の設定"), "heading"))
         self.body.append(self.workspace.summary())
@@ -772,7 +799,7 @@ class Harbor(Adw.Application):
             (Page.RUNTIMES, tr("Wine やゲームに必要な機能を管理する")),
             (Page.LOGS, tr("起動履歴やエラーの詳細を見る")),
         ):
-            control = button(page.title + tr("を開く"), self.guard(lambda p=page: self.show_page(p)),
+            control = button(tr("{0}を開く", page.title), self.guard(lambda p=page: self.show_page(p)),
                              "go-next-symbolic", compact=True, style="flat")
             pages.append(row(page.title, description, image=page.icon_name, controls=(control,)))
         self.body.append(pages)
@@ -873,9 +900,9 @@ class Harbor(Adw.Application):
             self.body.append(placeholder(tr("ログはありません"), tr("アプリの起動や環境の初期化を記録します。"), Page.LOGS.icon_name))
 
 
-def launch(filename=None, failure=None, *, quick=False, document=None, show=None, choose_files=None):
+def launch(filename=None, failure=None, *, quick=False, document=None, show=None, choose_files=None, set_key=None):
     if not Gtk.init_check() or not Gdk.Display.get_default():
         raise Problem(tr("画面に接続できません。端末では winharbor open または run を使用してください。"))
-    app = Harbor(filename, failure, quick=quick, document=document, choose_files=choose_files)
+    app = Harbor(filename, failure, quick=quick, document=document, choose_files=choose_files, set_key=set_key)
     code = app.run(["winharbor", show] if show else ["winharbor"])
     return code or app.error_code

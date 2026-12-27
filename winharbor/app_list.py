@@ -45,14 +45,18 @@ class AppList:
         layout = Gtk.Orientation.VERTICAL if host.split.get_collapsed() else Gtk.Orientation.HORIZONTAL
         host.app_tools.set_orientation(layout)
         host.app_tools.set_visible(host.search_box.get_visible() or host.find_apps.get_visible())
-        host.open_files.set_visible(bool(total))
-        host.primary.set_visible(bool(total))
+        welcome = not apps and not host.filter
+        host.open_files.set_visible(not welcome)
+        host.primary.set_visible(not welcome)
         if host.menu_warnings:
             host.app_rows.append(text(tr("一部の場所を検索できませんでした。「インストール済みを探す」で詳細を確認できます。"),
                                       "warning"))
-        if not total:
+        if welcome:
             self._welcome()
-            return
+            if not total:
+                return
+        elif not host.filter and (host.has_history or host.resume_set):
+            self._resume()
         query = search_key(host.filter)
         matches = [app for app, terms in apps if query in terms]
         found = [item for item, terms in host.menu_rows if query in terms]
@@ -184,7 +188,7 @@ class AppList:
         elif not running and not subtitle and host.document_shortcuts is not None:
             if group := host.document_shortcuts.get(app["id"]):
                 labels = [documents.type_title(k) for k in documents.groups(group)]
-                subtitle = tr("ファイルの種類  ・  ") + "、".join(labels[:2])
+                subtitle = tr("ファイルの種類  ・  ") + tr("、").join(labels[:2])
                 if len(labels) > 2:
                     subtitle += tr(" ほか {0} 種類", len(labels) - 2)
             elif shortcut := self.shortcut_button(app, app["path"]):
@@ -234,6 +238,19 @@ class AppList:
             controls = [primary]
             subtitle = tr("インストールの準備中") if installer else tr("起動の準備中")
         return primary, controls, subtitle
+
+    def _resume(self):
+        from . import protection_view
+        host = self.host
+        actions = box(horizontal=not host.split.get_collapsed(), gap=6)
+        if host.has_history:
+            actions.append(button(tr("最近開いたファイル"), host.guard(lambda: protection_view.recent(host)),
+                                  "document-open-recent-symbolic", style="flat"))
+        if host.resume_set:
+            group = host.resume_set
+            actions.append(button(tr("「{0}」を開く", group.name[:24]), host.guard(lambda: host.file_sets.open(group)),
+                                  "folder-documents-symbolic", style="flat"))
+        host.app_rows.append(actions)
 
     def _welcome(self):
         host = self.host

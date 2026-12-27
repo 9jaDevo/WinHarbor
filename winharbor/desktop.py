@@ -25,6 +25,7 @@ from .common import (
     unprivileged,
     xdg,
 )
+from .i18n import tr
 from .icons import menu_icon
 from .mimeapps import Preference
 from .protocols import check_scheme
@@ -43,7 +44,7 @@ def _exec_argument(executable):
     # First quote the Exec argument, then escape backslashes for the key file.
     path = str(executable)
     if any(ch in path for ch in "\n\r\t"):
-        raise Problem("インストール先のパスに改行やタブは使えません。")
+        raise Problem(tr("インストール先のパスに改行やタブは使えません。"))
     quoted = "".join("\\" + ch if ch in '"\x60$\\' else ch for ch in path)
     return '"' + quoted.replace("\\", "\\\\").replace("%", "%%") + '"'
 
@@ -103,7 +104,7 @@ def _validate_entries(changes):
             try:
                 result = subprocess.run([validator, f.name], check=False, capture_output=True, text=True, timeout=10)
             except subprocess.TimeoutExpired as exc:
-                raise Problem("アプリメニューの検査が時間内に終わりませんでした。") from exc
+                raise Problem(tr("アプリメニューの検査が時間内に終わりませんでした。")) from exc
             if result.returncode:
                 raise Problem(result.stdout + result.stderr)
 
@@ -173,7 +174,7 @@ def _check_session(settings):
             or not isinstance(settings.get("forwarded", False), bool)
             or not isinstance(settings.get("created"), dict)
             or not all(isinstance(settings["created"].get(k), bool) for k in ("file", "section", "key", "eof"))):
-        raise Problem("ブラウザーとの連携設定の記録を確認できません。")
+        raise Problem(tr("ブラウザーとの連携設定の記録を確認できません。"))
 
 
 def managed_snapshot(path):
@@ -183,16 +184,16 @@ def managed_snapshot(path):
     except FileNotFoundError:
         return None
     if not stat.S_ISREG(before.st_mode):
-        raise Problem(f"通常のファイルではないため、変更せずに中止しました。\n{path}")
+        raise Problem(tr("通常のファイルではないため、変更せずに中止しました。\n{0}", path))
     if before.st_size > MAX_MANAGED_BYTES:
-        raise Problem(f"ファイルが大きすぎるため、変更せずに中止しました。\n{path}")
+        raise Problem(tr("ファイルが大きすぎるため、変更せずに中止しました。\n{0}", path))
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
         identity = file_identity(before)
         if identity != file_identity(os.fstat(stream.fileno())):
-            raise Problem("確認中にファイルが変更されました。もう一度お試しください。")
+            raise Problem(tr("確認中にファイルが変更されました。もう一度お試しください。"))
         data = stream.read(before.st_size + 1)
         if len(data) != before.st_size or file_identity(path.lstat()) != identity:
-            raise Problem("読み込み中にファイルが変更されました。もう一度お試しください。")
+            raise Problem(tr("読み込み中にファイルが変更されました。もう一度お試しください。"))
     return data, before.st_mode & 0o777
 
 
@@ -201,14 +202,13 @@ def _receipt(record):
     try:
         data = json.loads(snapshot[0].decode("utf-8")) if snapshot is not None else {}
     except (ValueError, RecursionError) as exc:
-        raise Problem("インストール記録を読み取れません。ファイルを確認してください。"
-                      f"\n{record}") from exc
+        raise Problem(tr("インストール記録を読み取れません。ファイルを確認してください。\n{0}", record)) from exc
     if not isinstance(data, dict) or not all(isinstance(data.get(k, {}), dict)
                                              for k in ("shortcuts", "hashes", "browser", "documents", "shortcut_icons")):
-        raise Problem("インストール記録を確認できません。")
+        raise Problem(tr("インストール記録を確認できません。"))
     if not isinstance(data.get("system", False), bool) or (
             data.get("system") and "program" in data.get("hashes", {})):
-        raise Problem("インストール記録を確認できません。")
+        raise Problem(tr("インストール記録を確認できません。"))
     # The OS owns the binary and upgrades it independently of this receipt.
     if data.get("system") and executable() == SYSTEM_PROGRAM:
         data["version"] = VERSION
@@ -217,22 +217,22 @@ def _receipt(record):
             if group == "shortcuts":
                 checked_id(key)
             if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
-                raise Problem("インストール記録のファイル情報が壊れています。")
+                raise Problem(tr("インストール記録のファイル情報が壊れています。"))
     for key, digest in data.get("shortcut_icons", {}).items():
         if (checked_id(key) not in data.get("shortcuts", {}) or not isinstance(digest, str)
                 or not re.fullmatch("[a-f0-9]{64}", digest)):
-            raise Problem("アプリのアイコンの記録を確認できません。")
+            raise Problem(tr("アプリのアイコンの記録を確認できません。"))
     if not all(isinstance(data.get(k, False), bool) for k in ("advertise", "quick", "archives", "text_files")):
-        raise Problem("ファイルマネージャーの設定を確認できません。")
+        raise Problem(tr("ファイルマネージャーの設定を確認できません。"))
     batches = data.get("multiple_documents", [])
     if (not isinstance(batches, list)
             or any(checked_id(key) not in data.get("documents", {}) for key in batches)
             or len(set(batches)) != len(batches)):
-        raise Problem("複数ファイルを開くアプリの設定を確認できません。")
+        raise Problem(tr("複数ファイルを開くアプリの設定を確認できません。"))
     for key, group in data.get("documents", {}).items():
         if (checked_id(key) not in data.get("shortcuts", {}) or not isinstance(group, str)
                 or not documents.groups(group)):
-            raise Problem("文書を開くアプリの設定を確認できません。")
+            raise Problem(tr("文書を開くアプリの設定を確認できません。"))
     if "claude_links" in data:
         _check_session(data["claude_links"])
     for scheme, rule in data.get("browser", {}).items():
@@ -240,7 +240,7 @@ def _receipt(record):
         if (not isinstance(rule, dict) or not isinstance(rule.get("separator"), bool)
                 or not isinstance(rule.get("sha256"), str) or not re.fullmatch("[a-f0-9]{64}", rule["sha256"])
                 or (scheme == "claude" and "claude_links" in data)):
-            raise Problem("アプリのリンク設定の記録を確認できません。")
+            raise Problem(tr("アプリのリンク設定の記録を確認できません。"))
         checked_id(rule.get("app"))
         checked_id(rule.get("environment"))
         if "session" in rule:
@@ -251,7 +251,7 @@ def _receipt(record):
 def _owned(path, expected_hash):
     original = managed_snapshot(path)
     if original is not None and (not expected_hash or _hash(original[0]) != expected_hash):
-        raise Problem(f"既存または変更済みのファイルを保護するため中止しました: {path}")
+        raise Problem(tr("既存または変更済みのファイルを保護するため中止しました: {0}", path))
     return original
 
 
@@ -259,11 +259,11 @@ def _publish(record, metadata, changes, *, verify=None, reserve=False):
     """Validate first, then commit the files and receipt, reversing in order on failure."""
     content = json.dumps(metadata, indent=2).encode() if metadata is not None else None
     if content is not None and len(content) > MAX_MANAGED_BYTES:
-        raise Problem("インストール記録が大きすぎるため、変更を中止しました。")
+        raise Problem(tr("インストール記録が大きすぎるため、変更を中止しました。"))
     receipt_before = managed_snapshot(record)
     if reserve:
         if receipt_before is None:
-            raise Problem("インストール記録が見つかりません。")
+            raise Problem(tr("インストール記録が見つかりません。"))
         # Persist the recovery information *before* a temporary handler can
         # become the default. Interruption during cache refresh then leaves
         # enough information for the next invocation to undo just our edit.
@@ -280,9 +280,9 @@ def _publish(record, metadata, changes, *, verify=None, reserve=False):
         for path, expected, replacement in changes:
             # Another application can edit these files without taking our lock.
             if managed_snapshot(path) != originals[path]:
-                raise Problem(f"別の操作でファイルが変更されました。もう一度お試しください。\n{path}")
+                raise Problem(tr("別の操作でファイルが変更されました。もう一度お試しください。\n{0}", path))
             if path.name == "mimeapps.list" and (expected is not None) != (originals[path] is not None):
-                raise Problem("既定のアプリが変更されました。もう一度お試しください。")
+                raise Problem(tr("既定のアプリが変更されました。もう一度お試しください。"))
             if replacement:
                 _replace(path, *replacement)
             else:
@@ -295,7 +295,7 @@ def _publish(record, metadata, changes, *, verify=None, reserve=False):
         if reserve:
             return
         if managed_snapshot(record) != receipt_before:
-            raise Problem("インストール記録が変更されました。もう一度お試しください。")
+            raise Problem(tr("インストール記録が変更されました。もう一度お試しください。"))
         if content is None:
             record.unlink()
         else:
@@ -315,7 +315,7 @@ def _publish(record, metadata, changes, *, verify=None, reserve=False):
                 # the cache is rebuilt. Do not clobber that newer version.
                 expected = _hash(replacement[0]) if replacement else None
                 if bool(_owned(path, expected)) != bool(replacement):
-                    raise Problem("インストール中に別の操作でファイルが変更されました。")
+                    raise Problem(tr("インストール中に別の操作でファイルが変更されました。"))
                 if originals[path]:
                     _replace(path, *originals[path])
                 else:
@@ -323,7 +323,7 @@ def _publish(record, metadata, changes, *, verify=None, reserve=False):
             except (OSError, Problem) as restore_error:
                 conflict = restore_error
         if conflict:
-            raise Problem(f"変更をすべて元に戻せませんでした。{conflict}") from exc
+            raise Problem(tr("変更をすべて元に戻せませんでした。{0}", conflict)) from exc
         raise
 
 
@@ -347,13 +347,33 @@ def _window_hint(app):
     return ""
 
 
+def export_set(store, group, directory):
+    """An explicitly exported shortcut holds a set ID, never paths or executable arguments."""
+    data = _receipt(store.paths.data / "installation.json")
+    if not _available(data):
+        raise Problem(tr("先に WinHarbor をアプリメニューに追加してください。"))
+    program = _exec_argument(_program(data))
+    name = label(group.name).replace("\\", "\\\\")
+    key = checked_id(group.id)
+    content = (f"[Desktop Entry]\nType=Application\nName={name}\nIcon={ICON_NAME}\n"
+               f"Exec=/usr/bin/python3 -I {program} file-set {key}\nTerminal=false\n")
+    path = Path(directory) / f"WinHarbor-{key}.desktop"
+    try:
+        with path.open("x", encoding="utf-8") as f:
+            f.write(content)
+            os.fchmod(f.fileno(), 0o700)
+    except FileExistsError as exc:
+        raise Problem(tr("同じセットのショートカットが既にあります。")) from exc
+    return path
+
+
 def _shortcut(app, *, target=None, hidden, group=None, icon=None, multiple=False):
     # An app name, file path or saved argument is never part of the Exec command.
     name = label(app["name"]).replace("\\", "\\\\")
     program = _exec_argument(target or destinations()["program"])
     icon_name = str(icon).replace("\\", "\\\\") if icon else ICON_NAME
     if any(ch in icon_name for ch in "\n\r\t"):
-        raise Problem("アイコンの保存先に改行やタブは使えません。")
+        raise Problem(tr("アイコンの保存先に改行やタブは使えません。"))
     field = "%F" if multiple else "%f"
     argument = f" --document {field}" if group and not hidden else ""
     mime = f"MimeType={associations.shortcut_types(group)}\n" if argument else ""
@@ -372,7 +392,7 @@ def document_settings(store, key, *, verify=False):
     data = _installed(record) if verify else _receipt(record)
     group = data.get("documents", {}).get(key)
     if verify and group and not _owned(_shortcut_path(key), data["shortcuts"][key]):
-        raise Problem("文書を開くアプリのメニューが見つかりません。")
+        raise Problem(tr("文書を開くアプリのメニューが見つかりません。"))
     return group or "none", key in data.get("multiple_documents", ())
 
 
@@ -460,7 +480,7 @@ def set_advertisement(store, enabled, *, quick=False, archives=None, text_files=
         data = _receipt(record)
         hashes = data.get("hashes", {})
         if not _available(data):
-            raise Problem("現在のインストールを確認できません。WinHarbor を更新してください。")
+            raise Problem(tr("現在のインストールを確認できません。WinHarbor を更新してください。"))
         if archives is None:
             archives = data.get("archives", False)
         if text_files is None:
@@ -495,14 +515,14 @@ def update_menu(store, apps, *, enabled=None, hidden=False, forget_links=False, 
         batches = set(data.get("multiple_documents", ()))
         if group is not None or multiple is not None:
             if enabled is not True:
-                raise Problem("文書を開くにはアプリをメニューに登録してください。")
+                raise Problem(tr("文書を開くにはアプリをメニューに登録してください。"))
             if group is not None:
                 group = ",".join(documents.groups(group)) or "none"
         rebuild_cache = False
         removed = set()
         changes = []
         if enabled is True and not _available(data):
-            raise Problem("メニューに追加する前に、この版の WinHarbor をインストールしてください。")
+            raise Problem(tr("メニューに追加する前に、この版の WinHarbor をインストールしてください。"))
         for app in apps:
             key = checked_id(app["id"])
             if forget_links:
@@ -519,12 +539,12 @@ def update_menu(store, apps, *, enabled=None, hidden=False, forget_links=False, 
             elif group:
                 from .diagnostics import is_installer
                 if is_installer(app):
-                    raise Problem("インストーラーで文書を開く設定にはできません。アプリ本体を登録してください。")
+                    raise Problem(tr("インストーラーで文書を開く設定にはできません。アプリ本体を登録してください。"))
                 groups[key] = group
                 rebuild_cache = True
             if multiple and not forget_links:
                 if key not in groups:
-                    raise Problem("まとめて開くファイルの種類を選択してください。")
+                    raise Problem(tr("まとめて開くファイルの種類を選択してください。"))
                 batches.add(key)
             elif multiple is False:
                 batches.discard(key)
@@ -564,11 +584,11 @@ def update_menu(store, apps, *, enabled=None, hidden=False, forget_links=False, 
 def _update_cache(directory):
     tool = shutil.which("update-desktop-database")
     if not tool:
-        return "MIME キャッシュを更新できません。desktop-file-utils を確認してください。"
+        return tr("MIME キャッシュを更新できません。desktop-file-utils を確認してください。")
     try:
         subprocess.run([tool, str(directory)], check=True, timeout=30)
     except (OSError, subprocess.SubprocessError) as exc:
-        return f"MIME キャッシュを更新できませんでした: {exc}"
+        return tr("MIME キャッシュを更新できませんでした: {0}", exc)
     return ""
 
 
@@ -595,13 +615,13 @@ def _previous_handler(scheme):
     try:
         from gi.repository import Gio
     except ImportError as exc:
-        raise Problem("ブラウザーと連携するには PyGObject（python3-gi）が必要です。") from exc
+        raise Problem(tr("ブラウザーと連携するには PyGObject（python3-gi）が必要です。")) from exc
     app = Gio.AppInfo.get_default_for_uri_scheme(scheme)
     if not app:
         return ""
     name = app.get_id()
     if not _valid_handler(name) or not app.supports_uris():
-        raise Problem("元のアプリにリンクを渡せないため、設定を変更しませんでした。")
+        raise Problem(tr("元のアプリにリンクを渡せないため、設定を変更しませんでした。"))
     return name
 
 
@@ -612,10 +632,10 @@ def _handler(scheme):
         result = subprocess.run(["xdg-mime", "query", "default", "x-scheme-handler/" + scheme],
                                 capture_output=True, text=True, timeout=8, check=True)
     except (OSError, UnicodeError, subprocess.SubprocessError) as exc:
-        raise Problem("リンクの既定アプリを確認できません。xdg-utils を確認してください。") from exc
+        raise Problem(tr("リンクの既定アプリを確認できません。xdg-utils を確認してください。")) from exc
     name = result.stdout.strip()
     if name and ("/" in name or not name.endswith(".desktop") or not name.isprintable()):
-        raise Problem("リンクを開くアプリを特定できません。")
+        raise Problem(tr("リンクを開くアプリを特定できません。"))
     return name
 
 
@@ -652,22 +672,22 @@ def routing_status(store, scheme):
     state = link_state(store, scheme, verify=True)
     settings = _session(_receipt(store.paths.data / "installation.json"), scheme)
     if not settings:
-        phase = "次の起動から自動で切り替えます" if state["automatic"] else "未設定"
+        phase = tr("次の起動から自動で切り替えます") if state["automatic"] else tr("未設定")
         return dict(state, phase=phase, browser_choices=0, ready=False, forwarded=False)
     count = len(settings.get("portal", {}))
     ready = state["active"] and portal.matches(scheme, settings, _link_path(scheme).stem)
     forwarded = settings.get("forwarded", False)
     if not state["active"]:
-        phase = "戻り先が変わりました。アプリを終了し、開き直してください。"
+        phase = tr("戻り先が変わりました。アプリを終了し、開き直してください。")
     elif not ready:
-        phase = ("ブラウザーが別のアプリを記憶しています。いったん連携を解除し、"
-                 "普段使うアプリを確認してから自動切り替えを設定してください。")
+        phase = tr("ブラウザーが別のアプリを記憶しています。いったん連携を解除し、"
+                   "普段使うアプリを確認してから自動切り替えを設定してください。")
     elif forwarded:
-        phase = "ログイン用リンクを Windows 版に渡しました。ログイン結果はアプリで確認してください。"
+        phase = tr("ログイン用リンクを Windows 版に渡しました。ログイン結果はアプリで確認してください。")
     elif count:
-        phase = "ブラウザーの保存済みの選択も切り替えました"
+        phase = tr("ブラウザーの保存済みの選択も切り替えました")
     else:
-        phase = "WinHarbor で受け取れます。確認が出たら WinHarbor を選んでください。"
+        phase = tr("WinHarbor で受け取れます。確認が出たら WinHarbor を選んでください。")
     return dict(state, phase=phase, browser_choices=count, ready=ready, forwarded=forwarded)
 
 
@@ -690,14 +710,14 @@ def confirm_handoff(store, scheme, job):
             return True
     except (OSError, Problem, sqlite3.Error, ValueError):
         # The receiver already ran. A status-only failure must not cause a retry.
-        logging.getLogger(__name__).warning("リンクを渡しましたが、表示用の状態を更新できませんでした。")
+        logging.getLogger(__name__).warning(tr("リンクを渡しましたが、表示用の状態を更新できませんでした。"))
         return False
 
 
 def _installed(record):
     data = _receipt(record)
     if not _available(data):
-        raise Problem("WinHarbor を自分のアカウントにインストールしてから設定してください。")
+        raise Problem(tr("WinHarbor を自分のアカウントにインストールしてから設定してください。"))
     return data
 
 
@@ -713,7 +733,7 @@ def _publish_links(record, data, changes, *, activating=None):
         if warning:
             raise Problem(warning)
         if activating and _handler(activating) != _link_path(activating).name:
-            raise Problem("デスクトップの設定が優先されたため、変更を取り消しました。")
+            raise Problem(tr("デスクトップの設定が優先されたため、変更を取り消しました。"))
 
     try:
         _publish(record, data, changes, verify=verify, reserve=activating in data.get("browser", {}))
@@ -749,7 +769,7 @@ def save_rule(store, scheme, binding, *, expected=None):
             return
         if binding:
             if _session(data, scheme) or (scheme in rules and rules[scheme] != binding):
-                raise Problem("このリンクは設定済みです。切り替える前に、現在の設定を解除してください。")
+                raise Problem(tr("このリンクは設定済みです。切り替える前に、現在の設定を解除してください。"))
             rules[scheme] = binding
         elif scheme in rules:
             changes = _release(data, [scheme])
@@ -769,13 +789,13 @@ def switch_link(store, scheme, enabled, *, expected=None):
         rule = data.get("browser", {}).get(scheme)
         if expected is not None:
             if rule != expected:
-                raise Problem("連携先が変わりました。もう一度アプリを開いてください。")
+                raise Problem(tr("連携先が変わりました。もう一度アプリを開いてください。"))
         elif scheme != "claude" or rule:
-            raise Problem("このリンクはアプリごとの自動切り替えを使っています。")
+            raise Problem(tr("このリンクはアプリごとの自動切り替えを使っています。"))
         settings = _session(data, scheme)
         if bool(settings) == enabled:
             if enabled and not link_state(store, scheme, verify=True)["active"]:
-                raise Problem("リンクの設定が変わっています。一度解除してから設定し直してください。")
+                raise Problem(tr("リンクの設定が変わっています。一度解除してから設定し直してください。"))
             return
         if enabled:
             _activate(record, data, scheme)
@@ -846,7 +866,7 @@ def _refresh_shortcuts(base, data, changes):
             entry = _shortcut(app, target=_program(data), hidden=False, group=data.get("documents", {}).get(key),
                               icon=icon if image else None, multiple=key in data.get("multiple_documents", ()))
         except (Problem, OSError) as exc:
-            logging.getLogger(__name__).warning("ショートカットを変更せずに残しました: %s", exc)
+            logging.getLogger(__name__).warning(tr("ショートカットを変更せずに残しました: %s"), exc)
             continue
         if image and (icons.get(key) != _hash(image) or not icon.exists()):
             changes.append((icon, icons.get(key), (image, 0o600)))
@@ -876,17 +896,17 @@ def install(*, remove=False, advertise=None, quick=None, archives=None, text_fil
         if text_files is None:
             text_files = advertise and installation.get("text_files", False)
         if text_files and not advertise:
-            raise Problem("テキストの候補に追加するには --open-with も指定してください。")
+            raise Problem(tr("テキストの候補に追加するには --open-with も指定してください。"))
         if archives and not advertise:
-            raise Problem("ZIP の候補に追加するには --open-with も指定してください。")
+            raise Problem(tr("ZIP の候補に追加するには --open-with も指定してください。"))
         if quick and not advertise:
-            raise Problem("直接起動を使うには --open-with で候補に追加してください。")
+            raise Problem(tr("直接起動を使うには --open-with で候補に追加してください。"))
         if remove and not previous:
-            raise Problem("このユーザーのインストール記録がありません。")
+            raise Problem(tr("このユーザーのインストール記録がありません。"))
         sessions = [name for name, _ in _sessions(installation)]
         handoff = any("session" in rule for rule in installation.get("browser", {}).values())
         if handoff and not remove and installation.get("version") != VERSION:
-            raise Problem("ブラウザーと連携中の Windows アプリを終了してから、もう一度更新してください。")
+            raise Problem(tr("ブラウザーと連携中の Windows アプリを終了してから、もう一度更新してください。"))
         if remove:
             metadata = None
             changes = [(path, previous[key], None) for key, path in paths.items() if key in previous]
@@ -900,10 +920,10 @@ def install(*, remove=False, advertise=None, quick=None, archives=None, text_fil
             archive = executable()
             system = archive == SYSTEM_PROGRAM
             if system and "program" in previous:
-                raise Problem("個人用の WinHarbor がインストールされています。先に個人用の登録を解除してください。")
+                raise Problem(tr("個人用の WinHarbor がインストールされています。先に個人用の登録を解除してください。"))
             target = SYSTEM_PROGRAM if system else paths["program"]
             if not archive.is_file() or not zipfile.is_zipfile(archive):
-                raise Problem("make build の後、dist/winharbor install を実行してください。")
+                raise Problem(tr("make build の後、dist/winharbor install を実行してください。"))
             payload = {"badges": asset("winharbor_badges.py"),
                        "entry": render(target, advertise=advertise, quick=quick, archives=archives,
                                        text_files=text_files),
@@ -934,6 +954,6 @@ def install(*, remove=False, advertise=None, quick=None, archives=None, text_fil
         if (advertise or installation.get("advertise") or choose_files or "chooser" in previous
                 or sessions or installation.get("documents")):
             warning = _update_cache(paths["entry"].parent)
-        installed = "インストール完了（右クリックの候補も登録）" if advertise or choose_files else "インストール完了（メニュー登録）"
-        return {"name": "アンインストール完了（環境と設定は保持）" if remove else installed,
+        installed = tr("インストール完了（右クリックの候補も登録）") if advertise or choose_files else tr("インストール完了（メニュー登録）")
+        return {"name": tr("アンインストール完了（環境と設定は保持）") if remove else installed,
                 "path": str(_program(installation if remove else metadata)), "entry": str(paths["entry"]), "error": warning}

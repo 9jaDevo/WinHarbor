@@ -10,6 +10,7 @@ from pathlib import Path
 from .common import Problem, file_identity, inspect_file
 from .components import Source
 from .environments import Environments, available_name, create_record
+from .i18n import mark, tr, translate_marked
 from .locations import profile_path
 from .redistributables import pinned
 
@@ -35,10 +36,15 @@ def launcher(prefix):
 _CLIENT = (34456000, "a4110992bdd7199005c5e4ded02202f1a1279b82680163efa9c8ccc344bb6ac7")
 _LAUNCHER = (1814960, "1114d1ba8187ee399ff5044f93f025ce239d1c47a149c2bb66565113bc8ef7fe")
 _CRYPT32 = (4317613, "5f972f65383809289fe475e3a07a30907068239e4489a8f72d9415b2427e2e5b")
-ISSUE_TITLE = "Wine の DLL に署名がありません"
-CLIENT_HINT = (f"Windows 版 LINE {VERSION} は、Wine の CRYPT32.dll に署名がないため、"
-               "起動時の確認で止まります（NO_SIGNATURE）。再ログインや同じ版の再インストールでは解決しません。")
+ISSUE_TITLE = tr("Wine の DLL に署名がありません")
+_CLIENT_MESSAGE = mark("Windows 版 LINE {0} は、Wine の CRYPT32.dll に署名がないため、"
+                       "起動時の確認で止まります（NO_SIGNATURE）。再ログインや同じ版の再インストールでは解決しません。")
+CLIENT_HINT = _CLIENT_MESSAGE.format(VERSION)
 CHROME_END = datetime(2027, 1, 26, tzinfo=timezone(timedelta(hours=9)))
+
+
+def client_hint():
+    return translate_marked(_CLIENT_MESSAGE).format(VERSION)
 
 
 def chrome_available(now=None):
@@ -118,7 +124,7 @@ def prepare(store, *, local=None, progress=lambda message: None):
 def check_environment(env):
     # The NSIS stub is 32 bit even though it installs a 64-bit application.
     if env and env["arch"] != "win64":
-        raise Problem("この LINE には 64 bit の Windows 環境が必要です。")
+        raise Problem(tr("この LINE には 64 bit の Windows 環境が必要です。"))
 
 
 def start(jobs, info, *, environment=None, separate=False):
@@ -135,4 +141,4 @@ def start(jobs, info, *, environment=None, separate=False):
     check_environment(env)
     # Keep the vendor's language, license and destination screens. Never
     # inherit arguments or trust grants from the failing bootstrapper.
-    return jobs.submit(env, info, expected_digest=FULL.sha256, tool="LINE セットアップ")
+    return jobs.submit(env, info, expected_digest=FULL.sha256, tool=tr("LINE セットアップ"))

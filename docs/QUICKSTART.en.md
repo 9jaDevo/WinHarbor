@@ -100,11 +100,19 @@ For a photo shoot, you might open the plan in a PDF reader, a reference photo in
 4. Choose a Windows app under **Open with** for each file, then choose **Save**.
 5. Select **Open all** beside the set. Each app opens the original file, so saving in place updates that file.
 
-If you move a file, choose **Edit**, select **Remove from set** for the old entry and add the file from its new location. You can also select a different app here. If the executable has changed, verify the replacement under **Apps** before saving the set again. If a launch fails, check which files are already open before retrying.
+Use **Add to desktop** after adding WinHarbor to your application menu. If you move a file, use **Edit → Choose files again**. You can also open just the available files. When an executable changes, check the path and approve the update for this set only if you trust the replacement. A separate retry button appears for early launch failures.
 
 A set stores file locations and app choices. It makes no copies. **Delete** removes the set and leaves your files and apps intact.
 
+## Check compatibility and protect your files
+
+In **Settings**, search **App compatibility** for recorded results by task. **PC diagnostics** checks local graphics and encoding prerequisites. Test a short export in your app before committing to a project.
+
+**File protection and history** lets you opt in to recent files, pre-edit backups, and per-app folder or network limits. Folder limits apply to personal files and require bubblewrap. The Windows environment remains writable, and the display is shared. Only run apps you trust. **Restore points** saves a stopped environment and restores it as a separate copy. Files outside the environment and app registrations are excluded.
+
 ## Play a game
+
+Enable **Show in Games** in the app’s settings to keep a game in the library independently of its graphics settings.
 
 - For a local Windows game, go to **Games → Windows games → Choose file**. Use **Search folder** if you’re unsure which EXE to start. Review any proposed graphics components before installing them.
 - For games installed through Steam or Heroic on Linux, choose a title in **Games**. Its launcher handles sign-in, updates and compatibility settings.

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from .common import Problem, inspect_file
 from .components import Source
 from .environments import Environments
+from .i18n import tr
 from .inventory import packages
 from .redistributables import pinned
 
@@ -35,7 +36,7 @@ RELEASES = {
 
 def release(version):
     if version not in RELEASES:
-        raise Problem(f"Wine {version} に合う Wine Mono を確認できません。Wine 9.0、10.0、11.0 に対応しています。")
+        raise Problem(tr("Wine {0} に合う Wine Mono を確認できません。Wine 9.0、10.0、11.0 に対応しています。", version))
     return RELEASES[version]
 
 
@@ -48,20 +49,20 @@ def check_conflicts(prefix):
     for item in _products(prefix):
         name = item["DisplayName"].casefold()
         if name.startswith("wine mono"):
-            raise Problem("この環境には既に Wine Mono が登録されています。上書きしません。")
+            raise Problem(tr("この環境には既に Wine Mono が登録されています。上書きしません。"))
         if name.startswith(("microsoft .net framework", ".net framework")):
-            raise Problem(".NET Framework が登録されています。Wine Mono は別の環境に追加してください。")
+            raise Problem(tr(".NET Framework が登録されています。Wine Mono は別の環境に追加してください。"))
     framework = prefix / "drive_c/windows/Microsoft.NET"
     for directory in framework.glob("Framework*/v*"):
         if any((directory / name).is_file() for name in ("clr.dll", "mscorwks.dll")):
-            raise Problem(".NET Framework のファイルがあるため、この環境には Wine Mono を追加しません。")
+            raise Problem(tr(".NET Framework のファイルがあるため、この環境には Wine Mono を追加しません。"))
 
 
 def select(store, env):
     envs = Environments(store)
     wine = envs.wine(env)
     if env["version"] and env["version"] != wine.signature:
-        raise Problem("Wine の版または場所が変わりました。先に環境設定で更新を確認してください。")
+        raise Problem(tr("Wine の版または場所が変わりました。先に環境設定で更新を確認してください。"))
     return release(wine.version)
 
 
@@ -70,12 +71,12 @@ def prepare(store, env, item, *, local=None, progress=lambda message: None):
     # exclusive lease in the worker, including freshly initialized prefixes.
     with Environments(store).maintenance(env["id"]) as (current, prefix):
         if item != select(store, current):
-            raise Problem("Wine の版が変わりました。もう一度開いてください。")
+            raise Problem(tr("Wine の版が変わりました。もう一度開いてください。"))
         if prefix and current["phase"] == "ready":
             check_conflicts(prefix)
     with pinned(store, item.source, item.title, local=local, progress=progress) as (candidate, existing):
         if inspect_file(candidate).kind != "msi":
-            raise Problem("Wine Mono のインストーラーを確認できません。")
+            raise Problem(tr("Wine Mono のインストーラーを確認できません。"))
     return inspect_file(existing)
 
 
@@ -87,7 +88,7 @@ def start(jobs, env, item, info):
 def before_install(session, fingerprint):
     item = release(session.wine.version)
     if item.source.sha256 != fingerprint:
-        raise Problem("この Wine に対応する Wine Mono ではありません。")
+        raise Problem(tr("この Wine に対応する Wine Mono ではありません。"))
     session.wait_server(timeout=1)
     check_conflicts(session.prefix)
 
@@ -101,4 +102,4 @@ def verify_install(session):
     # Wine writes registry snapshots when the last client has left.
     item = release(session.wine.version)
     if not installed(session.prefix, item):
-        raise Problem(f"{item.title} の登録を確認できません。導入履歴のログを確認してください。")
+        raise Problem(tr("{0} の登録を確認できません。導入履歴のログを確認してください。", item.title))

@@ -14,11 +14,12 @@ from pathlib import Path
 
 from . import components
 from .common import Problem, inspect_file, private_dir
+from .i18n import tr
 from .locations import shared_folder, windows_case_key
 
 BIN_DIRS = {"bin", "bin32", "bin64", "x86", "x64", "win32", "win64", "binaries"}
 SAVE_SUFFIXES = {".sav", ".save", ".srm", ".rpgsave", ".rmmzsave", ".dat", ".ini", ".cfg", ".settings"}
-CONFLICT = "ゲーム用のフォルダーに別のファイルがあります。ファイルを保護するため起動を中止しました。"
+CONFLICT = tr("ゲーム用のフォルダーに別のファイルがあります。ファイルを保護するため起動を中止しました。")
 
 
 def _sources(folder, base, executable, libraries):
@@ -36,16 +37,16 @@ def _sources(folder, base, executable, libraries):
                     and libraries[name][1] == components.CUDA_HASH and entry.name == "nvcuda.dll"):
                 continue
             if name in libraries:
-                raise Problem("ゲームに独自の DirectX ファイルが付属しています。"
-                              "アプリ設定で「ゲーム用 DirectX」をオフにしてお試しください。")
+                raise Problem(tr("ゲームに独自の DirectX ファイルが付属しています。"
+                                 "アプリ設定で「ゲーム用 DirectX」をオフにしてお試しください。"))
             if entry.name.startswith(".") or base.is_relative_to(path) or entry.is_symlink():
                 continue
             if not entry.is_file(follow_symlinks=False) and not entry.is_dir(follow_symlinks=False):
                 continue
             if len(files) >= 8192:
-                raise Problem("ゲームと同じ場所にファイルが多すぎます。ゲーム専用のフォルダーを使ってください。")
+                raise Problem(tr("ゲームと同じ場所にファイルが多すぎます。ゲーム専用のフォルダーを使ってください。"))
             if name in files:
-                raise Problem("大文字と小文字だけが異なる名前のファイルがゲームのフォルダーにあります。")
+                raise Problem(tr("大文字と小文字だけが異なる名前のファイルがゲームのフォルダーにあります。"))
             files[name] = path
     return files
 
@@ -97,8 +98,8 @@ def _populate(folder, target, base, executable, *, child=None, libraries=None):
         elif item.is_symlink() or item.suffix.lower() in {".dll", ".exe", ".com", ".asi"}:
             raise Problem(CONFLICT)
     if private_saves:
-        print(f"[WinHarbor] セーブデータや設定の名前が重複しています。ゲーム用のフォルダー（{target}）を優先し、"
-              f"元のフォルダー（{folder}）には書き戻しません。", flush=True)
+        print(tr("[WinHarbor] セーブデータや設定の名前が重複しています。ゲーム用のフォルダー（{0}）を優先し、"
+                 "元のフォルダー（{1}）には書き戻しません。", target, folder), flush=True)
     for name, source in sources.items():
         if name in private_saves:
             continue
@@ -111,18 +112,51 @@ def _populate(folder, target, base, executable, *, child=None, libraries=None):
             _copy_library(source, dest, expected)
 
 
+def _layout(path, arch):
+    root = path.parent
+    while root.name.lower() in BIN_DIRS and len(root.parts) > 2 and len(path.parts) - len(root.parts) <= 4:
+        root = root.parent
+    identity = hashlib.sha256(os.fsencode(path) + b"\0" + arch.encode()).hexdigest()[:32]
+    return root, identity
+
+
+def save_folder(prefix, app):
+    """Locate an existing private view without creating it or following redirects."""
+    path = Path(app["path"])
+    root, identity = _layout(path, app["arch"])
+    folder = prefix / "drive_c/WinHarbor Games" / identity / path.parent.relative_to(root)
+    if folder.is_dir() and folder.resolve() == folder:
+        return folder
+    return None
+
+
+def keep_save_view(store, session, info, *, game):
+    """Keep relative save paths stable even if the graphics backend changes."""
+    from dataclasses import replace
+
+    from .graphics import DLLS
+
+    if not save_folder(session.prefix, {"path": info.path, "arch": info.arch}):
+        return session
+    # The same checked local view can be reused with Wine's builtins. Do
+    # not discard or copy a game save when a mount becomes available.
+    base = components.directory(store, "directx")
+    dlls = {base / relative: expected for relative, expected in DLLS.items()}
+    env = session.env.copy()
+    if not game:
+        names = ",".join(sorted({path.stem for path in dlls}))
+        env["WINEDLLOVERRIDES"] += ";" + names + "=b"
+    return replace(session, env=env, short_game_paths=False, local_dlls=dlls)
+
+
 def executable(prefix, info, dlls):
     """Called while holding the same gate that protects Wine setup and launch."""
     path = Path(info.path)
     cuda = components.CUDA_HASH in dlls.values()
     base = private_dir(prefix / "drive_c" / ("WinHarbor Resolve" if cuda else "WinHarbor Games"))
     if path.is_relative_to(base):
-        raise Problem("起動元としてゲーム本体のファイルを指定してください。")
-    # Preserve layouts such as Game/bin/title.exe with ../data assets.
-    root = path.parent
-    while root.name.lower() in BIN_DIRS and len(root.parts) > 2 and len(path.parts) - len(root.parts) <= 4:
-        root = root.parent
-    identity = hashlib.sha256(os.fsencode(path) + b"\0" + info.arch.encode()).hexdigest()[:32]
+        raise Problem(tr("起動元としてゲーム本体のファイルを指定してください。"))
+    root, identity = _layout(path, info.arch)
     target = private_dir(base / identity)
     source = root
     for part in path.parent.relative_to(root).parts:
@@ -135,7 +169,7 @@ def executable(prefix, info, dlls):
     _populate(path.parent, target, base, path, libraries=libraries)
     alias = target / path.name
     if not alias.is_symlink() or alias.readlink() != path or inspect_file(alias) != info:
-        raise Problem("ゲームの実行ファイルが変更されました。もう一度選択してください。")
+        raise Problem(tr("ゲームの実行ファイルが変更されました。もう一度選択してください。"))
     if not cuda:
-        print("[WinHarbor] ゲーム専用のフォルダーに短いパス名を使用します。", flush=True)
+        print(tr("[WinHarbor] ゲーム専用のフォルダーに短いパス名を使用します。"), flush=True)
     return "C:\\" + str(alias.relative_to(prefix / "drive_c")).replace("/", "\\")

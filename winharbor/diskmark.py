@@ -7,6 +7,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from .common import Problem, digest, inspect_file, private_dir, xdg
+from .i18n import tr
 from .locations import local_child
 
 DISKMARK = "4ac51fcd01866696b41d2894227557941b272ffa2d685837a22862eb61fa0f33"
@@ -36,8 +37,8 @@ def _library(stack):
             folder = stack.enter_context(tempfile.TemporaryDirectory(prefix="winharbor-dio-", dir=base))
             return Path(folder) / "diskmark.so"
         except OSError as exc:
-            print(f"[WinHarbor] 測定用ライブラリの一時保存先を使えません。{exc}", flush=True)
-    raise Problem("直接 I/O 用のライブラリを読み込めません。/tmp またはキャッシュの場所と権限を確認してください。")
+            print(tr("[WinHarbor] 測定用ライブラリの一時保存先を使えません。{0}", exc), flush=True)
+    raise Problem(tr("直接 I/O 用のライブラリを読み込めません。/tmp またはキャッシュの場所と権限を確認してください。"))
 
 
 def prepare(info, env, stack):
@@ -47,20 +48,20 @@ def prepare(info, env, stack):
         print("[WinHarbor] Direct I/O adapter disabled", flush=True)
         return False
     if platform.machine() != "x86_64" or digest(info) != DISKMARK:
-        print("[WinHarbor] この版では測定値にメモリーの速度が含まれる場合があります。", flush=True)
+        print(tr("[WinHarbor] この版では測定値にメモリーの速度が含まれる場合があります。"), flush=True)
         return False
     if not _backend_matches(Path(info.path).parent):
-        print("[WinHarbor] 付属の DiskSpd を確認できないため、直接 I/O を使用しません。", flush=True)
+        print(tr("[WinHarbor] 付属の DiskSpd を確認できないため、直接 I/O を使用しません。"), flush=True)
         return False
     try:
         content = files("winharbor").joinpath("assets", "diskmark.so").read_bytes()
     except FileNotFoundError as exc:
-        raise Problem("直接 I/O を使うにはビルド済みの WinHarbor から起動してください。") from exc
+        raise Problem(tr("直接 I/O を使うにはビルド済みの WinHarbor から起動してください。")) from exc
     library = _library(stack)
     with library.open("xb") as stream:
         stream.write(content)
     env["LD_PRELOAD"] = str(library)
-    print("[WinHarbor] CrystalDiskMark の測定用ファイルに直接 I/O を要求します。", flush=True)
+    print(tr("[WinHarbor] CrystalDiskMark の測定用ファイルに直接 I/O を要求します。"), flush=True)
     return True
 
 
@@ -69,13 +70,12 @@ def measurement_note(output, code, fingerprint):
     if fingerprint != DISKMARK:
         return ""
     if "[WinHarbor] 測定先はメモリー上" in output:
-        return "メモリー上のドライブで測定しました。SSD や HDD の速度を調べるには、測定先を変更してください。"
+        return tr("メモリー上のドライブで測定しました。SSD や HDD の速度を調べるには、測定先を変更してください。")
     if any(f"[WinHarbor] {failure}" in output for failure in
            ("測定ファイルの読み書きに失敗", "直接 I/O を有効にできません", "直接 I/O の状態を確認できません")):
-        return "直接 I/O での読み書きを確認できません。今回の測定値は使用しないでください。"
+        return tr("直接 I/O での読み書きを確認できません。今回の測定値は使用しないでください。")
     if code in (2, 115):
-        return (f"終了値 {code} は CrystalDiskMark の画面を閉じたときにも記録されます。"
-                "この値だけでは、起動や測定が失敗したかどうかは分かりません。")
+        return tr("終了値 {0} は CrystalDiskMark の画面を閉じたときにも記録されます。この値だけでは、起動や測定が失敗したかどうかは分かりません。", code)
     return ""
 
 

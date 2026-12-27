@@ -4,15 +4,17 @@ Open a file on Linux, pick a Windows app, and save changes back to the original.
 
 [Download for x86-64 Linux](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [Get started](docs/QUICKSTART.en.md) · [Compatibility](docs/COMPATIBILITY.en.md) · [Changes](CHANGELOG.md) · [CI results](https://github.com/AtsukiMC/WinHarbor/actions/workflows/ci.yml)
 
-**New in 3.3.0** · [File sets](docs/QUICKSTART.en.md#open-a-file-set) open a group of Linux files in the Windows apps you choose, all in one click. Your default apps stay the same.
+**New in 3.6.0** · Reopen a [file set](docs/QUICKSTART.en.md#open-a-file-set) from the desktop, repair a moved file, or retry only the items that failed. In Settings, check compatibility, back up documents before editing and choose which folders an app may access.
 
-Wine apps can access your files. Only open software you trust. The desktop supports English and Japanese. Some diagnostics are still in Japanese.
+Wine apps can access your files. Only open software you trust. The desktop supports English and Japanese. Wine logs and messages from other programs retain their original language.
 
 ## Linux で Windows アプリを使う
 
 WinHarbor は、Linux で Windows 向けのアプリやゲームを使うためのオープンソースソフトウェアです。WinHarbor はアプリごとに使う Wine の環境を記憶します。使いたい Windows アプリを右クリックの候補に追加すれば、Linux に保存した文書や画像をファイルマネージャーから直接開けます。
 
 [最新版をダウンロード](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [対応アプリと制限](docs/COMPATIBILITY.md) · [English quick start](docs/QUICKSTART.en.md)
+
+例えば、原稿と図版をそれぞれ別の Windows アプリで開くときは、[ファイルセット](docs/GUIDE.md#ファイルセットを使う)に保存しておくと、次回からまとめて開けます。Linux の既定のアプリは変わりません。編集前の控えが必要なら、**設定 → ファイルの保護と履歴** で[バックアップ](docs/PROTECTION.md)を有効にしてください。
 
 ![WinHarbor の初回画面。「アプリを選ぶ」と「文書や画像を開く」から始められます](docs/images/welcome.png)
 
@@ -92,7 +94,7 @@ Windows 専用のドライバーや一部のアンチチートが必要なゲー
 
 | やりたいこと | 操作 |
 | --- | --- |
-| WinHarbor を更新する | **設定 → 更新を確認** を開きます。システム版は **配布ページを開く** から同じ形式のパッケージを入手します。個人用は作業を保存し、Windows アプリを閉じて **更新する** を押します。 |
+| WinHarbor を更新する | **設定 → 更新を確認** を開きます。システム版は **更新ファイルを入手** を押します。形式を判別できない場合は **配布ページを開く** から同じ形式を選びます。個人用は作業を保存し、Windows アプリを閉じて **更新する** を押します。 |
 | インストールしたアプリを探す | **アプリ → インストール済みを探す** を選びます。[一覧に見つからないとき](docs/GUIDE.md#候補に本体が出てこないとき) |
 | 起動できない原因を調べる | アプリの **原因を確認** を押します。以前の記録は **設定 → ログ** から開けます。[症状別の対処方法](docs/COMPATIBILITY.md#症状別の確認方法) |
 | 不具合を報告する | **設定 → 問題を報告** から、説明やログ、画像を ZIP に保存できます。投稿する場合はブラウザーで GitHub を開きます。[報告の手順](docs/GUIDE.md#問題を報告する) |

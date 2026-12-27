@@ -21,17 +21,20 @@ PACKAGE = f"{RELEASE}-{TARGET}.tar.gz"
 DOCS = ("LICENSE", "README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/QUICKSTART.en.md", "docs/GUIDE.md",
         "docs/ARCHITECTURE.md", "docs/COMPATIBILITY.md", "docs/TESTING.md", "docs/images/welcome.png",
         "docs/COMPATIBILITY.en.md", "website/assets/welcome-en.png", "docs/RELEASING.md",
-        "docs/TESTING-HISTORY.md", "docs/ADAPTERS.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md")
+        "docs/TESTING-HISTORY.md", "docs/ADAPTERS.md", "docs/PROTECTION.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md")
 MODULES = (
-    "__init__", "app_list", "apps", "archives", "associations", "browser", "chooser", "claude_links", "cli", "cli_commands", "cli_parser", "common", "components", "dependency_view", "desktop",
-    "diagnostics", "dialogs", "diskmark", "discord", "discord_updates", "document_view", "documents", "downloads", "drives",
-    "environments", "file_prompt", "file_set_view", "file_sets", "file_support", "folder_view", "fonts", "game_files", "game_scan", "games", "graphics",
-    "heroic", "i18n", "icons", "installers", "inventory", "jobs", "launch", "line_setup", "locations", "log_storage", "media", "mimeapps", "packages",
-    "pc", "pe_resources", "play", "portable", "portable_view", "portal", "preferences", "processes",
-    "protocols", "redistributables", "registry", "report_view", "reports", "resolve", "start_menu", "steam_runtime", "store", "ui", "updates", "widgets",
-    "wine", "wine_mono", "workers", "workspace", "xbox",
+    "__init__", "access", "app_list", "apps", "archives", "associations", "browser", "chooser", "claude_links",
+    "cli", "cli_commands", "cli_parser", "common", "compatibility", "components", "dependency_view", "desktop",
+    "diagnostics", "dialogs", "discord", "discord_updates", "diskmark", "document_view", "documents", "downloads",
+    "drives", "environments", "file_prompt", "file_set_view", "file_sets", "file_support", "folder_view", "fonts",
+    "game_files", "game_scan", "games", "graphics", "heroic", "i18n", "icons", "installers", "inventory", "jobs",
+    "launch", "line_setup", "locations", "log_storage", "media", "mimeapps", "packages", "pc", "pe_resources",
+    "play", "portable", "portable_view", "portal", "preferences", "processes", "protection", "protection_view",
+    "protocols", "readiness", "redistributables", "registry", "report_view", "reports", "resolve", "restore_points",
+    "start_menu", "startup", "steam_runtime", "store", "ui", "updates", "widgets", "wine", "wine_mono", "workers",
+    "workspace", "xbox",
 )
-ASSETS = ("Play.cmd", "Xbox.cmd", "icon.svg", "program.svg", "style.css", "winharbor.desktop.in", "winharbor_badges.py")
+ASSETS = ("compatibility.json", "Play.cmd", "Xbox.cmd", "icon.svg", "program.svg", "style.css", "winharbor.desktop.in", "winharbor_badges.py")
 
 
 def zipapp(output):

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .common import Problem
 from .components import Source, fetch, verify_file
+from .i18n import tr
 
 # Discord served both builds during the same rollout. The selected installer
 # stays unchanged. Its updater chooses the release, verifies it and installs it.
@@ -33,7 +34,7 @@ CATALOG = {
 
 def downloads(version):
     if version not in CATALOG:
-        raise Problem("この版の初回更新には未対応です。通常の追加をお試しください。")
+        raise Problem(tr("この版の初回更新には未対応です。通常の追加をお試しください。"))
     seen = set()
     for build, files in CATALOG.items():
         for name, (size, sha) in files.items():
@@ -46,8 +47,7 @@ def downloads(version):
 
 def description(version):
     size = sum(source.size for _, source in downloads(version))
-    return (f"Discord 公式から更新用のファイルを取得します（{size / 1e6:.1f} MB）。"
-            "どの更新を使うかは Discord が決めます。")
+    return tr("Discord 公式から更新用のファイルを取得します（{0:.1f} MB）。どの更新を使うかは Discord が決めます。", size / 1000000.0)
 
 
 def stage(folder, version, local, progress):
@@ -58,15 +58,14 @@ def stage(folder, version, local, progress):
     received = 0
 
     def report(size):
-        progress(f"初回更新のファイルを準備中… {100 * (received + size) // total}%")
+        progress(tr("初回更新のファイルを準備中… {0}%", 100 * (received + size) // total))
 
     for path, source in files:
         origin = Path(local) / path if local else None
         try:
             fetch(source, folder / source.sha256, report, origin)
         except Problem as exc:
-            raise Problem(f"Discord の初回更新を準備できませんでした（{path}）。"
-                          f"初回更新の準備をオフにして追加することもできます。\n{exc}") from exc
+            raise Problem(tr("Discord の初回更新を準備できませんでした（{0}）。初回更新の準備をオフにして追加することもできます。\n{1}", path, exc)) from exc
         received += source.size
     return [source.sha256 for _, source in files]
 
@@ -76,7 +75,7 @@ def publish(folder, root, digests):
     # object, touch incoming downloads or change the installer's database.
     cache = root / "download-app"
     if cache.resolve() != cache:
-        raise Problem("Discord の更新先がリンクに変わりました。")
+        raise Problem(tr("Discord の更新先がリンクに変わりました。"))
     cache.mkdir(mode=0o700, exist_ok=True)
     for sha in digests:
         target = cache / sha

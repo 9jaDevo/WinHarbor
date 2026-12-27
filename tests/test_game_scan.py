@@ -12,6 +12,15 @@ from winharbor.common import Problem, inspect_file
 
 
 class Scan(Case):
+    def test_graphics_toggle_does_not_remove_a_title(self):
+        app = self.apps.add(self.info, game=True)
+        for enabled in (False, True, False):
+            self.apps.edit(app["id"], game=enabled)
+            self.assertEqual([app["id"]], [a["id"] for a in games.local_games(self.store)])
+        self.apps.edit(app["id"], listed_game=False)
+        self.assertEqual([], games.local_games(self.store))
+        self.assertEqual(1, len(self.apps.list()))
+
     def test_scan_only_presents_real_game_candidates(self):
         unity = self.folder / "日本語 Test_Data"
         unity.mkdir()

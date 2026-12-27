@@ -10,20 +10,21 @@ import re
 from pathlib import Path
 
 from .common import Problem
+from .i18n import tr
 from .protocols import check_scheme
 
 SERVICE = "org.freedesktop.impl.portal.PermissionStore"
 OBJECT = "/org/freedesktop/impl/portal/PermissionStore"
 TABLE = "desktop-used-apps"
-ERROR = "ブラウザーの戻り先を確認できません。デスクトップにログインして、もう一度お試しください。"
-CHANGED = "ブラウザーの戻り先が変わりました。アプリを閉じて、もう一度開いてください。"
+ERROR = tr("ブラウザーの戻り先を確認できません。デスクトップにログインして、もう一度お試しください。")
+CHANGED = tr("ブラウザーの戻り先が変わりました。アプリを閉じて、もう一度開いてください。")
 
 
 def _call(method, signature, args, reply):
     try:
         from gi.repository import Gio, GLib
     except ImportError as exc:
-        raise Problem("ブラウザーとの連携には PyGObject（python3-gi）が必要です。") from exc
+        raise Problem(tr("ブラウザーとの連携には PyGObject（python3-gi）が必要です。")) from exc
     try:
         bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         return bus.call_sync(SERVICE, OBJECT, SERVICE, method, GLib.Variant(signature, args),

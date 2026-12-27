@@ -38,7 +38,7 @@ def exercise():
     yield from wait(lambda: not form.get_visible(), 10)
     group, = file_sets.saved_sets(app.store)
     check("File pairs survive save", [item.app_id for item in group.entries] == [a["id"] for a in apps])
-    failure = {"phase": "failed", "title": "read", "error": "test"}
+    failure = {"phase": "failed", "ended": 1, "pid": None, "title": "read", "error": "test"}
     with patch.object(app.jobs, "submit", side_effect=["a", "b"]) as submit, (
         patch.object(app.jobs, "get", return_value=failure)
     ):
@@ -49,11 +49,28 @@ def exercise():
         yield from wait(lambda: app.last_toast and app.last_toast.get_button_label() == "ログを表示", 5)
         check("Startup failures offer the log", "read" in app.last_toast.get_title())
     # A different window can keep the same prefix busy after this process exits.
-    draining = {"phase": "draining", "code": 1, "pid": 42, "title": "write", "error": ""}
+    draining = {"phase": "draining", "ended": None, "code": 1, "pid": 42, "title": "write", "error": ""}
     with patch.object(app.jobs, "submit", side_effect=["c", "d"]), patch.object(app.jobs, "get", return_value=draining):
         click(app.body, "まとめて開く")
         yield from wait(lambda: app.last_toast and "write" in app.last_toast.get_title(), 5)
         check("Early nonzero exit offers the log before Wine exits", app.last_toast.get_button_label() == "ログを表示")
+        check("An unfinished child is not offered for retry", not app.file_sets.retries[(group.id, group.revision)])
+        draining.update(phase="lost", ended=1, error="worker lost")
+        yield 2000
+        check("Losing contact cannot offer duplicate document launches", not app.file_sets.retries[(group.id, group.revision)])
+    missing = Path(files[1])
+    moved = missing.rename(missing.with_suffix(".moved"))
+    ended = {"phase": "done", "code": 0, "pid": 42, "ended": 1, "error": ""}
+    with patch.object(app.jobs, "submit", return_value="e") as submit, patch.object(app.jobs, "get", return_value=ended):
+        click(app.body, "まとめて開く")
+        yield from wait(lambda: not app.file_sets.opening, 10)
+        check("Missing documents require review before any launch", not submit.called)
+        click(dialog(), "開ける 1 件だけ開く")
+        yield from wait(lambda: not app.file_sets.opening and submit.called, 10)
+        check("Approved subset passes only the original available document",
+              submit.call_count == 1 and submit.call_args.kwargs["files"].checked_paths()[0] == files[0])
+        yield 2100
+    moved.rename(missing)
     click(app.body, "編集")
     form = dialog()
     click(form, "セットから外す")

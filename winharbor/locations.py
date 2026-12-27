@@ -7,10 +7,11 @@ from pathlib import Path
 
 from . import drives
 from .common import Problem, checked_id, file_identity, unprivileged, xdg
+from .i18n import mark, tr, translate_marked
 
 KNOWN_FOLDERS = (
-    ("Desktop", "デスクトップ"), ("Documents", "ドキュメント"), ("Downloads", "ダウンロード"),
-    ("Pictures", "画像"), ("Music", "音楽"), ("Videos", "ビデオ"),
+    ("Desktop", mark("デスクトップ")), ("Documents", mark("ドキュメント")), ("Downloads", mark("ダウンロード")),
+    ("Pictures", mark("画像")), ("Music", mark("音楽")), ("Videos", mark("ビデオ")),
 )
 INVALID = re.compile(r'[/<>:"\\|?*\x00-\x1f]')
 RESERVED = re.compile(r"(?i)(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9¹²³]) *(?:\..*)?")
@@ -45,7 +46,7 @@ def shared_folder(folder):
 def profile_path(prefix):
     user = pwd.getpwuid(os.getuid()).pw_name
     if Path(user).name != user or user in ("", ".", ".."):
-        raise Problem("ユーザーのフォルダーを確認できません。")
+        raise Problem(tr("ユーザーのフォルダーを確認できません。"))
     return prefix / "drive_c/users" / user
 
 
@@ -86,9 +87,9 @@ def _local(path):
     try:
         local = Path(path).expanduser().resolve(strict=True)
     except (OSError, RuntimeError) as exc:
-        raise Problem(f"ファイルの場所を確認できません。{path}") from exc
+        raise Problem(tr("ファイルの場所を確認できません。{0}", path)) from exc
     if not (local.is_file() or local.is_dir()):
-        raise Problem("通常のファイルかフォルダーを選んでください。")
+        raise Problem(tr("通常のファイルかフォルダーを選んでください。"))
     return local
 
 
@@ -130,17 +131,17 @@ def local_child(parent, name, *, limit=65536):
     with os.scandir(parent) as entries:
         for index, entry in enumerate(entries):
             if index >= limit:
-                raise Problem("フォルダーが大きいため、大文字と小文字を区別して入力してください。")
+                raise Problem(tr("フォルダーが大きいため、大文字と小文字を区別して入力してください。"))
             if len(entry.name) == len(name) and windows_case_key(entry.name) == wanted:
                 if match:
-                    raise Problem("同じような名前が複数あります。大文字と小文字を区別して入力してください。")
+                    raise Problem(tr("同じような名前が複数あります。大文字と小文字を区別して入力してください。"))
                 match = Path(entry.path)
             elif entry.name.casefold() == folded:
                 similar = True
     if match is None:
         if similar:
-            raise Problem("名前の一部が異なります。保存先を選び、正確なファイル名やフォルダー名を入力してください。")
-        raise _MissingPath("指定された場所が見つかりません。パスと保存先を確認してください。")
+            raise Problem(tr("名前の一部が異なります。保存先を選び、正確なファイル名やフォルダー名を入力してください。"))
+        raise _MissingPath(tr("指定された場所が見つかりません。パスと保存先を確認してください。"))
     return match
 
 
@@ -153,10 +154,10 @@ def _windows_address(value):
         if len(value) > 1 and value.endswith('"'):
             value = value[1:-1]
     if len(value) > 32767 or not re.match(r"^[A-Za-z]:\\", value):
-        raise Problem("C:\\ など、ドライブ名から始まる Windows のパスを入力してください。")
+        raise Problem(tr("C:\\ など、ドライブ名から始まる Windows のパスを入力してください。"))
     parts = value[3:].rstrip("\\").split("\\") if len(value) > 3 else []
     if len(parts) > 256 or not all(valid_component(part) for part in parts):
-        raise Problem("Windows のファイル名やフォルダー名を確認してください。")
+        raise Problem(tr("Windows のファイル名やフォルダー名を確認してください。"))
     return value[:3].upper(), parts
 
 
@@ -169,13 +170,13 @@ def linux_path(prefix, value, pins=()):
 def _resolve_address(prefix, drive, parts, pins):
     path = next((base for base, route in routes(prefix, pins) if route == drive), None)
     if path is None:
-        raise _MissingPath("この場所で使えるドライブのパスを入力してください。")
+        raise _MissingPath(tr("この場所で使えるドライブのパスを入力してください。"))
     try:
         for part in parts:
             path = local_child(path, part)
         path = _local(path)
     except (OSError, RuntimeError) as exc:
-        raise Problem("指定された場所を読み取れません。") from exc
+        raise Problem(tr("指定された場所を読み取れません。")) from exc
     # A symlink from C: must still lead to a location mapped in this prefix.
     windows_path(prefix, path, pins)
     return path
@@ -192,8 +193,8 @@ def windows_path(prefix, path, pins=()):
             return letter + "\\".join(parts)
         invalid_name = True
     if invalid_name:
-        raise Problem("Windows で扱えない名前が含まれています。ファイル名やフォルダー名を確認してください。")
-    raise Problem("この環境からその場所を開けません。「フォルダー」でホームを表示するか、C ドライブを選んでください。")
+        raise Problem(tr("Windows で扱えない名前が含まれています。ファイル名やフォルダー名を確認してください。"))
+    raise Problem(tr("この環境からその場所を開けません。「フォルダー」でホームを表示するか、C ドライブを選んでください。"))
 
 
 def document(path):
@@ -208,7 +209,7 @@ def checked_path(prefix, path, identity, pins=()):
     drive, *parts = address.split("\\")
     target = (prefix / "dosdevices" / drive.lower()).joinpath(*parts)
     if document(target) != {"path": str(path), "identity": list(identity)}:
-        raise Problem("選択したファイルが変わりました。もう一度選択してください。")
+        raise Problem(tr("選択したファイルが変わりました。もう一度選択してください。"))
     return address
 
 
@@ -232,7 +233,7 @@ class Folders:
     def _ready(self, key):
         env = self.store.get("environments", key) if key else self.envs.standard()
         if not env or env["phase"] != "ready":
-            raise Problem("先に使いたい環境を準備してください。")
+            raise Problem(tr("先に使いたい環境を準備してください。"))
         return env, self.envs.prefix(env)
 
     def convert(self, key, path):
@@ -254,7 +255,7 @@ class Folders:
         primary = self.envs.standard()
         targets = [env for env in self.envs.list() if env["phase"] == "ready"]
         if not targets:
-            raise Problem("先に Windows アプリを開いてください。")
+            raise Problem(tr("先に Windows アプリを開いてください。"))
         if primary and primary["phase"] == "ready":
             targets.sort(key=lambda env: env["id"] != primary["id"])
         matches = set()
@@ -269,7 +270,7 @@ class Folders:
                     # through to an unrelated project with the same letter.
                     assignments.update((item["path"], item["available"]) for item in items if item["windows"] == drive)
                     if len(assignments) > 1:
-                        raise Problem("同じドライブ名が複数の場所で使われています。保存先を選んでください。")
+                        raise Problem(tr("同じドライブ名が複数の場所で使われています。保存先を選んでください。"))
                 target = _resolve_address(prefix, drive, parts, drives.active_routes(items))
             except _MissingPath as exc:
                 if drive != "C:\\" and not project:
@@ -280,7 +281,7 @@ class Folders:
                 return str(target)
             matches.add(target)
             if len(matches) > 1:
-                raise Problem("同じパスが複数の場所にあります。保存先を選んでからもう一度開いてください。")
+                raise Problem(tr("同じパスが複数の場所にあります。保存先を選んでからもう一度開いてください。"))
         if not matches:
             raise missing
         return str(matches.pop())
@@ -291,9 +292,9 @@ class Folders:
         try:
             current = self.locate(key, entry["windows"])
         except Problem as exc:
-            raise Problem("フォルダーを確認できません。一覧を更新してください。") from exc
+            raise Problem(tr("フォルダーを確認できません。一覧を更新してください。")) from exc
         if current != str(path) or not path.is_dir():
-            raise Problem("フォルダーの場所が変わりました。一覧を更新してください。")
+            raise Problem(tr("フォルダーの場所が変わりました。一覧を更新してください。"))
         return path
 
     def places(self, key=None):
@@ -316,14 +317,14 @@ class Folders:
             items.append({"id": kind, "name": name, "path": str(target), "windows": windows,
                           "shared": not target.is_relative_to(drive)})
 
-        add("Home", "ホーム", home)
+        add("Home", tr("ホーム"), home)
         profile = profile_path(prefix)
         if profile.is_dir() and profile.resolve() == profile:
             for kind, name in KNOWN_FOLDERS:
-                add(kind, name, profile / kind)
-        add("Drive", "C ドライブ", drive)
-        add("Programs", "インストール先", drive / "Program Files")
-        add("Programs32", "インストール先（32 bit）", drive / "Program Files (x86)")
+                add(kind, translate_marked(name), profile / kind)
+        add("Drive", tr("C ドライブ"), drive)
+        add("Programs", tr("インストール先"), drive / "Program Files")
+        add("Programs32", tr("インストール先（32 bit）"), drive / "Program Files (x86)")
         items.extend(shortcuts)
         return {"environment": env["id"], "items": items, "connected": _maps(link, home),
                 "managed": _owned(self.store, env["id"], link),
@@ -346,14 +347,14 @@ class Folders:
         key = env["id"]
         with self.envs.maintenance(key) as (env, prefix):
             if not prefix or env["phase"] != "ready":
-                raise Problem("先に使いたい環境を準備してください。")
+                raise Problem(tr("先に使いたい環境を準備してください。"))
             link = prefix / "dosdevices/h:"
             if connect:
                 if os.path.lexists(link) or os.path.lexists(link.with_name("h::")):
-                    raise Problem("H ドライブはすでに使われています。既存の割り当ては変更しません。")
+                    raise Problem(tr("H ドライブはすでに使われています。既存の割り当ては変更しません。"))
                 home = Path.home().resolve(strict=True)
                 if home == Path("/") or not home.is_dir():
-                    raise Problem("ホームの場所を確認できません。")
+                    raise Problem(tr("ホームの場所を確認できません。"))
                 link.symlink_to(home, target_is_directory=True)
                 marker = drives.marker(link)
                 try:
@@ -365,7 +366,7 @@ class Folders:
                     raise
             else:
                 if not _owned(self.store, key, link):
-                    raise Problem("WinHarbor が作成した H ドライブを確認できないため解除しません。")
+                    raise Problem(tr("WinHarbor が作成した H ドライブを確認できないため解除しません。"))
                 link.unlink()
                 self.store.execute("DELETE FROM preferences WHERE key=?", "home:" + key)
-        return "ホームを H ドライブに表示しました。" if connect else "H ドライブの表示を解除しました。"
+        return tr("ホームを H ドライブに表示しました。") if connect else tr("H ドライブの表示を解除しました。")

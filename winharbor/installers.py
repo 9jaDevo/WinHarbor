@@ -16,10 +16,10 @@ from . import (
     packages,
     start_menu,
 )
-from .apps import Program, compatible, discovered_name, setup_matches
+from .apps import Program, compatible, discovered_name, recommended_programs
 from .common import Problem, inspect_file
 from .document_view import MenuChoice
-from .i18n import tr
+from .i18n import tr, translate_marked
 from .jobs import WARNING
 from .widgets import (
     Adw,
@@ -154,7 +154,7 @@ class Installers:
                                "web-browser-symbolic"))
         form.append(button(tr("LINE 公式の対応状況を見る"), lambda: form.invoke(lambda: site("line-help")),
                            "help-browser-symbolic", style="flat"))
-        extra = [text(line_setup.CLIENT_HINT, "dim-label", selectable=True, can_focus=False)]
+        extra = [text(line_setup.client_hint(), "dim-label", selectable=True, can_focus=False)]
         if retry:
             def proceed():
                 retry()
@@ -260,7 +260,7 @@ class Installers:
 
         def confirm(plan):
             form.content_box.remove(more)
-            downloads = [f"{components.CATALOG[key].title}（{amount(key)}）" for key in plan.downloads]
+            downloads = [f"{components.CATALOG[key].display_title}（{amount(key)}）" for key in plan.downloads]
             downloads.append("Wine Mono（85.5 MB）")
             message = tr("確認済みの Discord {0} と一致しました。", plan.release.version) if plan.release else (
                 tr("動作未確認の版です。通信して Discord Inc. の署名を確認します。"))
@@ -451,9 +451,9 @@ class Installers:
             programs = [Program(info, discovered_name(info), env["id"], env["name"]) for info in found]
             if pending:
                 preferred = [item for item in programs if file_support.matches(
-                    item.path, pending.extensions, hints, infer=not pending.precise)]
+                    item.path, pending.extensions, hints, infer=True)]
             else:
-                preferred = setup_matches(job["title"], programs)
+                preferred = recommended_programs(self.store.paths.prefix(env["id"]), job["title"], programs, warnings)
                 if not preferred:
                     preferred = [item for item in programs if file_support.recommendation(item.path, hints)]
             paths = {item.path for item in preferred}
@@ -588,7 +588,7 @@ class Installers:
                 raise Problem(tr("セットアップや更新用のファイルは使えません。アプリ本体の .exe ファイルを選んでください。"))
             compatible(env, info)
             if pending:
-                self.dialogs.review_document(info, pending)
+                self.dialogs.review_document(info, pending, after_setup=True)
             else:
                 self.dialogs.open_file(info, game=game)
             form.close()
@@ -597,12 +597,12 @@ class Installers:
                     initial_folder=drive, title=tr("Windows アプリを選ぶ"))
 
     def recovery(self, form, job, message=""):
-        if message == line_setup.CLIENT_HINT:
+        if message == line_setup.client_hint():
             def explain():
                 self.line_problem()
                 form.close()
             return button(tr("LINE の対応状況を見る"), lambda: form.invoke(explain))
-        if message == diagnostics.LINE_HINT:
+        if message == translate_marked(diagnostics.LINE_HINT):
             def retry():
                 env = self.store.get("environments", job["environment"])
                 self.line_setup(env)

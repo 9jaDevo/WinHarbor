@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import documents
 from .common import Problem, xdg
+from .i18n import tr
 
 EMPTY_FILE = "application/x-zerosize"
 
@@ -83,7 +84,7 @@ def _with_defaults(allowed, *, optional=False):
     except ImportError as exc:
         if optional:
             return ()
-        raise Problem("Windows アプリを選ぶには PyGObject（python3-gi）が必要です。") from exc
+        raise Problem(tr("Windows アプリを選ぶには PyGObject（python3-gi）が必要です。")) from exc
     declared = _declared_defaults(_preference_paths(GLib), allowed)
     selected = []
     for mime, handlers in sorted(declared.items()):

@@ -32,22 +32,28 @@ NODE_PATH=build/browser/node_modules CHROME="$(command -v google-chrome)" \
   node website/test.js http://127.0.0.1:4173
 ```
 
-サーバーのテストは一時 DB とテスト用のアカウント情報を使います。ブラウザーのテストでは言語と配色、画面幅、ダウンロード画面、動画の再生と字幕、動きを減らす設定、FAQ、JavaScript 無効時のリンクを確認します。Linux アプリの報告画面はビルド後に `sh tools/isolated.sh tests/inbox_ui.py` で確認できます。
+サーバーのテストは一時 DB とテスト用のアカウント情報を使います。ブラウザーのテストでは言語と配色、画面幅、ダウンロード画面、動作確認の検索と絞り込み、動画の再生と字幕、動きを減らす設定、FAQ、JavaScript 無効時のリンクを確認します。WinHarbor をビルドしたら、`sh tools/isolated.sh tests/compatibility_ui.py` で設定画面からの検索を、`sh tools/isolated.sh tests/inbox_ui.py` で報告画面を確認できます。
+
+## アプリの動作確認
+
+サイトとデスクトップの「アプリの動作確認」は、同じ [確認記録](../winharbor/assets/compatibility.json) を [共通の読み込み処理](../winharbor/compatibility.py) で表示します。サイトは起動時に日本語版と英語版を読み込みます。入力した検索語はブラウザー内で処理し、外部に送信しません。JavaScript が無効でも製品名を選ぶと結果を読めます。
+
+記録を追加するときは、アプリの版と環境を明記し、元の検証記録にリンクします。操作ごとに、確認した範囲を日英で記載してください。記録のない操作は「未確認」と表示されます。ログイン画面が表示されても、実際に認証を終えていない場合は「ログイン」を「確認済み」にしません。確認記録は起動処理やアプリの設定には使いません。
 
 ## 表示と素材
 
 - トップページの文言は `index.html` の `t("日本語", "English")` で管理します。JavaScript が無効でも言語切り替えと GitHub Releases へのリンクを使えます。
 - 初回起動時の画面には、日本語版の `docs/images/welcome.png` と英語版の `website/assets/welcome-en.png` を使います。背景の帆船はサイト用に生成したイラストです。Manrope のライセンスは [manrope-OFL.txt](assets/manrope-OFL.txt) にあります。
-- メインの紹介動画は [YouTube](https://youtu.be/6UlZQWWnz88) で開きます。「WinHarbor の使い方」では、ファイルセットやフォルダーの操作を含む無音 MP4 8 本、プレビュー用 WebP、英語字幕の WebVTT を配信します。一部の操作例は旧版で撮影しているため、現行版と画面が異なる場合があります。
-- 動画を差し替える際は対応するプレビューと字幕も確認し、`index.html` の `demo_revision` を更新してください。動画、プレビュー、字幕の URL が同時に切り替わります。
+- メインの紹介動画は [YouTube](https://youtu.be/6UlZQWWnz88) で開きます。「WinHarbor の使い方」では、ファイルセットやフォルダーの操作を含む無音 MP4 8 本、プレビュー用 WebP、英語字幕の WebVTT を配信します。操作例の収録には、外部通信を遮断した専用の仮想画面とサンプルファイルを使っています。
+- 動画を差し替える際は対応するプレビューと字幕も確認し、`index.html` の `demo_revision` を更新してください。初回画面、動画、プレビュー、字幕の URL が同時に切り替わります。
 - 操作例は画面内に入ると再生し、画面外やタブが非表示のときは停止します。端末で動きを減らす設定を使っている場合は再生ボタンを押すまで開始しません。
 
 ## 配置と更新
 
 1. GitHub Releases の配布ファイル 4 種類が公開されたことを確認します。ダウンロード先のバージョン番号は同じタグの `winharbor/__init__.py` から読み込みます。
-2. タグから `website/`、`issue_service/`、`docs/images/welcome.png`、`winharbor/__init__.py` をディレクトリ構成ごと配置します。サーバーの依存関係は `issue_service/requirements.txt` から入れます。更新前に DB のバックアップを取り、DB と秘密情報を配信ディレクトリの外に保管してください。
+2. タグから `website/`、`issue_service/`、`docs/images/welcome.png`、`winharbor/__init__.py`、`winharbor/compatibility.py`、`winharbor/assets/compatibility.json` をディレクトリ構成ごと配置します。サーバーの依存関係は `issue_service/requirements.txt` から入れます。更新前に DB のバックアップを取り、DB と秘密情報を配信ディレクトリの外に保管してください。
 3. `WH_ORIGIN` はパスを含まない公開 HTTPS オリジンに、`WH_DATABASE` は永続化する SQLite ファイルのパスに設定します。リバースプロキシでは Host を保ち、127.0.0.1 の `WH_PORT`（既定 4173）に転送します。サーバーが設定する Cache-Control と Range を維持してください。公開素材のキャッシュは最長 24 時間です。HTML、認証、報告 API、エラー応答は保存しません。
-4. `/ja` と `/en` の表示、ダウンロード先、`/robots.txt`、`/sitemap.xml` を確認します。管理画面はサイトマップに含めず noindex を指定しています。存在しないページはホームへのリンクと HTTP 404 を返します。
+4. `/ja` と `/en` の表示、動作確認の検索、ダウンロード先、`/robots.txt`、`/sitemap.xml` を確認します。管理画面はサイトマップに含めず noindex を指定しています。存在しないページはホームへのリンクと HTTP 404 を返します。
 
 検索エンジン用の所有権確認ファイルがある場合は更新時に引き継いでください。Google と Bing は `website/verification/`、IndexNow は `website/indexnow/` に保存します。IndexNow の確認ファイルには 32 桁の小文字の 16 進数をファイル名と本文に使い、拡張子を .txt にします。これらは Git の管理対象外です。
 

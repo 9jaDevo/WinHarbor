@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from .common import Problem, label, xdg
+from .i18n import mark, tr, translate_marked
 from .steam_runtime import flatpak_command
 
 APP_ID = "com.heroicgameslauncher.hgl"
@@ -16,7 +17,7 @@ CATALOGS = {
     "legendary": ("Epic Games", "legendaryConfig/legendary/installed.json"),
     "gog": ("GOG", "gog_store/installed.json"),
     "nile": ("Amazon Games", "nile_config/nile/installed.json"),
-    "sideload": ("手動で追加", "sideload_apps/library.json"),
+    "sideload": (mark("手動で追加"), "sideload_apps/library.json"),
 }
 MAX_BYTES = 8 * 1024 * 1024
 MAX_ITEMS = 8192
@@ -84,7 +85,7 @@ def _game(client, runner, app_id, item):
     title = item.get("title")
     name = label(title if isinstance(title, str) and title.strip() else folder.name)
     key = f"heroic:{client}:{runner}:{app_id}"
-    game = {"id": key, "name": name, "platform": "heroic", "client": client, "store": CATALOGS[runner][0],
+    game = {"id": key, "name": name, "platform": "heroic", "client": client, "store": translate_marked(CATALOGS[runner][0]),
             "target": key, "path": str(folder)}
     if runner == "sideload":
         # Manually added games often share a download folder. Only the exact
@@ -104,7 +105,7 @@ def installed(sources, errors, *, target=None):
             except FileNotFoundError:
                 continue
             except (OSError, ValueError, RecursionError):
-                errors.append(f"Heroic の {store} のゲーム一覧を読み取れません。")
+                errors.append(tr("Heroic の {0} のゲーム一覧を読み取れません。", translate_marked(store)))
                 continue
             for app_id, item in entries:
                 if target and target != f"heroic:{client}:{runner}:{app_id}":
@@ -121,7 +122,7 @@ def command(target):
     # Never accept launch arguments, executable paths or a URI from the manifest.
     sources = clients()
     if not isinstance(target, str) or not target or not installed(sources, [], target=target):
-        raise Problem("Heroic でゲームを確認できません。インストール先と接続中のドライブを確認してください。")
+        raise Problem(tr("Heroic でゲームを確認できません。インストール先と接続中のドライブを確認してください。"))
     _, client, runner, app_id = target.split(":")
     query = urlencode({"appName": app_id, "runner": runner})
     return [*sources[client][0], "heroic://launch?" + query]

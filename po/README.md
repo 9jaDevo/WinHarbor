@@ -10,8 +10,13 @@ desktop language. For a single launch, use `WINHARBOR_LANG=en` or
 
 ## Editing English text
 
-Use `tr("起動")` for messages and `tr("{0} を起動しました", name)` for interpolated
-values. Keep user input, file names, persistent identifiers and commands out of
+Use `tr("起動")` for messages and `tr("「{0}」に起動を依頼しました", name)` for interpolated
+values. If a module-level label is shared with the CLI’s JSON output, use
+`mark("ダウンロード")` to keep its original value and call
+`translate_marked(label)` when preparing the output. This lets the CLI keep
+its original JSON values even when the interface uses English.
+
+Keep user input, file names, persistent identifiers and commands out of
 the catalog. Preserve all numbered fields including any format specifiers.
 
 From the repository root with GNU gettext installed, update the catalog when
@@ -19,7 +24,7 @@ source strings change and review all new or fuzzy entries in `po/en.po`.
 
 ```sh
 mkdir -p build
-xgettext --language=Python --from-code=UTF-8 --keyword=tr --sort-output \
+xgettext --language=Python --from-code=UTF-8 --keyword=tr --keyword=mark --sort-output \
     -o build/winharbor.pot winharbor/*.py
 msgmerge --update --backup=none --no-location --sort-output po/en.po build/winharbor.pot
 make build

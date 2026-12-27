@@ -9,6 +9,7 @@ from . import (
     diagnostics,
     documents,
     file_support,
+    game_files,
     games,
     heroic,
     line_setup,
@@ -22,9 +23,10 @@ from .desktop import document_settings, in_menu, installed, quick_open
 from .document_view import FileTypes, MenuChoice, choose_again, program_heading
 from .environments import WINDOWS
 from .file_prompt import FilePrompt, game_switch, prepare_graphics
-from .i18n import tr
+from .i18n import tr, translate_marked
 from .jobs import PHASES, phase_label
 from .processes import PendingDialog, document_host
+from .startup import LaunchMonitor
 from .widgets import (
     Form,
     Gio,
@@ -52,7 +54,7 @@ from .workspace import task
 ARCH = {"win64": "64 bit", "win32": "32 bit"}
 
 
-class Dialogs:
+class Dialogs(LaunchMonitor):
     def __init__(self, app):
         self.app = app
         self.store = app.store
@@ -69,45 +71,6 @@ class Dialogs:
         self.app.refresh()
         self.app.notify(message)
         form.close()
-
-    def watch(self, form, key, *, installer=False, game=False, pending=None, review=None):
-        """Show setup progress without waiting for other applications to terminate."""
-        form.dismiss.set_label(tr("閉じる"))
-        form.busy(tr("起動を待っています…"))
-        self.app.refresh()
-        first_pid = None
-
-        def poll():
-            nonlocal first_pid
-            if not form.get_visible():
-                return GLib.SOURCE_REMOVE
-            with report_errors(form.failure):
-                job = self.jobs.get(key)
-                if job["phase"] in ("stopped", "app_stopped"):
-                    self.saved(form, PHASES[job["phase"]])
-                    return GLib.SOURCE_REMOVE
-                if (job["phase"] in ("failed", "lost") or job["error"]
-                        or (job["code"] and job["phase"] not in ("stopping", "app_stopping"))):
-                    self._launch_problem(form, job, installer=installer, game=game, pending=pending, review=review)
-                    return GLib.SOURCE_REMOVE
-                form.busy(tr("終了を確認中…") if job["phase"] == "draining" else PHASES[job["phase"]])
-                if installer:
-                    if job["code"] is not None and job["phase"] != "running":
-                        self.app.installers.finished(form, job, game=game, pending=pending)
-                        return GLib.SOURCE_REMOVE
-                    if job["pid"] is not None:
-                        form.busy(tr("この画面を閉じてもインストールは続きます。"))
-                    return GLib.SOURCE_CONTINUE
-                if job["pid"] is not None and first_pid is None:
-                    first_pid = time.monotonic()
-                if job["ended"] is not None or (first_pid and time.monotonic() - first_pid >= 0.8):
-                    msg = tr("環境を初期化しました") if job["kind"] == "init" else tr("{0} を起動しました", job['title'])
-                    self.saved(form, msg)
-                    return GLib.SOURCE_REMOVE
-                return GLib.SOURCE_CONTINUE
-            return GLib.SOURCE_REMOVE
-
-        GLib.timeout_add(160, poll)
 
     def _launch_problem(self, form, job, *, installer, game, pending, review):
         """Keep the log available even when a child is still running or the monitor was lost."""
@@ -151,12 +114,8 @@ class Dialogs:
                 state.set_label(tr("準備を完了できませんでした"))
             else:
                 state.set_label(tr("アプリが終了しました") if item["code"] is not None else tr("起動時に問題がありました"))
-            message = item["error"]
-            if not message or message.startswith("親プロセスの終了値"):
-                message = tr("アプリのエラー表示を確認してください。起動時の記録は「ログを表示」で読めます。")
-            elif message.startswith("終了値 255 だけでは"):
-                message = message.partition("。")[2]
-            if message == diagnostics.MONO_HINT:
+            message = diagnostics.launch_advice(item["error"], item["code"])
+            if message == translate_marked(diagnostics.MONO_HINT):
                 advice.set_label(tr("このアプリに必要な Wine Mono が見つかりません。"
                                  "「Wine Mono を追加」でインストール内容を確認してください。"))
             else:
@@ -191,7 +150,7 @@ class Dialogs:
         def reopen():
             self._review_again(form, job, review, game, pending)
 
-        needs_mono = message == diagnostics.MONO_HINT
+        needs_mono = message == translate_marked(diagnostics.MONO_HINT)
         action = None if needs_mono else self.app.installers.recovery(form, job, message)
         if needs_mono:
             form.append(button(tr("Wine Mono を追加"), lambda: form.invoke(add_mono), style="suggested-action"))
@@ -266,11 +225,11 @@ class Dialogs:
             raise Problem(tr("先にインストールを済ませてから、文書を開くアプリ本体を選んでください。"))
         self.review_document(info, pending, installer=kind != "exe")
 
-    def review_document(self, info, pending, *, installer=False):
+    def review_document(self, info, pending, *, installer=False, after_setup=False):
         # Reuse the registered app's document checks even if the user found it
         # through a setup result. Never reset existing trust to bypass a change.
         if not installer and (record := self.apps.suggest(info)[1]):
-            self.app.folders.open_document(record, pending)
+            self.app.folders.open_document(record, pending, after_setup=after_setup)
             return
         FilePrompt(self.app, info, game=False, installer=installer, pending=pending).present()
 
@@ -332,20 +291,27 @@ class Dialogs:
     def open_file(self, info, *, game=False, installer=False, changed=False):
         FilePrompt(self.app, info, game=game, installer=installer, changed=changed).present()
 
-    def launch_record(self, form, record, info, *, installer=False, game=False, desktop=False, pending=None, retry_gpu=False):
+    def launch_record(self, form, record, info, *, installer=False, game=False, desktop=False, pending=None, retry_gpu=False, reviewed=None):
         def launch():
             # A setup is never a document handler. Keep its selection in memory
             # until the user confirms an installed program in the result window.
-            files = pending.checked_paths() if pending and not installer else ()
-            job = self.jobs.run(record, expected=info, desktop=desktop, files=files)
+            files = pending if pending and not installer else ()
+            if files:
+                files.checked_paths()
+            job = self.jobs.run(record, expected=info, desktop=desktop, files=files, reviewed=reviewed)
             self.watch(form, job, installer=installer, game=game, pending=pending, review=(record, info))
 
-        if not retry_gpu and not pending and not installer and diagnostics.resolve_program(info.path):
+        if not retry_gpu and not pending and not installer and (resolve.bundled_driver(info) or diagnostics.resolve_program(info.path)):
             prefix = self.store.paths.prefix(record["environment"])
             key = record["environment"]
             action = resolve.prompt(self.store, prefix, info)
             if action == "prepare":
-                self.resolve_gpu(form, lambda: self.run_app(record, original=True, expected=info), key)
+                from . import graphics
+                env = self.store.get("environments", key)
+                if not graphics.supports_directx(env["arch"], env["version"].split(" | ")[0]):
+                    launch()
+                    return
+                self.resolve_gpu(form, lambda: self.run_app(record, original=True, expected=info), key, path=info.path)
                 return
             if action == "retry":
                 self.resolve_gpu(form, lambda: self.run_app(record, original=True, expected=info))
@@ -355,8 +321,8 @@ class Dialogs:
             return
         self.app.preferences.before_launch(form, record, launch)
 
-    def resolve_gpu(self, form, retry, key=None):
-        prompt = self.form("DaVinci Resolve", width=490, height=345)
+    def resolve_gpu(self, form, retry, key=None, *, path=None):
+        prompt = self.form(tr("GPU 連携"), width=490, height=420)
 
         def windows():
             prompt.close()
@@ -367,13 +333,14 @@ class Dialogs:
                        if not components.installed(self.store, k))
             download = tr("Microsoft、Ubuntu、GitHub から最大 {0:.1f} MB ダウンロードします。", size / 1000000) if size else ""
             prompt.append(text(tr("映像処理に NVIDIA GPU を使う"), "title-3"),
-                          text(tr("Windows 版 Resolve で CUDA を使えるようにします。") + download),
+                          text(tr("このアプリで CUDA を使えるようにします。") + download),
+                          text(tr("起動中は同じ環境のほかのアプリを開けません。同時に使う場合は、専用の環境に再インストールしてください。"), "warning"),
                           text(tr("映像の再生に Microsoft のランタイムと DXVK を使います。同じ Windows 環境に "
                                "nvapi64.dll を追加します。既存のファイルは上書きしません。")))
 
             def start():
                 task(self.app, prompt, tr("GPU を準備中…"),
-                     lambda progress: resolve.prepare(self.store, self.envs, key, progress),
+                     lambda progress: resolve.prepare(self.store, self.envs, key, progress, path=path),
                      lambda _: windows())
 
             prompt.append(button(tr("準備して起動"), lambda: prompt.invoke(start), style="suggested-action"),
@@ -403,9 +370,13 @@ class Dialogs:
         form = self.form(tr("アプリの起動"), height=240, width=450)
         form.append(box(self.app.program_image(info.path, 36), text(app["name"], "title-3"), horizontal=True))
         form.present()
-        form.invoke(lambda: self.launch_record(form, record, info, installer=kind in ("setup", "msi"),
-                                               game=bool(record["game"]), pending=pending, desktop=bool(pending),
-                                               retry_gpu=original))
+
+        def start(target, fingerprint=None):
+            self.launch_record(form, target, info, installer=kind in ("setup", "msi"),
+                               game=bool(target["game"]), pending=pending, desktop=bool(pending),
+                               retry_gpu=original, reviewed=fingerprint)
+
+        self.review_launch(form, record, info, start)
 
     def edit_app(self, app):
         form = self.form(tr("アプリ設定"), height=505, width=550)
@@ -419,8 +390,18 @@ class Dialogs:
         trust = toggle(tr("ファイルを開くときの確認を省略"), False,
                        tr("保存時に以前の許可が取り消されます。確認を省くには、もう一度オンにしてください。"))
         game = game_switch(self.store, bool(app["game"]))
+        listed = toggle(tr("ゲーム一覧に表示"), bool(self.store.query(
+            "SELECT 1 FROM game_library WHERE app=?", app["id"])))
+        private = game_files.save_folder(self.store.paths.prefix(app["environment"]), app)
+        if private:
+            form.append(text(tr("描画設定を変えても、ゲーム用の保存先を使い続けます。実行ファイルの場所を変えると、保存先が変わります。"
+                                "元のファイルは移動しません。"), "warning"),
+                        button(tr("ゲーム用の保存先を開く"), lambda: form.invoke(
+                            lambda: self.app.folders.reveal_folder(private)), "folder-open-symbolic"))
+
         def update_game(*_):
             game.set_visible(Path(path.get_text()).suffix.lower() == ".exe")
+            listed.set_visible(game.get_visible() and not self.app.is_installer(app))
         update_game()
         path.connect("changed", update_game)
         main = listing(name)
@@ -452,7 +433,7 @@ class Dialogs:
                                "document-open-symbolic"))
         form.append(button(tr("ファイルの場所を開く"), lambda: form.invoke(
             lambda: self.app.folders.reveal_program(inspect_file(app["path"]))), "folder-open-symbolic"))
-        form.append(details(listing(path, env, cwd), listing(share, trust, game, controls), args.widget))
+        form.append(details(listing(path, env, cwd), listing(share, trust, listed, game, controls), args.widget))
         remove = button(tr("アプリ登録を解除"), lambda: alert(
             form, tr("アプリの登録を解除しますか？"), tr("ファイルや実行環境は残ります。"), confirm=tr("登録解除"),
             action=self.app.guard(lambda: self._remove_app(form, app))))
@@ -462,6 +443,7 @@ class Dialogs:
             argv = args.read()
             values = {"name": name.get_text(), "path": path.get_text(), "environment": selected(),
                       "cwd": cwd.get_text(), "args": argv, "share": share.get_active(), "trust": trust.get_active(),
+                      "listed_game": listed.get_visible() and listed.get_active(),
                       "game": game.get_visible() and game.get_active()}
             if (path.get_text(), selected()) == (app["path"], app["environment"]) and controls.get_visible():
                 values["app_controls"] = controls.get_active()
@@ -602,7 +584,7 @@ class Dialogs:
     def program_controls(self, form, item, *, game=False, after_setup=False, menu=None, pending=None):
         if pending:
             def select():
-                self.app.folders.open_document(item, pending)
+                self.app.folders.open_document(item, pending, after_setup=after_setup)
                 form.close()
             return (button(tr("選択"), lambda: form.invoke(select)),)
 
@@ -934,7 +916,7 @@ class Dialogs:
 
         def open_dependencies():
             env = self.store.get("environments", job["environment"])
-            if problem.get_label() == diagnostics.MONO_HINT:
+            if problem.get_label() == translate_marked(diagnostics.MONO_HINT):
                 DependencyView(self, env).mono(form)
             else:
                 self.dependencies(env)
@@ -960,9 +942,9 @@ class Dialogs:
                 actions.set_visible(action is not None)
                 if action:
                     actions.append(action)
-                deps.set_label(tr("Wine Mono を追加") if value["message"] == diagnostics.MONO_HINT
+                deps.set_label(tr("Wine Mono を追加") if value["message"] == translate_marked(diagnostics.MONO_HINT)
                                else tr("この環境の依存ソフトを確認"))
-                deps.set_visible(value["message"] != line_setup.CLIENT_HINT
+                deps.set_visible(value["message"] != line_setup.client_hint()
                                  and any(tag in value["message"].casefold() for tag in ("dll", ".net", "visual c++")))
                 content.get_buffer().set_text(value["output"] or tr("まだ出力がありません。"))
             self.app.background(lambda: self.jobs.report(job["id"]), display, failed=form.failure)

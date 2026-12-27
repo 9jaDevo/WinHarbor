@@ -14,7 +14,7 @@ import tty
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
-from . import diskmark, documents, log_storage, processes
+from . import access, diskmark, documents, log_storage, processes, protection
 from .apps import Applications, compatible
 from .common import (
     Problem,
@@ -29,6 +29,7 @@ from .common import (
 )
 from .diagnostics import (
     MONO_HINT,
+    PARENT_EXIT,
     claude_download,
     decode_log,
     explain,
@@ -37,7 +38,7 @@ from .diagnostics import (
     shutdown_hint,
 )
 from .environments import Environments
-from .i18n import tr
+from .i18n import tr, translate_marked
 from .locations import document
 from .store import Store
 
@@ -102,7 +103,7 @@ def _output(*, terminal=False):
                     sys.stdout.buffer.flush()
                     remaining -= len(data)
                     if remaining <= 0:
-                        print("\n[WinHarbor] ログの上限に達したため、以降の出力を省略します。", flush=True)
+                        print(tr("\n[WinHarbor] ログの上限に達したため、以降の出力を省略します。"), flush=True)
 
     thread = threading.Thread(target=collect, daemon=True)
     thread.start()
@@ -131,20 +132,20 @@ class Jobs:
         if env["phase"] != "ready":
             init = self.wait(self.submit(env), mode="session", timeout=600)
             if init["phase"] != "done":
-                raise Problem(init["error"] or "環境の初期化に失敗しました。")
+                raise Problem(init["error"] or tr("環境の初期化に失敗しました。"))
             env = self.store.get("environments", env["id"])
         title, program, args = TOOLS[name]
         folder = self.envs.prefix(env) / "drive_c/windows/system32"
         path = folder / program
         if path.resolve() != path:
-            raise Problem("環境内の標準ツールがリンクに置き換わっています。")
+            raise Problem(tr("環境内の標準ツールがリンクに置き換わっています。"))
         return self.submit(env, inspect_file(path), extra=args, tool=title)
 
     def open(self, info, *, environment=None, extra=(), fresh=False, game=None):
         """CLI/desktop routing. An explicit override is a one-off, not a rebind."""
         if fresh:
             if environment:
-                raise Problem("新規作成と既存環境の指定は同時に使えません。")
+                raise Problem(tr("新規作成と既存環境の指定は同時に使えません。"))
             return self.run(self.apps.add(info, fresh=True), extra, expected=info, game=game)
         env, app = self.apps.suggest(info, environment)
         if app:
@@ -154,51 +155,56 @@ class Jobs:
         app = self.apps.add(info, environment, reuse=True)
         return self.run(app, extra, expected=info, game=game)
 
-    def file_changed(self, record, info, *, fingerprint=None):
-        """A quick open is not a permanent grant of trust to a path or a shortcut."""
+    def known_digest(self, record, info):
+        """Return the shortcut grant or the last image that actually started."""
         if not record:
-            return False
+            return ""
         expected = record["trusted"]
         if not expected:
             rows = self.store.query(
                 "SELECT fingerprint FROM jobs WHERE app=? AND path=? AND fingerprint<>'' AND pid IS NOT NULL "
                 "ORDER BY started DESC LIMIT 1", record["id"], info.path)
             expected = rows[0]["fingerprint"] if rows else ""
+        return expected
+
+    def file_changed(self, record, info, *, fingerprint=None):
+        expected = self.known_digest(record, info)
         return bool(expected and (fingerprint or digest(info)) != expected)
 
-    def run(self, app, extra=(), *, expected=None, game=None, desktop=False, files=()):
+    def run(self, app, extra=(), *, expected=None, game=None, desktop=False, files=(), reviewed=None):
         info = inspect_file(app["path"])
         if (expected and expected != info) or info.path != app["path"]:
-            raise Problem("登録または確認したファイルが変更されました。もう一度選択してください。")
+            raise Problem(tr("登録または確認したファイルが変更されました。もう一度選択してください。"))
         env = self.store.get("environments", app["environment"])
         return self.submit(env, info, app=app, extra=extra, game=app["game"] if game is None else game,
-                           expected_digest=app["trusted"] if desktop else None, files=files)
+                           expected_digest=reviewed or (app["trusted"] if desktop else None), files=files)
 
     def submit(self, env, info=None, *, app=None, extra=(), dependency=None,
-               expected_digest=None, game=False, tool=None, mono=False, discord_setup=False, files=()):
+               expected_digest=None, game=False, tool=None, mono=False, discord_setup=False, files=(), file_set=False):
         log_storage.expire(self.store)
         key = identifier()
         if info:
             compatible(env, info)
         name = label(dependency) if dependency is not None else None
         kind = "dependency" if name else (info.kind if info else "init")
-        title = name or tool or (app["name"] if app else info.title if info else "環境の初期化")
+        title = name or tool or (app["name"] if app else info.title if info else tr("環境の初期化"))
         path = info.path if info else ""
         stored = json.loads(app["args"]) if app else []
         # Keep the identities captured during set validation through worker handoff.
         selection = isinstance(files, documents.Selection)
         if files and (kind != "exe" or len(files.files if selection else files) > 64):
-            raise Problem("ファイルやフォルダーを渡せるのは EXE だけです。一度に 64 件まで選べます。")
+            raise Problem(tr("ファイルやフォルダーを渡せるのは EXE だけです。一度に 64 件まで選べます。"))
         if files and installer_file(path):
-            raise Problem("インストーラーには文書を渡せません。インストール後にアプリ本体を選んでください。")
+            raise Problem(tr("インストーラーには文書を渡せません。インストール後にアプリ本体を選んでください。"))
         request = {
             "files": files.files if selection else [document(path) for path in files],
             "identity": info.identity if info else None,
             "args": arguments(stored + list(extra)), "app": app,
             "cwd": working_directory(app["cwd"]) if app else "",
             "windows": env["windows"], "runtime": env["runtime"],
-            "game": bool(game), "expected_digest": expected_digest, "mono": mono,
-            "discord_setup": discord_setup,
+            "game": bool(game), "expected_digest": expected_digest, "mono": mono, "file_set": file_set,
+            "discord_setup": discord_setup, "access": access.rule(self.store, path),
+            "document_options": protection.options(self.store) if files else None,
         }
         # A job becomes visible only after its ownership lock is held. stdout/stderr
         # in the worker inherit that same open description, independent of PID reuse.
@@ -235,7 +241,7 @@ class Jobs:
             # The worker may have committed its final status and released the
             # log since this reader's SELECT. Never replace a completed result.
             self.store.execute("UPDATE jobs SET phase='lost', ended=?, error=? WHERE id=? AND ended IS NULL",
-                               time.time(), "監視プロセスが見つかりません。環境内でアプリが続行中の可能性があります。",
+                               time.time(), tr("監視プロセスが見つかりません。環境内でアプリが続行中の可能性があります。"),
                                item["id"])
             return self.store.get("jobs", item["id"])
         return item
@@ -255,7 +261,7 @@ class Jobs:
                 ):
                     return
         except (Problem, OSError) as exc:
-            print(f"[WinHarbor] 子プロセスを確認できません。環境の終了を待ちます。{exc}", flush=True)
+            print(tr("[WinHarbor] 子プロセスを確認できません。環境の終了を待ちます。{0}", exc), flush=True)
 
     @contextmanager
     def _running_app(self, key):
@@ -267,18 +273,26 @@ class Jobs:
                 item = self.get(key)
                 if (item["ended"] is not None or item["phase"] != "running" or not item["pid"]
                         or item["kind"] != "exe" or not self._supervised(key)):
-                    raise Problem("実行中のアプリを選んでください。")
+                    raise Problem(tr("実行中のアプリを選んでください。"))
                 prefix = self.envs.prefix(self.store.get("environments", env_id))
                 if not prefix:
-                    raise Problem("実行環境が見つかりません。")
+                    raise Problem(tr("実行環境が見つかりません。"))
                 yield item, prefix
         except BlockingIOError as exc:
-            raise Problem("アプリの起動や終了が完了してからお試しください。") from exc
+            raise Problem(tr("アプリの起動や終了が完了してからお試しください。")) from exc
 
     def present(self, key):
         """Request activation only. No process is started if the window is absent."""
         with self._running_app(key) as (item, prefix):
             return processes.present(item, prefix)
+
+    def visible(self, key):
+        try:
+            with self._running_app(key) as (item, prefix):
+                return processes.visible(item, prefix)
+        except (Problem, OSError) as exc:
+            logging.getLogger(__name__).debug("Window not confirmed: %s", exc)
+            return False
 
     def hidden(self, key):
         """A failed observation must not trigger a force-stop prompt."""
@@ -360,7 +374,7 @@ class Jobs:
         with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
             st = os.fstat(f.fileno())
             if st.st_nlink != 1 or st.st_uid != os.getuid() or not stat.S_ISREG(st.st_mode):
-                raise Problem("通常のログファイルを確認できません。")
+                raise Problem(tr("通常のログファイルを確認できません。"))
             return decode_log(f.read(MAX_LOG + 65536))
 
     def report(self, key):
@@ -403,6 +417,15 @@ class Jobs:
                 return found
         return None
 
+    def desktop_start(self, key):
+        """Keep a file-manager launch alive through early crashes without raising a window."""
+        job = self.wait(key, mode="started")
+        deadline = time.monotonic() + 15
+        while not (job["ended"] or job["error"] or job["code"]) and time.monotonic() < deadline:
+            time.sleep(0.35)
+            job = self.get(key)
+        return job
+
     def wait(self, key, *, mode="parent", progress=None, timeout=None):
         deadline = None if timeout is None else time.monotonic() + timeout
         previous = None
@@ -418,7 +441,7 @@ class Jobs:
                     or (mode == "started" and row["pid"] is not None)):
                 return row
             if deadline is not None and time.monotonic() >= deadline:
-                raise Problem(f"待機期限を過ぎました。処理は継続しています。実行 ID: {key}")
+                raise Problem(tr("待機期限を過ぎました。処理は継続しています。実行 ID: {0}", key))
             time.sleep(0.12)
 
 
@@ -459,9 +482,9 @@ def supervise(key):
     checked_id(key)
     store = Store()
     if not os.path.samestat(os.fstat(1), store.paths.log(key).stat()):
-        raise Problem("監視プロセスの呼び出し方が不正です。")
+        raise Problem(tr("監視プロセスの呼び出し方が不正です。"))
     if store.execute("UPDATE jobs SET phase='checking' WHERE id=? AND phase='queued'", key) != 1:
-        raise Problem("実行リクエストは既に処理されています。")
+        raise Problem(tr("実行リクエストは既に処理されています。"))
     row = store.get("jobs", key)
     envs = Environments(store)
 
@@ -484,17 +507,23 @@ def supervise(key):
                         return 0
                     env = store.get("environments", env_id)
                     if env["windows"] != request["windows"] or env["runtime"] != request["runtime"]:
-                        raise Problem("起動前に環境設定が変更されました。もう一度お試しください。")
+                        raise Problem(tr("起動前に環境設定が変更されました。もう一度お試しください。"))
                     if row["app"] and store.get("apps", row["app"]) != request["app"]:
-                        raise Problem("起動前にアプリの登録が変更されました。もう一度お試しください。")
-                    session = envs.prepare(env, output, progress)
+                        raise Problem(tr("起動前にアプリの登録が変更されました。もう一度お試しください。"))
+                    access.check(store, row, request, env)
+                    session = envs.prepare(env, output, progress, restricted=bool(request.get("access")))
                     if row["kind"] == "init":
                         progress("done", ended=time.time(), code=0)
                         return 0
                     try:
                         child, info, setup = start(store, envs, env, row, request, session, output, stack, progress)
-                    except LeaseBusy:
+                    except LeaseBusy as exc:
                         if retry or not (closing := _closing_jobs(store, env_id)):
+                            active = Jobs(store).list(active=True, environment=env_id)
+                            names = sorted({j["title"] for j in active if j["id"] != key})
+                            if names:
+                                raise LeaseBusy(tr("この環境は使用中です。「{0}」を閉じてからやり直してください。",
+                                                   ", ".join(names[:4]))) from exc
                             raise
                         progress("waiting_exit")
                     else:
@@ -504,19 +533,19 @@ def supervise(key):
                 # window closes. Match the explicit desktop reopen action.
                 _wait_for_exit(store, key, closing, timeout=75)
             code = child.wait()
-            print(f"[WinHarbor] 親の終了値 {code}", flush=True)
+            print(tr("[WinHarbor] 親の終了値 {0}", code), flush=True)
             # A launcher may give its own window and login session to a second
             # instance. Other executables sharing the server are independent.
             if row["kind"] == "exe" and code == 0:
                 Jobs(store).follow_children(row, session.prefix, info, code)
             check_setup = setup and not code
-            failure = MONO_HINT if check_setup and failed_framework_install(Jobs(store)._read(key)) else ""
+            failure = translate_marked(MONO_HINT) if check_setup and failed_framework_install(Jobs(store)._read(key)) else ""
             with envs.gate(env_id, wait=True):
                 phase = store.get("jobs", key)["phase"]
                 stopped = {"app_stopping": "app_stopped", "stopping": "stopped"}.get(phase)
                 progress("app_stopped" if stopped == "app_stopped" else
                          "stopping" if stopped else "draining", code=code, error="" if stopped else failure)
-                if row["app"]:
+                if row["app"] and not request.get("access"):
                     browser.finish(store, row["app"])
             session.wait_server()
             if request.get("mono") and not code and not stopped:
@@ -525,13 +554,13 @@ def supervise(key):
         # A bootstrapper can report success before the installer rolls back.
         # At this point the server and the job's output collector have drained.
         if check_setup and not stopped and not failure and failed_framework_install(Jobs(store)._read(key)):
-            failure = MONO_HINT
+            failure = translate_marked(MONO_HINT)
         if stopped:
             progress(stopped, ended=time.time())
         elif code or failure:
             message = failure or Jobs(store).report(key)["message"]
             progress("failed", ended=time.time(),
-                     error=message or f"親プロセスの終了値 {code}。ログを確認してください。")
+                     error=message or translate_marked(PARENT_EXIT).format(code))
         else:
             progress("done", ended=time.time())
         return 0
@@ -539,6 +568,6 @@ def supervise(key):
         if isinstance(exc, (Problem, OSError, ValueError)):
             print(f"[WinHarbor] {exc}", flush=True)
         else:
-            logging.getLogger(__name__).exception("Windows アプリの監視中に予期しないエラーが発生しました")
+            logging.getLogger(__name__).exception(tr("Windows アプリの監視中に予期しないエラーが発生しました"))
         progress("failed", ended=time.time(), error=str(exc))
         return 1

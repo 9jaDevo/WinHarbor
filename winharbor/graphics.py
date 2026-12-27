@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import components
 from .common import Problem, unprivileged
+from .i18n import tr
 from .wine import _host
 
 # Hash the installed native DLLs too: checking a downloaded tarball does not
@@ -36,14 +37,14 @@ def supports_directx(arch, version):
 
 def check_runtime(env, wine):
     if not supports_directx(env["arch"], wine.version):
-        raise Problem("ゲーム用 DirectX には Wine 11 以上の 64 bit 環境が必要です。"
-                      "詳細設定で「ゲーム用 DirectX」をオフにするか、対応する環境を選んでください。")
+        raise Problem(tr("ゲーム用 DirectX には Wine 11 以上の 64 bit 環境が必要です。"
+                         "詳細設定で「ゲーム用 DirectX」をオフにするか、対応する環境を選んでください。"))
 
 
 def check(store, env, wine):
     check_runtime(env, wine)
     if not components.installed(store, "directx"):
-        raise Problem("「ゲーム」から DXVK と VKD3D-Proton を準備してください。")
+        raise Problem(tr("「ゲーム」から DXVK と VKD3D-Proton を準備してください。"))
 
 
 def _devices(output):
@@ -75,8 +76,8 @@ def _detect(store, *, timeout=12):
             try:
                 components.check_platform("vulkan")
             except Problem as exc:
-                raise Problem("GPU の一覧を表示するには、Linux に vulkan-tools をインストールしてください。") from exc
-            raise Problem("GPU の一覧を取得するには「ランタイム」で vulkaninfo を準備してください。")
+                raise Problem(tr("GPU の一覧を表示するには、Linux に vulkan-tools をインストールしてください。")) from exc
+            raise Problem(tr("GPU の一覧を取得するには「ランタイム」で vulkaninfo を準備してください。"))
         components.validate(components.directory(store, "vulkan"), "vulkan")
         program = components.entry(store, "vulkan")
     env = _host()
@@ -85,10 +86,10 @@ def _detect(store, *, timeout=12):
         result = subprocess.run([program, "--summary"], env=env, cwd="/", timeout=timeout, check=True,
                                 stdin=subprocess.DEVNULL, capture_output=True)
     except subprocess.SubprocessError as exc:
-        raise Problem("Vulkan の GPU を確認できませんでした。ドライバーの導入状況を確認してください。") from exc
+        raise Problem(tr("Vulkan の GPU を確認できませんでした。ドライバーの導入状況を確認してください。")) from exc
     devices = _devices(result.stdout.decode(errors="replace"))
     if not devices:
-        raise Problem("Vulkan から利用できる GPU がありません。ドライバーを確認してください。")
+        raise Problem(tr("Vulkan から利用できる GPU がありません。ドライバーを確認してください。"))
     return devices
 
 
@@ -106,11 +107,11 @@ def _launch_gpu(store):
         devices = _detect(store, timeout=3)
     except (Problem, OSError) as exc:
         # Missing diagnostic tools do not mean the selected GPU is gone.
-        print(f"[WinHarbor] {exc} 保存した GPU の指定を使います。", flush=True)
+        print(tr("[WinHarbor] {0} 保存した GPU の指定を使います。", exc), flush=True)
         return choice
     if any(item["name"] == choice for item in devices):
         return choice
-    print(f"[WinHarbor] 指定した GPU（{choice}）が見つからないため、今回は自動で選びます。", flush=True)
+    print(tr("[WinHarbor] 指定した GPU（{0}）が見つからないため、今回は自動で選びます。", choice), flush=True)
     return ""
 
 
@@ -121,13 +122,13 @@ def gpu(store, *, select=None):
         devices, message = [], str(exc)
     if select is not None:
         if select and select not in {item["name"] for item in devices}:
-            raise Problem(message or "表示された GPU の名前を指定してください。")
+            raise Problem(message or tr("表示された GPU の名前を指定してください。"))
         with store.transaction(write=True) as db:
             store.set_preference(db, "gpu", select)
     choice = selected_gpu(store)
     if choice and devices and not any(item["name"] == choice for item in devices):
-        message = "指定した GPU が見つかりません。再接続するまでは自動で選びます。"
-    return {"name": choice or "自動", "selected": choice, "devices": devices, "message": message}
+        message = tr("指定した GPU が見つかりません。再接続するまでは自動で選びます。")
+    return {"name": choice or tr("自動"), "selected": choice, "devices": devices, "message": message}
 
 
 def launch_session(store, env, session, *, game):
@@ -146,7 +147,7 @@ def launch_session(store, env, session, *, game):
     except (Problem, OSError) as exc:
         if game:
             raise
-        print(f"[WinHarbor] ゲーム用 DirectX の準備を省略しました。{exc}", flush=True)
+        print(tr("[WinHarbor] ゲーム用 DirectX の準備を省略しました。{0}", exc), flush=True)
         return session
 
 
@@ -166,8 +167,8 @@ def _probe(mounts):
             if any(token in detail for token in (b"uid map", b"gid map", b"user namespace",
                                                   b"creating new namespace", b"operation not permitted")):
                 return False
-        raise Problem("ゲーム用 DLL を一時的に読み込めません。bubblewrap とユーザー名前空間の権限を確認するか、"
-                      "「ゲーム用 DirectX」をオフにしてください。") from exc
+        raise Problem(tr("ゲーム用 DLL を一時的に読み込めません。bubblewrap とユーザー名前空間の権限を確認するか、"
+                         "「ゲーム用 DirectX」をオフにしてください。")) from exc
 
 
 def _prepare(store, env, session, game):
@@ -186,10 +187,10 @@ def _prepare(store, env, session, game):
         arch = "system32" if source.parent.name == "x64" else "syswow64"
         target = session.prefix / "drive_c" / "windows" / arch / source.name
         if target.resolve() != target or not target.is_file():
-            raise Problem(f"Wine 側の DLL を安全に確認できません: {arch}/{source.name}")
+            raise Problem(tr("Wine 側の DLL を安全に確認できません: {0}/{1}", arch, source.name))
         with target.open("rb") as file:
             if not file.read(96).startswith((b"Wine builtin DLL\0", b"Wine placeholder DLL\0"), 64):
-                raise Problem(f"別途導入した DLL を保護するため、専用の環境を使用してください: {arch}/{source.name}")
+                raise Problem(tr("別途導入した DLL を保護するため、専用の環境を使用してください: {0}/{1}", arch, source.name))
         mounts.extend(("--ro-bind", str(source), str(target)))
         dlls.add(Path(relative).stem)
     mounted = _probe(mounts)
@@ -205,7 +206,7 @@ def _prepare(store, env, session, game):
         if selected:
             overrides.update(DXVK_FILTER_DEVICE_NAME=selected, VKD3D_FILTER_DEVICE_NAME=selected)
     if not mounted:
-        print("[WinHarbor] アプリ専用のフォルダーから DirectX を読み込みます。", flush=True)
+        print(tr("[WinHarbor] アプリ専用のフォルダーから DirectX を読み込みます。"), flush=True)
         local = {base / relative: sha for relative, sha in DLLS.items()}
         return WineSession(session.wine, session.prefix, overrides, local_dlls=local)
     return WineSession(session.wine, session.prefix, overrides, (*mounts, "--"), short_game_paths=game)

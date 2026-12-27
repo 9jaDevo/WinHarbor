@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <sys/wait.h>
 
 static Display *display;
 static Atom motif;
@@ -217,6 +218,49 @@ static int stock_frame(char *name, Atom icon)
            pixel(w, 639, 0, 0xffffff) && pixel(w, 639, 100, 0xffffff);
 }
 
+static int request(const char *action)
+{
+    int input[2];
+    if (pipe(input) < 0) return -1;
+    pid_t pid = fork();
+    if (!pid) {
+        close(input[1]);
+        if (dup2(input[0], STDIN_FILENO) < 0) _exit(2);
+        close(input[0]);
+        execl("dist/winharbor", "winharbor", action, (char *)NULL);
+        _exit(2);
+    }
+    if (pid < 0) return -1;
+    close(input[0]);
+    dprintf(input[1], "%ld\n", (long)getpid());
+    close(input[1]);
+    int status;
+    if (waitpid(pid, &status, 0) != pid || !WIFEXITED(status)) return -1;
+    return WEXITSTATUS(status);
+}
+
+static int presentation_target(char *name)
+{
+    Window root = DefaultRootWindow(display);
+    Atom activate = XInternAtom(display, "_NET_ACTIVE_WINDOW", False);
+    Window doc = window(name, 720, None), helper = window(name, 1, None);
+    XResizeWindow(display, helper, 1, 1);
+    XUnmapWindow(display, doc);
+    Window stack[] = {doc, helper};
+    XChangeProperty(display, root, XInternAtom(display, "_NET_CLIENT_LIST_STACKING", False),
+                    XA_WINDOW, 32, PropModeReplace, (unsigned char *)stack, 2);
+    XSelectInput(display, root, SubstructureNotifyMask);
+    XSync(display, True);
+    if (request("_windows-visible") != 1 || request("_present-window") != 0) return 0;
+    XEvent event;
+    XSync(display, False);
+    if (!XCheckTypedEvent(display, ClientMessage, &event) ||
+        event.xclient.message_type != activate || event.xclient.window != doc) return 0;
+    XMapWindow(display, doc);
+    XSync(display, False);
+    return request("_windows-visible") == 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 3 || !(display = XOpenDisplay(NULL))) return 2;
@@ -256,7 +300,8 @@ int main(int argc, char **argv)
         fprintf(stderr, "Unexpected sizing frame for %s %s\n", argv[1], argv[2]);
         return 1;
     }
-    printf("PASS %s %s: frames, transitions, icons and dialogs\n", argv[1], argv[2]);
+    if (!presentation_target(argv[1])) return 1;
+    printf("PASS %s %s: frames, transitions, icons, dialogs and focus\n", argv[1], argv[2]);
     XCloseDisplay(display);
     return 0;
 }

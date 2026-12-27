@@ -88,6 +88,16 @@ def catalog():
         return gettext.GNUTranslations(stream)
 
 
+def mark(message):
+    """Mark a module-level label for gettext without choosing a language yet."""
+    return message
+
+
+def translate_marked(message):
+    """Translate a marked label when the output context (UI or CLI JSON) is known."""
+    return message if _source_messages.get() else catalog().gettext(message)
+
+
 def tr(message, *values):
-    translated = message if _source_messages.get() else catalog().gettext(message)
+    translated = translate_marked(message)
     return translated.format(*values) if values else translated

@@ -71,7 +71,7 @@ def _dpi(values):
     if raw is None:
         return None
     if not re.fullmatch(r"dword:[0-9a-fA-F]{8}", raw):
-        raise Problem("既存の文字サイズを確認できないため設定を変更しません。")
+        raise Problem(tr("既存の文字サイズを確認できないため設定を変更しません。"))
     return int(raw[6:], 16)
 
 
@@ -105,12 +105,12 @@ def complete_aliases(envs, key, session, output, progress, settings):
                 _import(session, {FALLBACKS: missing}, output)
                 session.wait_server(timeout=45)
                 if _missing(_values(session.prefix)):
-                    raise Problem("一部の日本語フォントを登録できませんでした。")
+                    raise Problem(tr("一部の日本語フォントを登録できませんでした。"))
             _save(envs.store, key, {**settings, "aliases": ALIAS_VERSION})
     except BlockingIOError:
         return  # Another managed application is still using this prefix.
     except (Problem, OSError) as exc:
-        print(f"[WinHarbor] 日本語フォントの補完を見送りました。{exc}", flush=True)
+        print(tr("[WinHarbor] 日本語フォントの補完を見送りました。{0}", exc), flush=True)
 
 
 def _system_noto():
@@ -128,7 +128,7 @@ def _system_noto():
 def describe(envs, key):
     env = envs.store.get("environments", key)
     if env["phase"] != "ready":
-        raise Problem("先に実行環境を準備してください。")
+        raise Problem(tr("先に実行環境を準備してください。"))
     values = _values(envs.prefix(env))
     dpi = _dpi(values)
     settings = _preferences(envs.store, env["id"])
@@ -140,15 +140,15 @@ def describe(envs, key):
 
 def change(envs, key, *, scale=None, render=None, repair=False, reset=False):
     if scale is not None and scale not in SCALES or render is not None and render not in RENDERING:
-        raise Problem("文字サイズまたは描画方法が不正です。")
+        raise Problem(tr("文字サイズまたは描画方法が不正です。"))
     if reset and (scale is not None or render is not None or repair):
-        raise Problem("元に戻す操作と新しい設定は同時に使えません。")
+        raise Problem(tr("元に戻す操作と新しい設定は同時に使えません。"))
     with envs.maintenance(key) as (env, prefix):
         if env["phase"] != "ready" or not prefix:
-            raise Problem("先に実行環境を準備してください。")
+            raise Problem(tr("先に実行環境を準備してください。"))
         session = envs.wine(env).session(prefix, env["arch"])
         if session.wine.signature != env["version"]:
-            raise Problem("Wine が変更されました。先に実行環境の設定を確認してください。")
+            raise Problem(tr("Wine が変更されました。先に実行環境の設定を確認してください。"))
         key = env["id"]
         stored = _preferences(envs.store, key)
         before = _values(prefix)
@@ -167,7 +167,7 @@ def change(envs, key, *, scale=None, render=None, repair=False, reset=False):
         if reset:
             if "original" in settings:
                 if old_dpi != settings["applied"]:
-                    raise Problem("サイズが別のツールで変更されています。以前の値で上書きしません。")
+                    raise Problem(tr("サイズが別のツールで変更されています。以前の値で上書きしません。"))
                 dpi = settings["original"]
                 entries[DESKTOP] = {"LogPixels": f"dword:{dpi:08x}" if dpi is not None else "-"}
             settings = {k: v for k, v in settings.items() if k == "aliases"}
@@ -188,9 +188,9 @@ def change(envs, key, *, scale=None, render=None, repair=False, reset=False):
             session.wait_server(timeout=45)
             after = _values(prefix)
             if DESKTOP in entries and _dpi(after) != dpi:
-                raise Problem("Wine が表示サイズを反映できませんでした。")
+                raise Problem(tr("Wine が表示サイズを反映できませんでした。"))
             if any(name.casefold() not in after[FALLBACKS] for name in entries.get(FALLBACKS, ())):
-                raise Problem("Wine が一部の代替フォントを登録できませんでした。")
+                raise Problem(tr("Wine が一部の代替フォントを登録できませんでした。"))
         _save(envs.store, key, settings)
     return describe(envs, key)
 
@@ -214,7 +214,7 @@ def configure_session(store, key, session):
     folder = private_dir(store.paths.data / "fontconfig")
     path = folder / (hashlib.sha256(content).hexdigest() + ".conf")
     if path.is_symlink():
-        raise Problem("文字設定の保存先がリンクに置き換わっています。")
+        raise Problem(tr("文字設定の保存先がリンクに置き換わっています。"))
     if not path.exists():
         with tempfile.NamedTemporaryFile(dir=folder) as f:
             f.write(content)
@@ -224,6 +224,6 @@ def configure_session(store, key, session):
             except FileExistsError:
                 pass  # A concurrent prefix may use the same immutable profile.
     if not path.is_file() or path.is_symlink() or path.stat().st_size != len(content) or path.read_bytes() != content:
-        raise Problem("文字設定の内容が一致しません。")
+        raise Problem(tr("文字設定の内容が一致しません。"))
     session.env["FONTCONFIG_FILE"] = str(path)
     return settings

@@ -146,7 +146,7 @@ class FileInfo:
     @property
     def title(self):
         title = Path(self.path).stem[:100].strip() or tr("Windows アプリ")
-        return "アプリ " + title if re.fullmatch("[a-f0-9]{32}", title) else title
+        return tr("アプリ {0}", title) if re.fullmatch("[a-f0-9]{32}", title) else title
 
     @property
     def detail(self):

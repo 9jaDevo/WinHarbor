@@ -4,6 +4,8 @@
 
 WinHarbor uses Wine to run Windows desktop programs on x86-64 Linux. An app can install successfully and still fail to sign in, play video, export a project or update itself. Check the specific task you depend on before moving your work.
 
+[Search the compatibility records](https://winharbor.hikariserver.com/en#compatibility) by app, task or file type. In WinHarbor, select **Settings → App compatibility** to search offline. For example, search for “Discord” to see which versions reached the sign-in screen. Signing in with an account and making calls remain unverified. Select **Read the test notes** to open the original record in your browser (in Japanese).
+
 - [Apps and installers](#apps-and-installers)
 - [Examples from previous tests](#examples-from-previous-tests)
 - [Games and graphics](#games-and-graphics)

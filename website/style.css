@@ -104,7 +104,7 @@ header {
 }
 nav {
   flex: 1;
-  margin-left: clamp(40px, 100vw - 1210px, 13vw);
+  margin-left: clamp(0px, 100vw - 1280px, 9vw);
   gap: clamp(20px, 2.2vw, 44px);
   font-size: 15px;
   font-weight: 600;
@@ -189,6 +189,13 @@ h1 svg {
   fill: #ffc800;
   stroke: none;
 }
+.hero-copy {
+  max-width: min(42vw, 28em);
+  font-size: clamp(16px, 1.24vw, 21px);
+  line-height: 1.75;
+  font-weight: 600;
+  text-wrap: pretty;
+}
 .actions {
   margin-top: 27px;
   gap: 16px;
@@ -215,11 +222,10 @@ h1 svg {
   font-size: 15px;
   font-weight: 650;
   border-radius: 40px;
-  background: #fffaf1ad;
+  background: #fffaf1d9;
   border: 1px solid #fff9;
   padding: 0 24px;
   height: 58px;
-  backdrop-filter: blur(7px);
 }
 #watch:hover {
   background: white;
@@ -326,10 +332,6 @@ dialog p {
 .playback.playing .play,
 .playback:not(.playing) .pause {
   display: none;
-}
-.example small {
-  display: block;
-  margin-top: 8px;
 }
 .compatibility {
   display: inline-block;
@@ -443,10 +445,122 @@ video {
   border-bottom: 1px solid;
   padding-bottom: 4px;
 }
-:is(#faq, #reports) {
+:is(#compatibility, #faq, #reports) {
   padding: 100px 0;
   display: grid;
   grid-template-columns: 39% 61%;
+}
+#compatibility {
+  border-bottom: 1px solid var(--line);
+}
+.lookup {
+  align-self: start;
+  padding-right: 15%;
+}
+.lookup h2 {
+  text-wrap: balance;
+}
+.lookup p,
+#no-records {
+  font-size: 15px;
+  line-height: 1.85;
+  margin: 18px 0;
+}
+.search-box {
+  position: relative;
+}
+.search-box svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+#app-search {
+  width: 100%;
+  min-height: 50px;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #8193a7;
+  border-radius: 12px;
+  padding: 12px 12px 12px 44px;
+}
+#app-search::placeholder {
+  color: inherit;
+  opacity: .75;
+}
+.lookup .more {
+  margin-top: 24px;
+}
+#app-records summary {
+  padding: 16px 0;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+#app-records summary span {
+  max-width: calc(100% - 42px);
+}
+#app-records summary small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#app-records summary::after {
+  margin-left: 0;
+  width: 14px;
+  height: 14px;
+}
+#app-records [open] summary span {
+  box-shadow: inset 0 -6px var(--gold);
+}
+.test-results {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.test-results p {
+  padding: 0;
+}
+.test-results p::after {
+  display: none;
+}
+.test-results dl {
+  margin: 14px 0;
+}
+.test-results dl > div {
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.test-results dd {
+  margin: 0;
+}
+.test-results dd span {
+  display: block;
+}
+.test-results strong {
+  font-size: 14px;
+}
+.test-results a {
+  display: inline-block;
+  font-weight: bold;
+  margin: 0 0 22px;
+  text-underline-offset: 4px;
+}
+.verified {
+  color: #08654c;
+}
+.failed, .unsupported {
+  color: #a42717;
+}
+.partial {
+  color: #915504;
+}
+.untested {
+  color: #536070;
 }
 #reports {
   border-top: 1px solid var(--line);
@@ -715,7 +829,7 @@ small {
   .step {
     padding: 15px 0;
   }
-  :is(#faq, #reports) {
+  :is(#compatibility, #faq, #reports) {
     grid-template-columns: 32% 68%;
   }
 }
@@ -779,6 +893,15 @@ small {
     text-align: center;
     padding: 34px 0 75vw;
   }
+  .hero-copy {
+    max-width: 32em;
+    margin: 0 auto;
+    font-size: 15px;
+    text-wrap: balance;
+  }
+  .lookup {
+    padding: 0 0 28px;
+  }
   .hero h1 {
     font-size: clamp(34px, 8.1vw, 50px);
     margin: 19px 0 21px;
@@ -801,7 +924,7 @@ small {
     justify-content: center;
   }
   #start,
-  :is(#faq, #reports) {
+  :is(#compatibility, #faq, #reports) {
     padding: 58px 0;
   }
   .preview {
@@ -811,7 +934,7 @@ small {
     padding: 32px 0 58px;
   }
   .guide,
-  :is(#faq, #reports) {
+  :is(#compatibility, #faq, #reports) {
     display: block;
   }
   .guide {
@@ -854,7 +977,7 @@ small {
   .guide-heading .more {
     font-size: 14px;
   }
-  :is(#faq, #reports) h2 {
+  :is(#compatibility, #faq, #reports) h2 {
     margin-bottom: 18px;
   }
   summary {
@@ -1039,6 +1162,7 @@ small {
     gap: 8px;
   }
   nav {
+    margin-left: 10px;
     gap: 14px;
   }
 }
@@ -1055,6 +1179,12 @@ small {
   }
   header .dark {
     display: none;
+  }
+  .test-results dl > div {
+    display: block;
+  }
+  .test-results dt {
+    font-weight: 700;
   }
   .hero .actions {
     gap: 10px;
@@ -1091,7 +1221,7 @@ small {
   background: var(--gold);
 }
 [data-theme="dark"] #watch {
-  background: #1a2c46ba;
+  background: #1a2c46db;
   border-color: #ffffff42;
 }
 [data-theme="dark"] #watch:hover {
@@ -1102,6 +1232,22 @@ small {
 }
 [data-theme="dark"]
   :is(.features p, .preview p, .example p, details p, dialog p, small, .step, .step::before) {
+  color: #b7c7db;
+}
+[data-theme="dark"] #app-records [open] summary span {
+  box-shadow: none;
+  color: var(--gold);
+}
+[data-theme="dark"] .verified {
+  color: #68e3c6;
+}
+[data-theme="dark"] :is(.failed, .unsupported) {
+  color: #ff998f;
+}
+[data-theme="dark"] .partial {
+  color: #ffda80;
+}
+[data-theme="dark"] .untested {
   color: #b7c7db;
 }
 [data-theme="dark"] .features svg {

@@ -3,7 +3,7 @@
 from . import components, desktop, games, pc
 from .common import Problem
 from .environments import WINDOWS
-from .i18n import tr
+from .i18n import tr, translate_marked
 from .jobs import TOOLS
 from .widgets import (
     GLib,
@@ -310,13 +310,13 @@ class Workspace:
         installed = components.installed(self.store, key)
         message = tr("導入済みのファイルを確認します。") if installed else (
             tr("配布元から {0} を取得し、SHA-256 を照合してユーザー領域に展開します。", amount(key)))
-        form.append(text(item.title, "title-2"), text(NOTES[key]), text(message, "dim-label"),
+        form.append(text(item.display_title, "title-2"), text(NOTES[key]), text(message, "dim-label"),
                     text(str(components.directory(self.store, key)), "caption", "dim-label", selectable=True))
 
         def done(_):
             if self.app.window:
                 self.app.refresh_wine()
-            self.dialogs.saved(form, tr("{0} を確認しました", item.title))
+            self.dialogs.saved(form, tr("{0} を確認しました", item.display_title))
             if after:
                 after()
 
@@ -452,7 +452,7 @@ class Workspace:
         file = file_entry(form, tr("Windows に渡すファイル"), filename, programs=False)
         if not xbox:
             form.append(listing(file))
-        form.append(text(xbox.hint if xbox else pc.SETUP_HINT),
+        form.append(text(xbox.hint if xbox else translate_marked(pc.SETUP_HINT)),
                     text(tr("読み取り専用の CD を追加します。Windows 側で開くまで実行されません。"), "dim-label"))
 
         def send():
@@ -499,7 +499,7 @@ class Workspace:
                 self.app, form, tr("開いています…"), lambda _: games.site("windows"), lambda _: None)))
         form.append(listing(network) if xbox else listing(file, network))
         if xbox or filename:
-            form.append(text(xbox.hint if xbox else pc.SETUP_HINT, "dim-label"))
+            form.append(text(xbox.hint if xbox else translate_marked(pc.SETUP_HINT), "dim-label"))
         hardware = text(tr("QEMU/KVM  ·  4 CPU  ·  最大 128 GiB の可変容量ディスク  ·  TPM 2.0"), "caption", "dim-label")
         form.append(details(listing(memory) if first else listing(memory, iso), hardware, title=tr("起動設定")))
 

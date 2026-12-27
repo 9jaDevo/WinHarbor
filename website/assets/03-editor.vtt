@@ -1,13 +1,13 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.890
-Right-click a Linux file and choose a Windows app.
+00:00:00.000 --> 00:00:02.100
+Choose a Windows app for the PDF.
 
-00:00:02.890 --> 00:00:05.200
-Read the PDF in SumatraPDF.
+00:00:02.100 --> 00:00:04.500
+Check the file name and select “Open”.
 
-00:00:05.200 --> 00:00:07.550
-View the photo in qView.
+00:00:04.500 --> 00:00:05.900
+WinHarbor passes the original file to the app.
 
-00:00:07.550 --> 00:00:10.000
-Open the original notes in Notepad++.
+00:00:05.900 --> 00:00:09.333
+SumatraPDF opens the original PDF.

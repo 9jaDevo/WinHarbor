@@ -1,8 +1,8 @@
 {%- macro t(ja, en) -%}{{ ja if language == "ja" else en }}{%- endmacro -%}
-{% set title = t("WinHarbor — いつもの Windows アプリを、Linux でも。", "WinHarbor — Windows apps on Linux") %}
+{% set title = "WinHarbor" %}
 {% set description = t(
-  "WinHarbor は Windows アプリやゲームを Linux で使うための無料のオープンソースソフトウェアです。Wine の準備からファイルの編集、ゲームの起動までをサポートします。",
-  "Run Windows apps and games on Linux with WinHarbor. Set up Wine, edit local files and launch games from one free, open source desktop app."
+  "Linux 上の文書や画像を Windows アプリで開けます。よく使うファイルとアプリの組み合わせをファイルセットに保存して、一度に開けます。",
+  "Run Windows apps and games on Linux. Save files with their Windows apps in a file set and open them all in one click."
 ) %}
 {% set guide = "https://github.com/AtsukiMC/WinHarbor/blob/main/docs/" + t("GUIDE.md", "QUICKSTART.en.md") %}
 {% set compatibility = "https://github.com/AtsukiMC/WinHarbor/blob/main/docs/" + t("COMPATIBILITY.md", "COMPATIBILITY.en.md") %}
@@ -11,7 +11,7 @@
 {% set language_hint = t("Switch to English", "日本語に切り替える") %}
 {% set screenshot = t("welcome.png", "welcome-en.png") %}
 {% set screenshot_alt = t("WinHarbor の初回起動画面", "The WinHarbor app on first launch") %}
-{% set demo_revision = "3" %}
+{% set demo_revision = "360" %}
 {% macro player(id, clip, poster, label) -%}
 <div class="player">
   <video
@@ -42,16 +42,13 @@
   </button>
 </div>
 {%- endmacro %}
-{% macro lesson(slug, clip, poster, title, older=false) -%}
+{% macro lesson(slug, clip, poster, title) -%}
 <h3 id="{{ slug }}">
   <button class="step" disabled aria-controls="{{ slug }}-example" aria-expanded="true">{{ title }}</button>
 </h3>
 <div class="example" id="{{ slug }}-example">
   {{ player(slug ~ "-demo", clip, poster, title) }}
   <p>{{ caller() }}</p>
-  {% if older %}
-  <small>{{ t("動画は旧バージョンでの操作例です。", "This demo shows an earlier version in Japanese.") }}</small>
-  {% endif %}
 </div>
 {%- endmacro %}
 <!doctype html>
@@ -72,13 +69,13 @@
     <meta property="og:url" content="{{ origin }}/{{ language }}" />
     <meta property="og:title" content="{{ title }}" />
     <meta property="og:description" content="{{ description }}" />
-    <meta property="og:image" content="{{ origin }}/assets/{{ screenshot }}" />
+    <meta property="og:image" content="{{ origin }}/assets/{{ screenshot }}?v={{ demo_revision }}" />
     <meta property="og:image:alt" content="{{ screenshot_alt }}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@AtsukiMC" />
     <meta name="twitter:title" content="{{ title }}" />
     <meta name="twitter:description" content="{{ description }}" />
-    <meta name="twitter:image" content="{{ origin }}/assets/{{ screenshot }}" />
+    <meta name="twitter:image" content="{{ origin }}/assets/{{ screenshot }}?v={{ demo_revision }}" />
     <meta name="twitter:image:alt" content="{{ screenshot_alt }}" />
     <link rel="icon" href="assets/icon.svg" />
     <script src="preferences.js?v={{ asset_versions['preferences.js'] }}"></script>
@@ -120,6 +117,7 @@
         <nav id="links" aria-label="{{ t('メイン', 'Main') }}">
           <a href="#features">{{ t("機能", "Features") }}</a
           ><a href="#start">{{ t("使い方", "Guide") }}</a
+          ><a href="#compatibility">{{ t("動作確認", "Compatibility") }}</a
           ><a href="#faq"><span class="full-label">{{ t("よくある質問", "FAQ") }}</span><span class="short-label">FAQ</span></a>
           <div class="social">
             <a href="https://github.com/AtsukiMC/WinHarbor" aria-label="GitHub">
@@ -165,6 +163,10 @@
               <path d="M40 15Q116 3 202 11Q139 9 40 15Z" /></svg></span
           >{{ t("でも。", "") }}
         </h1>
+        <p class="hero-copy">{{ t(
+          "原稿はエディタで、資料は PDF ビューアーで。ファイルセットに保存すれば、複数のファイルをそれぞれの Windows アプリで一度に開けます。",
+          "Open your draft in an editor and your notes in a PDF viewer. A file set opens them together in the Windows apps you choose."
+        ) }}</p>
         <div class="actions">
           <a class="pill gold" href="{{ releases }}/latest" data-download>
             <svg><use href="#down" /></svg>{{ t("無料でダウンロード", "Free download") }}
@@ -178,6 +180,20 @@
 
     <section id="features" class="wrap">
       <div class="features">
+        <a href="#file-sets" data-show="file-sets">
+          <svg viewBox="0 0 72 64" aria-hidden="true">
+            <rect x="4" y="6" width="41" height="34" rx="4" fill="#c1daef" />
+            <path d="M4 16h41M11 11h1m5 0h1" />
+            <rect x="18" y="20" width="42" height="35" rx="4" fill="white" />
+            <path d="M18 30h42M25 25h1m5 0h1M25 37h16m-16 6h12" />
+            <path d="M44 35 67 45 57 49 53 60Z" fill="#ffcd12" />
+          </svg>
+          <h2>{{ t("1 クリックでまとめて開く", "Open a file set") }}</h2>
+          <p>{{ t(
+            "よく使うファイルを最大 12 件まで、開くアプリと一緒に保存できます。Linux の既定のアプリは変わりません。",
+            "Save up to 12 files with a Windows app for each. Open them in one click without changing your Linux defaults."
+          ) }}</p>
+        </a>
         <a href="{{ guide }}" data-show="setup">
           <svg viewBox="0 0 72 64" aria-hidden="true">
             <rect x="9" y="11" width="54" height="39" rx="6" fill="#bfdaf1" />
@@ -225,25 +241,11 @@
             {{ t("PC 内のゲームも、Steam や Heroic のゲームも同じ画面から起動できます。", "Find and launch games from your PC, Steam and Heroic in one place.") }}
           </p>
         </a>
-        <a href="{{ guide }}" data-show="support">
-          <svg viewBox="0 0 72 64" aria-hidden="true">
-            <circle cx="38" cy="34" r="20" fill="#c1daef" stroke="none" />
-            <circle cx="36" cy="31" r="18" fill="#ffcf18" />
-            <path
-              d="m28 31 6 6 11-12M60 23C54 2 24-2 13 22m-1-11 1 12 11-3M12 39c6 21 36 25 47 1m1 11-1-12-11 3"
-              stroke-width="3"
-            />
-          </svg>
-          <h2>{{ t("アプリ内で更新", "In-app updates") }}</h2>
-          <p>
-            {{ t("設定画面から更新を確認。困ったときはログを添えて報告できます。", "Check for updates in Settings or include logs when reporting a problem.") }}
-          </p>
-        </a>
       </div>
     </section>
     <section class="preview wrap" aria-labelledby="preview-title">
       <button type="button" commandfor="screenshot" command="show-modal" data-preview aria-label="{{ t('初回起動画面を拡大', 'Enlarge the first launch screenshot') }}">
-        <img src="/assets/{{ screenshot }}" loading="lazy" alt="{{ screenshot_alt }}" width="1024" height="680" />
+        <img src="/assets/{{ screenshot }}?v={{ demo_revision }}" loading="lazy" alt="{{ screenshot_alt }}" width="1024" height="680" />
       </button>
       <div>
         <h2 id="preview-title">{{ t("最初のアプリを開く", "Open your first app") }}</h2>
@@ -255,9 +257,8 @@
           "Windows アプリも Linux のファイルにアクセスできます。信頼できる配布元から入手したファイルだけを開いてください。",
           "Windows apps can access your Linux files. Only open files from sources you trust."
         ) }}</p>
-        <a class="more" href="{{ compatibility }}">
-          {{ t("対応アプリと制限を確認する", "Check app compatibility") }}
-          <svg aria-hidden="true"><use href="#outside" /></svg>
+        <a class="more" href="#compatibility">
+          {{ t("アプリの動作確認を検索する", "Search app compatibility") }}
         </a>
       </div>
     </section>
@@ -270,22 +271,22 @@
           ></a>
         </div>
         <div class="guide">
-          {% call lesson("setup", "01-setup", "01", t("Windows アプリを起動する", "Launch a Windows app"), older=true) %}
+          {% call lesson("setup", "01-setup", "01", t("Windows アプリを起動する", "Launch a Windows app")) %}
           {{ t(
-            "EXE や MSI を右クリックし、「別のアプリケーションで開く」から WinHarbor を選びます。インストール不要のアプリは「起動」、セットアップ用のファイルは「インストール」を押します。候補にないときは、WinHarbor の「メニューに追加」で「ファイルを開く候補に追加」をオンにします。",
-            "Right-click an EXE or MSI and choose WinHarbor under Open With. Select “Launch” for a standalone app or “Install” for an installer. If WinHarbor is missing from the list, enable “Add to Open With” under “Add to menu”."
+            "初回画面の「アプリを選ぶ」で EXE または MSI を選びます。配布元を確認して、インストール不要のアプリは「起動」、セットアップ用のファイルは「インストール」を押します。ファイルマネージャーの「別のアプリケーションで開く」からも WinHarbor を選べます。",
+            "On first launch, select “Choose app” and pick an EXE or MSI. Check the source, then select “Launch” for a standalone app or “Install” for an installer. You can also choose WinHarbor from your file manager’s Open With menu."
           ) }}
           {% endcall %}
-          {% call lesson("zip", "02-zip", "02", t("ZIP からアプリを追加する", "Add an app from a ZIP"), older=true) %}
+          {% call lesson("zip", "02-zip", "02", t("ZIP からアプリを追加する", "Add an app from a ZIP")) %}
           {{ t(
-            "ポータブル版の ZIP を WinHarbor にドラッグします。アプリ本体を確認し、「追加して開く」を押すと、自動で展開して一覧に登録します。",
-            "Drag a portable app’s ZIP file into WinHarbor. Check the executable, then choose “Add and open” to extract and register the app."
+            "「アプリを選ぶ」でポータブル版の ZIP を選ぶか、WinHarbor にドラッグします。アプリ本体を確認し、「追加して開く」を押すと、自動で展開して一覧に登録します。",
+            "Select a portable ZIP with “Choose app” or drag it into WinHarbor. Check the executable, then choose “Add and open” to extract and register the app."
           ) }}
           {% endcall %}
-          {% call lesson("editor", "03-editor", "03", t("Linux のファイルを開く", "Open files on Linux"), older=true) %}
+          {% call lesson("editor", "03-editor", "03", t("Linux のファイルを開く", "Open files on Linux")) %}
           {{ t(
-            "「メニューに追加」で「Windows アプリで開く」を追加します。PDF、画像、動画などを右クリックし、ファイルに合った Windows アプリを選びます。編集できるアプリで上書き保存すると、Linux 上の元のファイルに反映されます。",
-            "In “Add to menu”, enable “Open with a Windows app”. Right-click a PDF, image or video and choose a Windows app. If the app supports editing, saving in place updates the original file on Linux."
+            "「文書や画像を開く」で PDF や画像を選びます。使いたい Windows アプリを選んで「開く」を押します。編集できるアプリで上書き保存すると、Linux 上の元のファイルに反映されます。",
+            "Select “Open documents or images” and pick a PDF or image. Choose a Windows app and select “Open”. If the app supports editing, saving in place updates the original file on Linux."
           ) }}
           {% endcall %}
           {% call lesson("file-sets", "file-sets", "file-sets", t("ファイルセットでまとめて開く", "Open a file set")) %}
@@ -300,10 +301,10 @@
             "Close your Windows apps. In Folders, choose “Add folder”, select a Linux folder and click “Add”. Open it in a Windows app as a drive such as P:. Edits and deletions affect the original files on Linux."
           ) }}
           {% endcall %}
-          {% call lesson("games", "04-games", "04", t("ゲームを探して起動する", "Find and launch games"), older=true) %}
+          {% call lesson("games", "04-games", "04", t("ゲームを探して起動する", "Find and launch games")) %}
           {{ t(
-            "「ゲーム」から PC にあるゲームを追加できます。Steam と Heroic のゲームも検索できます。Epic Games、GOG、Amazon Games のタイトルは Heroic 経由です。映像のレースはイメージです。",
-            "Add local games under Games or search Steam and Heroic. Epic Games, GOG and Amazon Games titles use Heroic. The racing scene is illustrative."
+            "「ゲーム」で「フォルダーから探す」を押し、保存先を指定して「検索」を押します。ゲーム本体を選び、必要なダウンロードを確認して「起動」を押します。Steam や Heroic にインストール済みのゲームも一覧に表示されます。",
+            "In Games, select “Search folder”, choose a folder and select “Search”. Pick the game’s EXE, review the required downloads and select “Launch”. Games installed through Steam and Heroic also appear in the library."
           ) }}
           {% endcall %}
           {% call lesson("running", "running", "running", t("アプリを再表示・終了する", "Restore or close an app")) %}
@@ -312,13 +313,56 @@
             "In Apps, choose “Show” next to a running app to restore its minimized window. Choose “Stop” to close it. If the app asks to save changes, respond in its window."
           ) }}
           {% endcall %}
-          {% call lesson("support", "05-support", "05", t("更新と問題の報告", "Updates and bug reports"), older=true) %}
+          {% call lesson("support", "05-support", "05", t("更新と問題の報告", "Updates and bug reports")) %}
           {{ t(
-            "「設定」で更新を確認できます。「問題を報告」ではログや画像を ZIP に保存します。個人情報を除き、必要なファイルだけを GitHub の公開フォームに添付してください。",
-            "Check for updates in Settings. Use “Report a problem” to save logs and images in a local ZIP file. Remove personal information before attaching anything to a public GitHub issue."
+            "「設定」の下にある「更新を確認」で新しい版を確認できます。不具合が起きたら「問題を報告」で症状を入力し、必要なログや画像を選んで「報告ファイルを作成」を押します。ZIP はこの PC に保存されます。公開してよい内容だけを GitHub に添付してください。",
+            "Select “Check for updates” at the bottom of Settings. To report a problem, select “Report a problem”, describe the issue, add any relevant logs or images and select “Save report ZIP”. Review the ZIP before attaching files to a public GitHub issue."
           ) }}
           {% endcall %}
         </div>
+      </div>
+    </section>
+    <section id="compatibility" class="wrap" aria-labelledby="compatibility-title">
+      <div class="lookup">
+        <h2 id="compatibility-title">{{ records.labels.title }}</h2>
+        <p>{{ records.labels.intro }}</p>
+        <div class="search-box" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+          </svg>
+          <input type="search" id="app-search" aria-controls="app-records"
+                 aria-label="{{ records.labels.search }}" placeholder="{{ t('Discord、PDF など', 'Try Discord or PDF') }}" />
+        </div>
+        <a class="more" href="{{ compatibility }}">
+          {{ t("制限と対処方法を読む", "Read the troubleshooting guide") }}
+          <svg aria-hidden="true"><use href="#outside" /></svg>
+        </a>
+      </div>
+      <div id="app-records">
+        {% for app in records.apps %}
+        <details name="app" data-keywords="{{ app.keywords }}">
+          <summary>
+            <span>{{ app.name }}</span>
+            <small>{{ app.version }}</small>
+          </summary>
+          <div class="test-results">
+            <p>{{ app.environment }}</p>
+            <dl>
+              {% for result in app.results %}
+              <div>
+                <dt>{{ result.task }}</dt>
+                <dd>
+                  <strong class="{{ result.status }}">{{ result.label }}</strong>
+                  {% if result.note %}<span>{{ result.note }}</span>{% endif %}
+                </dd>
+              </div>
+              {% endfor %}
+            </dl>
+            <a href="{{ app.source }}">{{ records.labels.source }}</a>
+          </div>
+        </details>
+        {% endfor %}
+        <p id="no-records" role="status" hidden>{{ records.labels.empty }}</p>
       </div>
     </section>
     <section id="faq" class="wrap">
@@ -356,8 +400,8 @@
           </summary>
           <p>
             {{ t("対応状況はタイトルや PC の構成によって異なります。Windows 専用のドライバーや一部のアンチチートを必要とするソフトには制限があります。", "Compatibility depends on the title and your hardware. Some apps require Windows-only drivers or unsupported anti-cheat software.") }}
-            <a href="{{ compatibility }}"
-              >{{ t("対応状況を確認する", "Check compatibility") }}</a
+            <a href="#compatibility"
+              >{{ t("アプリの動作確認を検索する", "Search app compatibility") }}</a
             >
           </p>
         </details>
@@ -394,7 +438,7 @@
       <button type="button" commandfor="screenshot" command="close" class="close" aria-label="{{ t('閉じる', 'Close') }}">
         <svg><use href="#close" /></svg>
       </button>
-      <img src="/assets/{{ screenshot }}" loading="lazy" alt="{{ screenshot_alt }}" width="1024" height="680" />
+      <img src="/assets/{{ screenshot }}?v={{ demo_revision }}" loading="lazy" alt="{{ screenshot_alt }}" width="1024" height="680" />
     </dialog>
     <dialog id="download" aria-labelledby="title">
       <button class="close" aria-label="{{ t('閉じる', 'Close') }}">

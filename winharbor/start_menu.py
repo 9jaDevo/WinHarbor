@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .common import Problem, file_identity
+from .i18n import tr
 from .locations import local_child, profile_path, valid_component, windows_case_key
 
 _HEADER = bytes.fromhex("4c000000 01140200 0000 0000 c000 000000000046")
@@ -206,7 +207,7 @@ def local_programs(prefix):
         except FileNotFoundError:
             continue  # An updater removed a version between directory reads.
     if incomplete:
-        raise Problem("ユーザー用のアプリが多いため、検索できなかったフォルダーがあります。")
+        raise Problem(tr("ユーザー用のアプリが多いため、検索できなかったフォルダーがあります。"))
 
 
 def target(prefix, link):
@@ -236,7 +237,7 @@ def programs(prefix):
                 for item in entries:
                     remaining -= 1
                     if remaining < 0:
-                        raise Problem("スタートメニューの項目が多すぎます。「インストール済みを探す」から選んでください。")
+                        raise Problem(tr("スタートメニューの項目が多すぎます。「インストール済みを探す」から選んでください。"))
                     if depth < 6 and item.is_dir(follow_symlinks=False):
                         pending.append((Path(item.path), depth + 1))
                     elif item.name.lower().endswith(".lnk"):

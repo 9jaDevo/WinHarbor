@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .common import Problem, xdg
+from .i18n import tr
 
 SECTION = "[Default Applications]"
 
@@ -30,12 +31,12 @@ class Preference:
             return cls(path, "", 0o600, False, key, None, None)
         if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
                 or info.st_nlink != 1 or info.st_size > 4 * 1024**2):
-            raise Problem("既定アプリの設定ファイルを安全に更新できません。")
+            raise Problem(tr("既定アプリの設定ファイルを安全に更新できません。"))
         try:
             with path.open(encoding="utf-8", newline="") as file:
                 content = file.read()
         except UnicodeError as exc:
-            raise Problem("既定アプリの設定を UTF-8 で読み取れません。") from exc
+            raise Problem(tr("既定アプリの設定を UTF-8 で読み取れません。")) from exc
         return cls._parse(path, content, stat.S_IMODE(info.st_mode), True, key)
 
     @classmethod
@@ -48,11 +49,11 @@ class Preference:
                 active = text == SECTION
                 if active:
                     if section is not None:
-                        raise Problem("既定アプリの設定に同じセクションが複数あります。")
+                        raise Problem(tr("既定アプリの設定に同じセクションが複数あります。"))
                     section = index
             elif active and text.partition("=")[0].strip() == key:
                 if line is not None or "=" not in text:
-                    raise Problem("既定アプリの設定が重複しているか、形式が正しくありません。")
+                    raise Problem(tr("既定アプリの設定が重複しているか、形式が正しくありません。"))
                 line = index
         return cls(path, content, mode, exists, key, section, line)
 
@@ -95,7 +96,7 @@ class Preference:
         newline = "\r\n" if "\r\n" in self.content else "\n"
         prefix = handler + ";"
         if handler in self.handlers:
-            raise Problem("このリンクの設定は別の場所で変更されています。設定を確認してください。")
+            raise Problem(tr("このリンクの設定は別の場所で変更されています。設定を確認してください。"))
         added_newline = False
         if self.line is not None:
             lines[self.line] = lines[self.line].replace("=", "=" + prefix, 1)

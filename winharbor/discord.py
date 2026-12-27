@@ -19,6 +19,7 @@ from .common import (
 )
 from .diagnostics import DISCORD_SETUP
 from .environments import Environments, available_name, create_record
+from .i18n import tr
 from .jobs import Jobs
 from .locations import profile_path
 from .pe_resources import description
@@ -35,7 +36,7 @@ class Release:
 
     def verify(self, folder):
         if folder.name != "app-" + self.version:
-            raise Problem("確認したセットアップと Discord 本体の版が一致しません。")
+            raise Problem(tr("確認したセットアップと Discord 本体の版が一致しません。"))
         components.verify_file(folder / "Discord.exe", self.program)
         components.verify_file(folder / "resources/app.asar", self.archive)
         components.verify_file(folder / "updater.node", self.updater)
@@ -78,7 +79,7 @@ def clients(prefix):
         return
     for index, folder in enumerate(root.iterdir()):
         if index >= 512:
-            raise Problem("Discord のフォルダーに多数のファイルがあります。インストール先を確認してください。")
+            raise Problem(tr("Discord のフォルダーに多数のファイルがあります。インストール先を確認してください。"))
         if folder.is_symlink():
             continue
         if not VERSION_FOLDER.fullmatch(folder.name):
@@ -146,15 +147,15 @@ class Plan:
 def plan(store, info):
     unprivileged()
     if info.kind != "exe" or not DISCORD_SETUP.fullmatch(Path(info.path).stem):
-        raise Problem("Discord 公式の Windows 版 DiscordSetup.exe を選んでください。")
+        raise Problem(tr("Discord 公式の Windows 版 DiscordSetup.exe を選んでください。"))
     if info.identity[2] > 512 * 1024**2:
-        raise Problem("このサイズの Discord セットアップには対応していません。")
+        raise Problem(tr("このサイズの Discord セットアップには対応していません。"))
     sha = digest(info)
     downloads = []
     release = next((item for item in RELEASES if item.installer == sha), None)
     if not release:
         if description(info.path) != "Discord - https://discord.com/":
-            raise Problem("Discord 公式のセットアップを確認できません。ファイル名だけでは判定できません。")
+            raise Problem(tr("Discord 公式のセットアップを確認できません。ファイル名だけでは判定できません。"))
         if not components.installed(store, "signatures"):
             downloads.append("signatures")
     envs = Environments(store)
@@ -170,7 +171,7 @@ def plan(store, info):
         ready = False
     if not ready:
         if current:
-            raise Problem("Discord 専用の環境で Wine 11.0 を確認できません。ランタイムを確認してください。")
+            raise Problem(tr("Discord 専用の環境で Wine 11.0 を確認できません。ランタイムを確認してください。"))
         runtime = None
         if not components.installed(store, "wine"):
             downloads.append("wine")
@@ -183,7 +184,7 @@ def _verify_publisher(store, path):
     ca = components.system_ca_bundle()
     signer = components.authenticode(store, path, ca, ca, msix=False)
     if not signer.startswith("CN=Discord Inc.,O=Discord Inc.,"):
-        raise Problem("Discord Inc. の署名を確認できないため、中止しました。")
+        raise Problem(tr("Discord Inc. の署名を確認できないため、中止しました。"))
 
 
 def _environment(store, runtime):
@@ -197,20 +198,20 @@ def _environment(store, runtime):
             store.set_preference(db, PREFERENCE, key)
         env = store.get("environments", key, db=db)
         if env["runtime"] != runtime or env["arch"] != "win64":
-            raise Problem("専用の環境が変更されました。もう一度開いてください。")
+            raise Problem(tr("専用の環境が変更されました。もう一度開いてください。"))
         return env
 
 
 def _wait(jobs, key):
     result = jobs.wait(key, mode="session", timeout=600)
     if result["phase"] != "done" or result["code"] != 0:
-        raise Problem(result["error"] or "インストールが完了しませんでした。実行状況でログを確認してください。")
+        raise Problem(result["error"] or tr("インストールが完了しませんでした。実行状況でログを確認してください。"))
 
 
 def _prepare(store, env, jobs, local, progress):
     item = wine_mono.select(store, env)
     if item != wine_mono.release("11.0"):
-        raise Problem("Windows 版 Discord の準備には Wine 11.0 が必要です。")
+        raise Problem(tr("Windows 版 Discord の準備には Wine 11.0 が必要です。"))
     envs = Environments(store)
     with envs.maintenance(env["id"]) as (current, prefix):
         if prefix and wine_mono.installed(prefix, item):
@@ -221,7 +222,7 @@ def _prepare(store, env, jobs, local, progress):
             prefix = envs.prefix(current, create=True)
             (profile_path(prefix) / "Desktop").mkdir(mode=0o700, parents=True)
     info = wine_mono.prepare(store, env, item, local=local, progress=progress)
-    progress("Discord が使う部品を追加中…")
+    progress(tr("Discord が使う部品を追加中…"))
     _wait(jobs, wine_mono.start(jobs, env, item, info))
 
 
@@ -230,7 +231,7 @@ def before_setup(session, output):
     session.wait_server(timeout=1)
     root = directory(session.prefix)
     if root.resolve() != root or os.path.lexists(root):
-        raise Problem("Discord のファイルが残っています。上書きせずに中止しました。")
+        raise Problem(tr("Discord のファイルが残っています。上書きせずに中止しました。"))
     profile = profile_path(session.prefix)
     # The publisher directory is spelled "Discord Inc." on Windows.
     # Win32 trims the trailing dot, while Mono can fail to create it.
@@ -238,7 +239,7 @@ def before_setup(session, output):
     desktop = profile / "Desktop"
     for folder in (desktop, menu):
         if folder.resolve() != folder or os.path.lexists(folder / "Discord.lnk"):
-            raise Problem("既存のショートカットを保護するため、中止しました。")
+            raise Problem(tr("既存のショートカットを保護するため、中止しました。"))
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     session.prepare_squirrel(output)
 
@@ -246,10 +247,10 @@ def before_setup(session, output):
 def _client(store, prefix, setup):
     root = directory(prefix)
     if root.resolve() != root or not root.is_dir():
-        raise Problem("Discord のインストール先が見つかりません。実行状況でログを確認してください。")
+        raise Problem(tr("Discord のインストール先が見つかりません。実行状況でログを確認してください。"))
     candidates = list(clients(prefix))
     if len(candidates) != 1:
-        raise Problem("Discord の本体を特定できません。インストール先を確認してください。")
+        raise Problem(tr("Discord の本体を特定できません。インストール先を確認してください。"))
     folder = candidates[0].parent
     if setup.release:
         setup.release.verify(folder)
@@ -257,25 +258,25 @@ def _client(store, prefix, setup):
         for name in ("resources/app.asar", "updater.node"):
             path = folder / name
             if not path.is_file() or path.resolve() != path:
-                raise Problem("Discord の構成ファイルが不足しているか、リンクに変わりました。")
+                raise Problem(tr("Discord の構成ファイルが不足しているか、リンクに変わりました。"))
         _verify_publisher(store, folder / "Discord.exe")
     info = inspect_file(folder / "Discord.exe")
     if info.arch != "x64":
-        raise Problem("Windows 版 Discord の 64 bit 用インストーラーを選んでください。")
+        raise Problem(tr("Windows 版 Discord の 64 bit 用インストーラーを選んでください。"))
     return info
 
 
 def _snapshot(store, setup, snapshot, local, progress):
     # Keep the installer away from adjacent DLLs in Downloads. The worker
     # rechecks both file identity and digest before executing this copy.
-    progress("セットアップを確認中…")
+    progress(tr("セットアップを確認中…"))
     source = setup.source
     if inspect_file(source.path) != source:
-        raise Problem("ファイルが変更されました。もう一度開いてください。")
+        raise Problem(tr("ファイルが変更されました。もう一度開いてください。"))
     fd = os.open(source.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as src, snapshot.open("xb") as dest:
         if file_identity(os.fstat(fd)) != source.identity:
-            raise Problem("セットアップが変更されました。もう一度開いてください。")
+            raise Problem(tr("セットアップが変更されました。もう一度開いてください。"))
         remaining = source.identity[2]
         while remaining and (data := src.read(min(remaining, 1024 * 1024))):
             dest.write(data)
@@ -284,14 +285,14 @@ def _snapshot(store, setup, snapshot, local, progress):
     if "signatures" in setup.downloads:
         components.install(store, "signatures", local=local, progress=progress)
     if not setup.release:
-        progress("Discord Inc. の署名を確認中…")
+        progress(tr("Discord Inc. の署名を確認中…"))
         _verify_publisher(store, snapshot)
 
 
 def _install(store, setup, folder, local, progress, with_updates):
     snapshot = folder / "DiscordSetup.exe"
     if with_updates and not setup.release:
-        raise Problem("この版の初回更新には未対応です。通常の追加をお試しください。")
+        raise Problem(tr("この版の初回更新には未対応です。通常の追加をお試しください。"))
     _snapshot(store, setup, snapshot, local, progress)
     updates = discord_updates.stage(folder, setup.release.version, local, progress) if with_updates else []
     if "wine" in setup.downloads:
@@ -307,10 +308,10 @@ def _install(store, setup, folder, local, progress, with_updates):
         "SELECT 1 FROM jobs WHERE environment=? AND kind='exe' AND fingerprint=? "
         "AND phase='done' AND code=0 LIMIT 1", env["id"], setup.sha256))
     if not recovery:
-        progress("Windows 版 Discord をインストール中…")
+        progress(tr("Windows 版 Discord をインストール中…"))
         _wait(jobs, jobs.submit(env, inspect_file(snapshot), extra=["--silent"], discord_setup=True,
                                 expected_digest=setup.sha256))
-    progress("Discord 本体を確認中…")
+    progress(tr("Discord 本体を確認中…"))
     with Environments(store).maintenance(env["id"]) as (_, prefix):
         client = _client(store, prefix, setup)
         if updates and not (root / "installer.db").exists():
@@ -323,8 +324,8 @@ def install(store, setup, *, local=None, with_updates=False, progress=lambda mes
     try:
         with locked(store.paths.locks / "discord-setup.lock"):
             if registered(store):
-                raise Problem("Windows 版 Discord は追加済みです。アプリ一覧から起動してください。")
+                raise Problem(tr("Windows 版 Discord は追加済みです。アプリ一覧から起動してください。"))
             with tempfile.TemporaryDirectory(dir=store.paths.data) as folder:
                 return _install(store, setup, Path(folder), local, progress, with_updates)
     except BlockingIOError as exc:
-        raise Problem("別の画面で Discord を準備中です。完了までお待ちください。") from exc
+        raise Problem(tr("別の画面で Discord を準備中です。完了までお待ちください。")) from exc

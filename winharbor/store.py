@@ -6,6 +6,7 @@ import stat
 from contextlib import contextmanager
 
 from .common import Paths, Problem
+from .i18n import tr
 
 SCHEMA = """
 CREATE TABLE runtimes (
@@ -48,7 +49,7 @@ class Store:
         if os.path.lexists(self.filename):
             st = self.filename.lstat()
             if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_uid != os.getuid():
-                raise Problem("カタログには本人が所有する、リンクのない通常ファイルが必要です。")
+                raise Problem(tr("カタログには本人が所有する、リンクのない通常ファイルが必要です。"))
             if stat.S_IMODE(st.st_mode) != 0o600:
                 os.chmod(self.filename, 0o600)
             # Even IF NOT EXISTS takes a writer through SQLite's commit path.
@@ -56,7 +57,8 @@ class Store:
             with self.transaction() as db:
                 if db.execute("PRAGMA user_version").fetchone()[0] == 1:
                     tables = db.execute("SELECT name FROM sqlite_master WHERE type='table'")
-                    required = {"preferences", "games", "game_mode", "app_controls", "file_sets", "file_set_entries"}
+                    required = {"preferences", "games", "game_library", "game_mode", "app_controls",
+                                "file_sets", "file_set_entries", "document_backups", "app_access"}
                     if required <= {row[0] for row in tables}:
                         return
         # Another launcher may have completed initialization since our read.
@@ -67,7 +69,7 @@ class Store:
                     if statement.strip():
                         db.execute(statement)
             elif version != 1:
-                raise Problem(f"カタログ形式 {version} に対応する WinHarbor を使用してください。")
+                raise Problem(tr("カタログ形式 {0} に対応する WinHarbor を使用してください。", version))
             # These additions leave every 1.0 table and existing association intact.
             db.execute("CREATE TABLE IF NOT EXISTS preferences (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, name TEXT NOT NULL, "
@@ -75,10 +77,20 @@ class Store:
                        "UNIQUE(platform,target))")
             db.execute("CREATE TABLE IF NOT EXISTS game_mode (app TEXT PRIMARY KEY "
                        "REFERENCES apps(id) ON DELETE CASCADE)")
+            # Older catalogs used DirectX as the only marker for library membership.
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='game_library'").fetchone():
+                db.execute("CREATE TABLE game_library (app TEXT PRIMARY KEY REFERENCES apps(id) ON DELETE CASCADE)")
+                db.execute("INSERT INTO game_library SELECT app FROM game_mode")
             db.execute("CREATE TABLE IF NOT EXISTS app_controls (app TEXT PRIMARY KEY "
                        "REFERENCES apps(id) ON DELETE CASCADE)")
             db.execute("CREATE TABLE IF NOT EXISTS file_sets (id TEXT PRIMARY KEY, "
                        "name TEXT NOT NULL UNIQUE, revision INTEGER NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS app_access (app TEXT PRIMARY KEY "
+                       "REFERENCES apps(id) ON DELETE CASCADE, rule TEXT NOT NULL)")
+            # A backup survives removal of the application, environment or launch log.
+            db.execute("CREATE TABLE IF NOT EXISTS document_backups (id TEXT PRIMARY KEY, "
+                       "path TEXT NOT NULL, created REAL NOT NULL, size INTEGER NOT NULL, "
+                       "sha256 TEXT NOT NULL)")
             # Keep the original target visible for repair if an app is removed.
             db.execute("CREATE TABLE IF NOT EXISTS file_set_entries ("
                        "set_id TEXT NOT NULL REFERENCES file_sets(id) ON DELETE CASCADE, "
@@ -96,7 +108,7 @@ class Store:
             yield db
             db.commit()
         except sqlite3.IntegrityError as exc:
-            raise Problem(f"登録済みの名前・パス、または参照先を確認してください（{exc}）。") from exc
+            raise Problem(tr("登録済みの名前・パス、または参照先を確認してください（{0}）。", exc)) from exc
         finally:
             # close also rolls back an interrupted transaction
             db.close()
@@ -131,15 +143,15 @@ class Store:
         }
         rows = db.execute(f"SELECT * FROM {table} WHERE {conditions[table]}", {"key": key}).fetchall()
         if not rows:
-            raise Problem(f"指定した登録がありません（{table}）: {key}")
+            raise Problem(tr("指定した登録がありません（{0}）: {1}", table, key))
         if len(rows) > 1:
-            raise Problem(f"同名の登録が複数あります。ID で指定してください: {key}")
+            raise Problem(tr("同名の登録が複数あります。ID で指定してください: {0}", key))
         row = dict(rows[0])
         if table == "apps":
             row["game"] = bool(db.execute("SELECT 1 FROM game_mode WHERE app=?", (row["id"],)).fetchone())
             row["app_controls"] = bool(db.execute("SELECT 1 FROM app_controls WHERE app=?", (row["id"],)).fetchone())
         if row.get("archived") and not include_archived:
-            raise Problem("この環境は削除済みです。復元してから使用してください。")
+            raise Problem(tr("この環境は削除済みです。復元してから使用してください。"))
         return row
 
     def update_job(self, key, **values):

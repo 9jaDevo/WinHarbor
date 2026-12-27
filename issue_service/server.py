@@ -22,7 +22,7 @@ from flask import (
     send_from_directory,
 )
 
-from winharbor import VERSION
+from winharbor import VERSION, compatibility
 
 OWNER = 234357904  # GitHub numeric account ID, not a mutable login or a client claim.
 SITE = Path(__file__).resolve().parents[1] / "website"
@@ -99,6 +99,7 @@ def create_app(origin, database, client="", secret=""):
         raise ValueError("Use HTTPS or local 127.0.0.1")
     app = Flask(__name__, static_folder=None, template_folder=str(SITE))
     app.config.update(MAX_CONTENT_LENGTH=16384, TRUSTED_HOSTS=[url.hostname])
+    records = {lang: compatibility.catalog(lang) for lang in ("ja", "en")}
     # Change the URL whenever a deployed asset changes, even behind a caching proxy.
     app.jinja_env.globals["asset_versions"] = {
         name: hashlib.sha256((SITE / name).read_bytes()).hexdigest()[:16]
@@ -401,7 +402,9 @@ def create_app(origin, database, client="", secret=""):
         if language is None:
             preferred = (tag.lower().split("-")[0] for tag, weight in request.accept_languages if weight > 0)
             language = next((lang for lang in preferred if lang in {"ja", "en"}), "en")
-        page = app.make_response(render_template("index.html", language=language, origin=origin, version=VERSION))
+        page = app.make_response(render_template(
+            "index.html", language=language, origin=origin, version=VERSION, records=records[language],
+        ))
         page.headers["Content-Language"] = language
         if request.path == "/":
             page.vary.add("Accept-Language")

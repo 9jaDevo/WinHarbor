@@ -13,6 +13,7 @@ from .apps import Applications
 from .common import Problem, inspect_file, unprivileged
 from .environments import Environments
 from .graphics import launch_session
+from .i18n import tr
 from .jobs import Jobs
 from .packages import payload_hash as _payload_hash
 from .store import Store
@@ -21,9 +22,9 @@ from .store import Store
 # execute, including Electron resources, native modules and adjacent DLLs.
 # Derived from the signed app/ tree of packages.CLAUDE_MSIX (19.9903.1.0).
 PAYLOAD_HASH = "f15d79d0d57837f6f25f40fa3bffaa57f960913fe146057bc7713a98c42b9b0a"
-INVALID = "Claude のリンクを確認できません。アプリからログインをやり直してください。"
-CLOSED = "Windows 版 Claude を開いたまま、もう一度ログインしてください。"
-FAILED = "Claude に戻れませんでした。WinHarbor の Claude の設定を確認してください。"
+INVALID = tr("Claude のリンクを確認できません。アプリからログインをやり直してください。")
+CLOSED = tr("Windows 版 Claude を開いたまま、もう一度ログインしてください。")
+FAILED = tr("Claude に戻れませんでした。WinHarbor の Claude の設定を確認してください。")
 
 
 def is_login(uri):
@@ -42,7 +43,7 @@ def verify_payload(store, env_id):
     path = packages.claude_executable(store, env_id)
     exe = inspect_file(path)
     if (exe.path != str(path) or _payload_hash(path.parent) != PAYLOAD_HASH or inspect_file(path) != exe):
-        raise Problem("Claude のファイルが署名済みの内容と異なるため、ログインを中止しました。")
+        raise Problem(tr("Claude のファイルが署名済みの内容と異なるため、ログインを中止しました。"))
     return exe
 
 
@@ -52,12 +53,12 @@ def restore(store, environment=None):
     envs = Environments(store)
     env = store.get("environments", environment) if environment else envs.standard()
     if not env:
-        raise Problem("Windows 版 Claude が残っている実行環境を指定してください。")
+        raise Problem(tr("Windows 版 Claude が残っている実行環境を指定してください。"))
     key = env["id"]
     with envs.gate(key), envs.lease(key, shared=True):
         env = store.get("environments", key)
         if env["phase"] != "ready" or not envs.prefix(env):
-            raise Problem("使用できる Windows 環境に Claude が見つかりません。")
+            raise Problem(tr("使用できる Windows 環境に Claude が見つかりません。"))
         info = verify_payload(store, key)
         return Applications(store).add(info, key, name="Claude", args=["--disable-gpu"], reuse=True)
 
@@ -76,7 +77,7 @@ def _running(store):
             raise Problem(CLOSED)
         running[app["id"]] = job
     if len(running) > 1:
-        raise Problem("複数の Windows 版 Claude が開いています。ログインするアプリだけを開いてください。")
+        raise Problem(tr("複数の Windows 版 Claude が開いています。ログインするアプリだけを開いてください。"))
     return next(iter(running.values()), None)
 
 
@@ -103,7 +104,7 @@ def _previous(handler, uri):
     if not handler or handler == desktop.CLAUDE_DESKTOP:
         if is_login(uri):
             raise Problem(CLOSED)
-        raise Problem("この種類のリンクを開くアプリがありません。通常のリンクには元の Claude が必要です。")
+        raise Problem(tr("この種類のリンクを開くアプリがありません。通常のリンクには元の Claude が必要です。"))
     from gi.repository import Gio
     app = Gio.DesktopAppInfo.new(handler)
     if not app or not app.supports_uris() or not app.launch_uris([uri], None):
@@ -115,7 +116,7 @@ def dispatch(store, uri):
     login = is_login(uri)
     settings = desktop.claude_links(store, verify=True)
     if not settings.get("active", settings["enabled"]):
-        raise Problem("WinHarbor の Claude の設定で、ブラウザーからのログインを有効にしてください。")
+        raise Problem(tr("WinHarbor の Claude の設定で、ブラウザーからのログインを有効にしてください。"))
     job = _running(store) if login else None
     if job:
         if settings.get("automatic") and settings["app"] != job["app"]:

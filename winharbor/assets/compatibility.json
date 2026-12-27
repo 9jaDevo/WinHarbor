@@ -1,0 +1,180 @@
+{
+  "labels": {
+    "title": {"ja": "アプリの動作確認", "en": "App compatibility"},
+    "intro": {
+      "ja": "過去に試した版と環境での結果です。使いたい操作ごとに確認してください。記録がない項目は「未確認」と表示します。",
+      "en": "These results apply to the versions and environments shown. Check each task you need. Tasks without a recorded result are marked “Unverified”."
+    },
+    "search": {"ja": "アプリ名や操作、ファイル形式で検索", "en": "Search by app, task or file type"},
+    "empty": {"ja": "該当する記録がありません。別のキーワードで検索してください。", "en": "No matching records. Try another search term."},
+    "source": {"ja": "確認記録を読む", "en": "Read the test notes"}
+  },
+  "tasks": {
+    "install": {"ja": "インストール・追加", "en": "Install or add"},
+    "launch": {"ja": "起動", "en": "Launch"},
+    "login": {"ja": "ログイン", "en": "Sign in"},
+    "use": {"ja": "基本操作", "en": "Basic tasks"},
+    "save": {"ja": "保存・書き出し", "en": "Save or export"},
+    "update": {"ja": "自動更新", "en": "Automatic updates"}
+  },
+  "statuses": {
+    "verified": {"ja": "確認済み", "en": "Verified"},
+    "partial": {"ja": "一部確認", "en": "Partially verified"},
+    "failed": {"ja": "失敗", "en": "Failed"},
+    "unsupported": {"ja": "非対応", "en": "Unsupported"},
+    "untested": {"ja": "未確認", "en": "Unverified"}
+  },
+  "apps": [
+    {
+      "name": "LibreOffice",
+      "version": "26.8.3",
+      "environment": {"ja": "Wine 11 · Windows x64 版", "en": "Wine 11 · Windows x64"},
+      "source": "COMPATIBILITY.md?plain=1#L46-L60",
+      "results": {
+        "install": {"status": "verified", "ja": "MSI からインストール", "en": "Installed from the MSI."},
+        "launch": {"status": "verified", "ja": "Writer と Calc を起動", "en": "Launched Writer and Calc."},
+        "use": {"status": "verified", "ja": "Writer で DOCX、Calc で XLSX を編集", "en": "Edited a DOCX in Writer and an XLSX in Calc."},
+        "save": {"status": "verified", "ja": "Linux 上の元のファイルに上書き保存。すべての書式の再現性は未確認です。", "en": "Saved changes to the original files on Linux. Formatting fidelity may vary."}
+      }
+    },
+    {
+      "name": "Notepad++",
+      "version": "8.9.9.1",
+      "environment": {"ja": "Wine 11 · x86 / x64 · X11、IBus、Mozc", "en": "Wine 11 · x86 / x64 · X11, IBus, Mozc"},
+      "source": "COMPATIBILITY.md?plain=1#L46-L54",
+      "results": {
+        "install": {"status": "verified", "ja": "32 ビット版と 64 ビット版のポータブル ZIP を追加", "en": "Added both 32-bit and 64-bit portable ZIPs."},
+        "launch": {"status": "verified", "ja": "Linux のテキストファイルを開く", "en": "Opened a text file from Linux."},
+        "use": {"status": "verified", "ja": "日本語の変換・確定と Linux とのコピー・貼り付け", "en": "Typed Japanese with Mozc and copied text between Linux and Notepad++."},
+        "save": {"status": "verified", "ja": "日本語を元のファイルに保存", "en": "Saved Japanese text to the original file."}
+      }
+    },
+    {
+      "name": "サクラエディタ",
+      "name_en": "Sakura Editor",
+      "version": "2.4.3",
+      "environment": {"ja": "Wine 11 · x86", "en": "Wine 11 · x86"},
+      "source": "COMPATIBILITY.md?plain=1#L46-L52",
+      "results": {
+        "install": {"status": "verified", "ja": "本体入り ZIP とインストーラー入り ZIP から追加", "en": "Used ZIPs containing the portable app and the installer."},
+        "launch": {"status": "verified", "ja": "Linux の TXT ファイルを開く", "en": "Opened a TXT file from Linux."},
+        "use": {"status": "verified", "ja": "編集中に別の Markdown ファイルを開く", "en": "Opened a second Markdown file during editing."},
+        "save": {"status": "verified", "ja": "UTF-8、BOM 付き UTF-8、CP932 で原本に保存", "en": "Saved to the original file in UTF-8, UTF-8 with BOM and CP932."}
+      }
+    },
+    {
+      "name": "SumatraPDF",
+      "version": "3.6.1",
+      "environment": {"ja": "Wine 11 · x64", "en": "Wine 11 · x64"},
+      "source": "COMPATIBILITY.md?plain=1#L46-L55",
+      "results": {
+        "install": {"status": "verified", "ja": "ポータブル ZIP を追加", "en": "Added the portable ZIP."},
+        "launch": {"status": "verified", "ja": "Linux 上の PDF を開く", "en": "Opened a PDF from Linux."},
+        "use": {"status": "verified", "ja": "PDF 内のテスト画像を表示", "en": "Displayed a test image in the PDF."}
+      }
+    },
+    {
+      "name": "qView",
+      "version": "7.1",
+      "environment": {"ja": "Wine 11 · x64", "en": "Wine 11 · x64"},
+      "source": "COMPATIBILITY.md?plain=1#L46-L56",
+      "results": {
+        "install": {"status": "verified", "ja": "ポータブル ZIP を追加", "en": "Added the portable ZIP."},
+        "launch": {"status": "verified", "ja": "Linux 上の画像を開く", "en": "Opened an image from Linux."},
+        "use": {"status": "verified", "ja": "PNG 画像を表示", "en": "Displayed a PNG image."}
+      }
+    },
+    {
+      "name": "VLC",
+      "version": "3.0.24",
+      "environment": {"ja": "Wine 11 · x64", "en": "Wine 11 · x64"},
+      "source": "COMPATIBILITY.md?plain=1#L46-L57",
+      "results": {
+        "install": {"status": "verified", "ja": "ポータブル ZIP を追加", "en": "Added the portable ZIP."},
+        "launch": {"status": "verified", "ja": "Linux 上の MP4 を開く", "en": "Opened an MP4 from Linux."},
+        "use": {"status": "partial", "ja": "MP4 の映像を再生。音声出力は未確認です。", "en": "Played MP4 video. Audio output remains unverified."}
+      }
+    },
+    {
+      "name": "Discord",
+      "version": "1.0.9273 / 1.0.9274",
+      "environment": {"ja": "Wine 11 · x64", "en": "Wine 11 · x64"},
+      "source": "COMPATIBILITY.md?plain=1#L25-L26",
+      "results": {
+        "install": {"status": "verified", "ja": "セットアップと初回更新用ファイルの準備", "en": "Ran setup and prepared the initial update files."},
+        "launch": {"status": "verified", "ja": "日本語のログイン画面を表示。停止後の再起動も確認しました。", "en": "Reached the Japanese sign-in screen on launch and after restarting."},
+        "login": {"status": "untested", "ja": "実際のアカウントでの認証", "en": "Signing in with a real account."},
+        "use": {"status": "untested", "ja": "メッセージ送信、音声・ビデオ通話、オーバーレイ、Phoenix", "en": "Messaging, voice and video calls, overlays and Phoenix."},
+        "update": {"status": "untested", "ja": "以降の版への自動更新", "en": "Automatic updates to later versions."}
+      }
+    },
+    {
+      "name": "Claude",
+      "version": "19.9903.1.0",
+      "environment": {"ja": "Wine 11 · x64 · Linux 版 Chrome", "en": "Wine 11 · x64 · Chrome on Linux"},
+      "source": "TESTING-HISTORY.md?plain=1#L776-L779",
+      "results": {
+        "install": {"status": "verified", "ja": "署名付き MSIX を確認して登録", "en": "Verified and registered the signed MSIX."},
+        "launch": {"status": "verified", "ja": "起動中のアプリで Chrome からのテスト用リンクを受信", "en": "Launched the app and received a test link from Chrome."},
+        "login": {"status": "untested", "ja": "実際のアカウントでの認証", "en": "Signing in with a real account."},
+        "use": {"status": "untested", "ja": "文書の編集、Cowork", "en": "Editing documents and using Cowork."}
+      }
+    },
+    {
+      "name": "LINE",
+      "version": "26.7.0.4043",
+      "environment": {"ja": "Wine 11 · x64 · Windows 11 設定", "en": "Wine 11 · x64 · Windows 11 mode"},
+      "source": "COMPATIBILITY.md?plain=1#L25",
+      "results": {
+        "install": {"status": "partial", "ja": "本体入りインストーラーの使用許諾画面まで確認", "en": "The full installer reached the license screen."},
+        "launch": {"status": "failed", "ja": "本体が CRYPT32.dll の署名確認で停止", "en": "The app stopped at the signature check for CRYPT32.dll."},
+        "login": {"status": "untested", "ja": "実際のアカウントでの認証、QR コードでのログイン", "en": "Account and QR code sign-in."},
+        "use": {"status": "untested", "ja": "トーク、通話", "en": "Messaging and calls."}
+      }
+    },
+    {
+      "name": "DaVinci Resolve",
+      "version": "21.2.2",
+      "environment": {"ja": "Ubuntu 24.04 · Wine 11 x64 · NVIDIA RTX 5060 Ti", "en": "Ubuntu 24.04 · Wine 11 x64 · NVIDIA RTX 5060 Ti"},
+      "source": "COMPATIBILITY.md?plain=1#L283-L305",
+      "results": {
+        "launch": {"status": "verified", "ja": "GPU 連携を設定して Windows 版を起動", "en": "Launched the Windows version with GPU integration enabled."},
+        "use": {"status": "untested", "ja": "Studio 版、外部プラグイン、AMD・Intel GPU での動作", "en": "Studio, third-party plug-ins and AMD or Intel GPUs."},
+        "save": {"status": "verified", "ja": "クイックエクスポートで H.264 Master と ProRes 422 HQ の MOV を出力。長時間の動画は未確認です。", "en": "Quick Export produced H.264 Master and ProRes 422 HQ MOV files. Long exports remain unverified."}
+      }
+    },
+    {
+      "name": "Steam",
+      "version": "1.0.0.87",
+      "environment": {"ja": "Linux 版 · Flatpak 1.14.6 · オフライン", "en": "Linux · Flatpak 1.14.6 · Offline"},
+      "source": "TESTING-HISTORY.md?plain=1#L684-L692",
+      "results": {
+        "launch": {"status": "verified", "ja": "Linux 版クライアントのサインイン画面を表示", "en": "Opened the Linux client’s sign-in screen."},
+        "login": {"status": "untested", "ja": "実際のアカウントでの認証", "en": "Signing in with a real account."},
+        "use": {"status": "untested", "ja": "実際のライブラリからのゲーム起動。対応状況はタイトルや Proton の版で異なります。", "en": "Launching games from a real library. Compatibility varies by game and Proton version."}
+      }
+    },
+    {
+      "name": "Heroic",
+      "version": "2.22.4",
+      "environment": {"ja": "Linux 版 · Wine 11 · Windows 版 OpenTTD 15.3", "en": "Linux · Wine 11 · OpenTTD 15.3 for Windows"},
+      "source": "TESTING-HISTORY.md?plain=1#L442-L453",
+      "results": {
+        "launch": {"status": "verified", "ja": "手動で追加した OpenTTD を Heroic から起動", "en": "Launched a manually added copy of OpenTTD through Heroic."},
+        "login": {"status": "untested", "ja": "Epic Games、GOG、Amazon Games の認証", "en": "Signing in to Epic Games, GOG or Amazon Games."},
+        "use": {"status": "verified", "ja": "OpenTTD のマップを生成", "en": "Generated an OpenTTD map."},
+        "save": {"status": "verified", "ja": "OpenTTD のマップを保存", "en": "Saved an OpenTTD map."}
+      }
+    },
+    {
+      "name": "Xbox PC / PC Game Pass",
+      "version": "",
+      "environment": {"ja": "Wine · Windows サービスの制約", "en": "Wine · Windows service requirements"},
+      "source": "COMPATIBILITY.md?plain=1#L33",
+      "results": {
+        "launch": {"status": "unsupported", "ja": "Xbox PC アプリに必要な Microsoft Gaming Services は Wine で利用できません。", "en": "The Xbox PC app requires Microsoft Gaming Services, which Wine cannot provide."},
+        "use": {"status": "unsupported", "ja": "Windows のサービスやストア認証が必要なゲームには Windows が必要です。仮想 PC 内での動作は未確認です。", "en": "Games requiring Windows services or Store licensing need Windows. Use in a virtual PC remains unverified."}
+      }
+    }
+  ]
+}

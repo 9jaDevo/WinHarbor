@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from . import locations
 from .common import Problem
+from .i18n import tr
 from .registry import registry_string
 
 SCHEME = re.compile(r"[a-z][a-z0-9+.-]{1,62}")
@@ -34,7 +35,7 @@ COMMAND = re.compile(r'"([^"]+\.exe)"\s+(?:(--)\s+)?"%1"', re.IGNORECASE)
 CALLBACK = re.compile(
     r"(?:^|[/._-])(?:auth(?:enticate|entication)?|login|sign-?in|oauth2?|callback|redirect)"
     r"(?:$|[/._-])", re.IGNORECASE)
-INVALID = "ブラウザーからのリンクを確認できません。アプリからやり直してください。"
+INVALID = tr("ブラウザーからのリンクを確認できません。アプリからやり直してください。")
 
 
 def app_scheme(value):
@@ -43,7 +44,7 @@ def app_scheme(value):
 
 def check_scheme(scheme):
     if scheme != "claude" and not app_scheme(scheme):
-        raise Problem("この種類のリンクは設定できません。")
+        raise Problem(tr("この種類のリンクは設定できません。"))
     return scheme
 
 
@@ -80,7 +81,7 @@ def _registrations(path):
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as stream:
         info = os.fstat(stream.fileno())
         if not stat.S_ISREG(info.st_mode) or info.st_size > 32 * 1024**2:
-            raise Problem("アプリのリンク設定を安全に読み取れません。")
+            raise Problem(tr("アプリのリンク設定を安全に読み取れません。"))
         sections = {}
         entry = None
         for line in stream:
