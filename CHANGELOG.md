@@ -2,6 +2,11 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.1
+
+- Search for `.pdf` or `.xlsx` in App compatibility. The desktop app and website now find the same records with or without the leading dot. Thanks to [shi1720](https://github.com/shi1720) for [the fix](https://github.com/AtsukiMC/WinHarbor/pull/38).
+- [Compare apps by task](https://winharbor.hikariserver.com/en/compatibility) on the website and share a link to a specific test result. This update does not change which apps or file types have been verified.
+
 ## 3.6.0
 
 - Open a file set from a desktop shortcut. Review missing files or updated executables, choose which files to open, and retry just the failed entries.
