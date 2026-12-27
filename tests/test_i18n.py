@@ -132,6 +132,24 @@ class LocalizationTests(unittest.TestCase):
                     self.assertIn(expected, result.stderr)
                     self.assertIn(item, result.stderr)
 
+    def test_json_does_not_change_the_language_of_stderr(self):
+        key = "未設定 {0}"
+        with tempfile.TemporaryDirectory() as home:
+            for lang, expected in (
+                ("en", f"Game ID {key} was not found. Check games list."),
+                ("ja", f"ゲーム ID {key} が見つかりません。games list で確認してください。"),
+            ):
+                for flags in ([], ["--json"]):
+                    with self.subTest(lang=lang, flags=flags):
+                        result = subprocess.run(
+                            [PROGRAM, *flags, "games", "run", key], check=False, text=True, capture_output=True,
+                            timeout=15,
+                            env={"HOME": home, "PATH": home, "LANG": "C.UTF-8", "WINHARBOR_LANG": lang},
+                        )
+                        self.assertEqual(result.returncode, 1)
+                        self.assertEqual(result.stdout, "")
+                        self.assertEqual(result.stderr, f"WinHarbor: {expected}\n")
+
     def test_component_requirements_and_launch_advice_in_english(self):
         with zipfile.ZipFile(PROGRAM) as archive:
             data = archive.read("winharbor/locale/en/LC_MESSAGES/winharbor.mo")
@@ -179,6 +197,16 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(i18n.tr("元の値 {0}", 2), "元の値 2")
                 raise Problem()
             self.assertEqual(i18n.tr("元の値"), "Translated")
+
+    def test_json_error_only_translates_marked_parts(self):
+        with patch.object(i18n, "catalog") as catalog:
+            translations = {"状態 {0}: {1}": "Status {0}: {1}", "未設定": "Not set"}
+            catalog.return_value.gettext.side_effect = translations.__getitem__
+            with i18n.source_messages():
+                message = i18n.tr("状態 {0}: {1}", i18n.tr("未設定"), "未設定")
+                self.assertEqual(json.dumps(message, ensure_ascii=False), '"状態 未設定: 未設定"')
+            self.assertEqual(i18n.error_text(Problem(message)), "Status Not set: 未設定")
+            self.assertEqual(i18n.error_text(Problem("未設定")), "未設定")
 
     def test_unsafe_settings_file(self):
         with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, {"XDG_CONFIG_HOME": home}):

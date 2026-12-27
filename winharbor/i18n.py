@@ -98,6 +98,33 @@ def translate_marked(message):
     return message if _source_messages.get() else catalog().gettext(message)
 
 
-def tr(message, *values):
-    translated = translate_marked(message)
+def _localized(message, values):
+    translated = catalog().gettext(message)
     return translated.format(*values) if values else translated
+
+
+class _SourceMessage(str):
+    """Keep the JSON string intact, but retain its template if it reaches stderr."""
+
+    def __new__(cls, message, values=()):
+        text = super().__new__(cls, message.format(*values) if values else message)
+        text.template = message
+        text.values = values
+        return text
+
+    def localized(self):
+        values = tuple(v.localized() if isinstance(v, _SourceMessage) else v for v in self.values)
+        return _localized(self.template, values)
+
+
+def error_text(exc):
+    """Render only marked messages after leaving the JSON context, never arbitrary user text."""
+    if len(exc.args) == 1 and isinstance(exc.args[0], _SourceMessage):
+        return exc.args[0].localized()
+    return str(exc)
+
+
+def tr(message, *values):
+    if _source_messages.get():
+        return _SourceMessage(message, values)
+    return _localized(message, values)
