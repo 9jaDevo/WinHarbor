@@ -97,8 +97,15 @@ def launch(env, name, path, arch, args):
         assert "短いパス名" not in cli("logs", job["id"])
     else:
         wait_for(lambda: "短いパス名を使用" in cli("logs", job["id"]))
-    local = "ゲーム専用のフォルダーから DirectX" in cli("logs", job["id"])
-    assert local == bool(os.getenv("TEST_LOCAL_DLLS")), "Unexpected DirectX launch method"
+    local = "アプリ専用のフォルダーから DirectX" in cli("logs", job["id"])
+    expected_local = os.getenv("TEST_LOCAL_DLLS") == "1"
+    assert local == expected_local, "Unexpected DirectX launch method"
+    # Check the private game view as well as the launcher’s diagnostic.
+    games = Path(cli("env", "path", env["id"])) / "drive_c/WinHarbor Games"
+    aliases = [exe for exe in games.rglob(path.name) if exe.is_symlink() and exe.readlink() == path]
+    assert len(aliases) == int(expected_local), aliases
+    if expected_local:
+        assert (aliases[0].parent / "d3d9.dll").is_file()
     return job["id"]
 
 
