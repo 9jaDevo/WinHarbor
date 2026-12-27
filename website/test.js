@@ -42,6 +42,9 @@ async function check(browser, origin) {
         await search.fill("." + extension);
         assert.deepEqual(await visible.locator("summary").allTextContents(), matches);
       }
+      await search.fill("ＳＵＰＥＲＴＵＸ");
+      assert.ok(await visible.count() > 1);
+      assert.equal(await page.locator("#app-records details[open] summary span").textContent(), "SuperTux");
       await search.fill("さくら");
       assert.ok(await visible.evaluate((entry) => entry.textContent.includes("2.4.3")));
       await search.fill("<unknown>");
@@ -245,6 +248,15 @@ async function checkComparison(browser, origin) {
       await page.emulateMedia({ colorScheme: width < 900 ? "dark" : "light" });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
+    await field.fill("openttd");
+    assert.ok(await visible.count() > 1);
+    assert.deepEqual(await visible.evaluateAll((rows) => rows.filter((row) => row.open).map((row) => row.id)),
+      ["app-openttd"]);
+    await field.fill("SuperTux");
+    await task.selectOption("4");
+    assert.ok(await page.isVisible("#app-openttd[open]"));
+    assert.ok(!(await page.isVisible("#app-supertux")));
+    await field.fill("");
     // For every operation, compare the filter against the detailed test notes.
     for (let i = 0; i < 6; ++i) {
       const expected = await page.locator(".matrix details").evaluateAll((rows, index) =>

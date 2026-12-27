@@ -437,7 +437,7 @@
       </div>
       <div id="app-records">
         {% for app in records.apps %}
-        <details name="app" data-keywords="{{ app.keywords }}">
+        <details name="app" data-name="{{ app.name }}" data-keywords="{{ app.keywords }}">
           <summary>
             <span>{{ app.name }}</span>
             <small>{{ app.version }}</small>

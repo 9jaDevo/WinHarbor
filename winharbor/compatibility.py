@@ -60,19 +60,25 @@ def show(app):
         section = details(text(entry["environment"], "dim-label"), rows, link,
                           title=f'{entry["name"]}  {entry["version"]}'.strip())
         form.append(section)
-        sections.append((section, search_key(entry["keywords"])))
+        sections.append((section, search_key(entry["name"]), search_key(entry["keywords"])))
 
     def filter_results(field):
-        terms = search_key(field.get_text()).split()
+        query = search_key(field.get_text())
+        terms = query.split()
         matches = []
-        for section, keywords in sections:
+        exact = None
+        for section, name, keywords in sections:
             match = all(term in keywords for term in terms)
             section.set_visible(match)
             section.set_expanded(False)
             if match:
                 matches.append(section)
+                if name == query:
+                    exact = section
         empty.set_visible(not matches)
-        if len(matches) == 1:
+        if exact is not None:
+            exact.set_expanded(True)
+        elif len(matches) == 1:
             matches[0].set_expanded(True)
 
     search.connect("search-changed", filter_results)

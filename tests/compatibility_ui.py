@@ -44,6 +44,15 @@ def workflow():
                 search.set_text(query)
                 yield from wait(lambda name=name: len(visible()) == 1 and name in visible()[0].get_label(), 5)
                 check(f"{query} selects {name}", visible()[0].get_expanded())
+        # Both games also appear in each other's test notes.
+        for query, name in (("ＳＵＰＥＲＴＵＸ", "SuperTux"), ("openttd", "OpenTTD")):
+            search.set_text(query)
+            yield from wait(lambda name=name: any(
+                item.get_expanded() and name in item.get_label() for item in visible()
+            ), 5)
+            check(f"{query} also finds related records", len(visible()) > 1)
+            expanded = [item.get_label() for item in visible() if item.get_expanded()]
+            check(f"{query} expands only the matching title", len(expanded) == 1 and name in expanded[0])
         search.set_text("no-such-application")
         yield from wait(lambda: not visible(), 5)
         check("An empty search result is explained",

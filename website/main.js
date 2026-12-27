@@ -161,6 +161,7 @@ function setupCompatibility() {
   const count = document.getElementById("matches");
   const entries = Array.from(document.querySelectorAll("#app-records details"), (section) => ({
     section,
+    name: normalize(section.dataset.name),
     keywords: normalize(section.dataset.keywords),
     results: section.querySelectorAll("dd strong"),
   }));
@@ -169,17 +170,22 @@ function setupCompatibility() {
     if (event && task && location.hash.startsWith("#app-")) {
       history.replaceState(history.state, "", location.pathname + location.search);
     }
-    const terms = normalize(field.value).trim().split(/\s+/);
+    const query = normalize(field.value).trim();
+    const terms = query.split(/\s+/);
     const matches = [];
-    for (const { section, keywords, results } of entries) {
+    let exact;
+    for (const { section, name, keywords, results } of entries) {
       const verified = !task?.value || results[task.value].classList.contains("verified");
       section.hidden = !verified || !terms.every((term) => keywords.includes(term));
       section.open = false;
-      if (!section.hidden) matches.push(section);
+      if (section.hidden) continue;
+      matches.push(section);
+      if (name === query) exact = section;
     }
     if (count) count.value = matches.length + " / " + entries.length;
     empty.hidden = matches.length !== 0;
-    if (matches.length === 1) matches[0].open = true;
+    if (exact) exact.open = true;
+    else if (matches.length === 1) matches[0].open = true;
   }
 
   function revealRecord() {
