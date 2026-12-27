@@ -152,6 +152,10 @@ class Reports(unittest.TestCase):
                 self.assertNotIn("/reports", html)
                 for alt in ("en", "ja"):
                     self.assertIn(f'hreflang="{alt}" href="{self.url}/{alt}/guides/{topic}"', html)
+                if topic == "open-with":
+                    section = ("GUIDE.md#ファイルマネージャーから開く" if lang == "ja"
+                               else "QUICKSTART.en.md#edit-a-linux-file-with-a-windows-app")
+                    self.assertIn(f'/docs/{section}"', html)
                 if topic != "run-exe":
                     self.assertIn(f'href="/assets/plan-{lang}.pdf" download', html)
                     self.assertIn(f'href="/assets/notes-{lang}.txt" download', html)

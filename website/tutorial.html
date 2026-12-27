@@ -60,9 +60,9 @@
         <h3>{{ t("右クリックの候補に加える", "Add the editor to Open With") }}</h3>
         <p>{{ t("次回から直接開きたい場合は、ファイルを右クリックして「別のアプリケーションで開く」から「Windows アプリで開く (WinHarbor)」を選びます。エディターを選び、「別のアプリケーションで開く」に追加する設定をオンにして「追加して開く」を押します。",
                 "Right-click the note and choose “Open With” → “Open with a Windows app (WinHarbor)”. Pick your editor, enable “Add to Open With” and select “Add and open”.") }}</p>
-        <p>{{ t("候補に WinHarbor がないときは、ファイルマネージャーとの連携を確認してください。",
-                "If WinHarbor is missing from the menu, check your file manager settings.") }}
-          <a href="{{ guide }}{{ t('#文書を開くアプリを追加する', '#launch-from-your-file-manager') }}">{{ t("設定の手順", "See setup instructions") }}</a>
+        <p>{{ t("候補に WinHarbor がないときは、WinHarbor の「メニューに追加」か「設定」→「ファイルマネージャー」→「設定」で、「Windows アプリで開く」を追加する項目をオンにします。",
+                "If WinHarbor is missing, open “Add to menu” or “Settings” → “File manager” → “Settings” in WinHarbor. Enable “Add ‘Open with a Windows app’”.") }}
+          <a href="{{ guide }}{{ t('#ファイルマネージャーから開く', '#edit-a-linux-file-with-a-windows-app') }}">{{ t("設定の手順", "See setup instructions") }}</a>
         </p>
       </li>
       {% elif topic == "file-sets" %}
