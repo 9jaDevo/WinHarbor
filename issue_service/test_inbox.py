@@ -128,6 +128,52 @@ class Reports(unittest.TestCase):
             self.assertEqual(page.headers["Content-Language"], expected)
             self.assertIn("Accept-Language", page.headers["Vary"])
 
+    def test_public_guides_are_linked_localized_and_indexable(self):
+        sitemap = self.web.get("/sitemap.xml").get_data(as_text=True)
+        titles = set()
+        for lang in ("en", "ja"):
+            home = self.web.get("/" + lang).get_data(as_text=True)
+            card = f"{self.url}/assets/share-{lang}.jpg"
+            self.assertIn(f'property="og:image" content="{card}"', home)
+            for topic in ("run-exe", "open-with", "file-sets"):
+                path = f"/{lang}/guides/{topic}"
+                self.assertIn(f'href="{path}"', home)
+                self.assertIn(f"<loc>{self.url}{path}</loc>", sitemap)
+                response = self.web.get(path, headers={"Accept-Language": "fr"})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers["Content-Language"], lang)
+                html = response.get_data(as_text=True)
+                titles.add(html.split("<title>")[1].split("</title>")[0])
+                self.assertIn(f'rel="canonical" href="{self.url}{path}"', html)
+                self.assertIn(f'property="og:url" content="{self.url}{path}"', html)
+                self.assertIn(f'name="twitter:image" content="{card}"', html)
+                self.assertEqual(html.count("<video"), 1)
+                self.assertEqual(html.count("<track"), int(lang == "en"))
+                self.assertNotIn("/reports", html)
+                for alt in ("en", "ja"):
+                    self.assertIn(f'hreflang="{alt}" href="{self.url}/{alt}/guides/{topic}"', html)
+                if topic == "open-with":
+                    section = ("GUIDE.md#ファイルマネージャーから開く" if lang == "ja"
+                               else "QUICKSTART.en.md#edit-a-linux-file-with-a-windows-app")
+                    self.assertIn(f'/docs/{section}"', html)
+                if topic != "run-exe":
+                    self.assertIn(f'href="/assets/plan-{lang}.pdf" download', html)
+                    self.assertIn(f'href="/assets/notes-{lang}.txt" download', html)
+            for name, mime, signature in (
+                (f"share-{lang}.jpg", "image/jpeg", b"\xff\xd8"),
+                (f"plan-{lang}.pdf", "application/pdf", b"%PDF-"),
+                (f"notes-{lang}.txt", "text/plain", b""),
+            ):
+                with self.web.get("/assets/" + name) as file:
+                    self.assertEqual(file.mimetype, mime)
+                    self.assertTrue(file.data.startswith(signature))
+                    if mime == "text/plain":
+                        self.assertIn("05:30", file.get_data(as_text=True))
+        self.assertEqual(len(titles), 6)
+        self.assertEqual(sitemap.count("<loc>"), 9)
+        for missing in ("/fr/guides/run-exe", "/ja/guides/unknown", "/en/guides/login", "/assets/other.pdf"):
+            self.assertEqual(self.web.get(missing).status_code, 404)
+
     def test_media_and_cache_boundaries(self):
         files = ["welcome.png", "welcome-en.png", "harbor.webp"]
         for clip in ("file-sets", "folders", "running"):

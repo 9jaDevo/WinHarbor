@@ -4,6 +4,36 @@
   "Linux 上の文書や画像を Windows アプリで開けます。よく使うファイルとアプリの組み合わせをファイルセットに保存して、一度に開けます。",
   "Run Windows apps and games on Linux. Save files with their Windows apps in a file set and open them all in one click."
 ) %}
+{% set tutorials = {
+  "run-exe": {
+    "name": t("Linux で EXE ファイルを開く", "How to run an EXE file on Linux"),
+    "intro": t("Ubuntu で Windows アプリを試す手順です。手元の EXE を開き、インストールが必要な場合と、そのまま起動できる場合の違いを確認します。",
+               "Try a Windows app on Ubuntu with WinHarbor and Wine. Find out when to launch an EXE directly and when to run its installer."),
+    "clip": "01-setup", "poster": "01"
+  },
+  "open-with": {
+    "name": t("Linux のファイルを Windows アプリで開く", "Open a Linux file in a Windows app"),
+    "intro": t("PDF を Windows のビューアーで開いたり、Linux にあるメモを使い慣れたエディターで編集したりできます。ファイルをコピーする必要はありません。",
+               "Read a PDF or edit a note in a Windows app with WinHarbor. Open the original file from your Linux folder and save changes in place."),
+    "clip": "03-editor", "poster": "03"
+  },
+  "file-sets": {
+    "name": t("PDF とメモを別々のアプリでまとめて開く", "Open a PDF and notes in two apps with one click"),
+    "intro": t("PDF はビューアーで、メモはエディターで。WinHarbor のファイルセットに登録すると、Linux の既定のアプリを変えずに、いつもの組み合わせで開けます。",
+               "Pair each file with a Windows app in WinHarbor. A single shortcut opens both files without changing the default apps on your Linux desktop."),
+    "clip": "file-sets", "poster": "file-sets"
+  }
+} %}
+{% set suffix = "/guides/" ~ topic if topic else "" %}
+{% set home = "/" ~ language if topic else "" %}
+{% set assets = "/assets/" if topic else "assets/" %}
+{% if topic %}
+  {% set item = tutorials[topic] %}
+  {% set title = item.name ~ " · WinHarbor" %}
+  {% set description = item.intro %}
+{% endif %}
+{% set share_image = origin ~ "/assets/share-" ~ language ~ ".jpg" %}
+{% set share_alt = t("WinHarbor　Windows アプリを、Linux でも。黄色い帆のヨットが海を進む様子", "WinHarbor — Windows apps on Linux. A yellow sailboat crossing the bay.") %}
 {% set guide = "https://github.com/AtsukiMC/WinHarbor/blob/main/docs/" + t("GUIDE.md", "QUICKSTART.en.md") %}
 {% set compatibility = "https://github.com/AtsukiMC/WinHarbor/blob/main/docs/" + t("COMPATIBILITY.md", "COMPATIBILITY.en.md") %}
 {% set releases = "https://github.com/AtsukiMC/WinHarbor/releases" %}
@@ -24,12 +54,12 @@
     playsinline
     disablepictureinpicture
     disableremoteplayback
-    poster="assets/{{ poster }}.webp?v={{ demo_revision }}"
-    src="assets/{{ clip }}.mp4?v={{ demo_revision }}"
+    poster="{{ assets }}{{ poster }}.webp?v={{ demo_revision }}"
+    src="{{ assets }}{{ clip }}.mp4?v={{ demo_revision }}"
     aria-label="{{ label }}"
   >
     {% if language == "en" %}
-    <track default kind="subtitles" srclang="en" label="English" src="assets/{{ clip }}.vtt?v={{ demo_revision }}" />
+    <track default kind="subtitles" srclang="en" label="English" src="{{ assets }}{{ clip }}.vtt?v={{ demo_revision }}" />
     {% endif %}
   </video>
   <button class="playback" aria-controls="{{ id }}" hidden
@@ -42,13 +72,16 @@
   </button>
 </div>
 {%- endmacro %}
-{% macro lesson(slug, clip, poster, title) -%}
+{% macro lesson(slug, clip, poster, title, tutorial=None) -%}
 <h3 id="{{ slug }}">
   <button class="step" disabled aria-controls="{{ slug }}-example" aria-expanded="true">{{ title }}</button>
 </h3>
 <div class="example" id="{{ slug }}-example">
   {{ player(slug ~ "-demo", clip, poster, title) }}
   <p>{{ caller() }}</p>
+  {% if tutorial %}
+    <a class="more tutorial-link" href="/{{ language }}/guides/{{ tutorial }}">{{ tutorials[tutorial].name }} <span aria-hidden="true">→</span></a>
+  {% endif %}
 </div>
 {%- endmacro %}
 <!doctype html>
@@ -59,29 +92,50 @@
     <title>{{ title }}</title>
     <meta name="description" content="{{ description }}" />
     <meta name="theme-color" content="#e4ebec" />
-    <link rel="canonical" href="{{ origin }}/{{ language }}" />
-    <link rel="alternate" hreflang="ja" href="{{ origin }}/ja" />
-    <link rel="alternate" hreflang="en" href="{{ origin }}/en" />
-    <link rel="alternate" hreflang="x-default" href="{{ origin }}/" />
+    <link rel="canonical" href="{{ origin }}/{{ language }}{{ suffix }}" />
+    <link rel="alternate" hreflang="ja" href="{{ origin }}/ja{{ suffix }}" />
+    <link rel="alternate" hreflang="en" href="{{ origin }}/en{{ suffix }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ origin }}/{{ 'en' ~ suffix if topic else '' }}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WinHarbor" />
     <meta property="og:locale" content="{{ t('ja_JP', 'en_US') }}" />
-    <meta property="og:url" content="{{ origin }}/{{ language }}" />
+    <meta property="og:url" content="{{ origin }}/{{ language }}{{ suffix }}" />
     <meta property="og:title" content="{{ title }}" />
     <meta property="og:description" content="{{ description }}" />
-    <meta property="og:image" content="{{ origin }}/assets/{{ screenshot }}?v={{ demo_revision }}" />
-    <meta property="og:image:alt" content="{{ screenshot_alt }}" />
+    <meta property="og:image" content="{{ share_image }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{ share_alt }}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@AtsukiMC" />
     <meta name="twitter:title" content="{{ title }}" />
     <meta name="twitter:description" content="{{ description }}" />
-    <meta name="twitter:image" content="{{ origin }}/assets/{{ screenshot }}?v={{ demo_revision }}" />
-    <meta name="twitter:image:alt" content="{{ screenshot_alt }}" />
-    <link rel="icon" href="assets/icon.svg" />
-    <script src="preferences.js?v={{ asset_versions['preferences.js'] }}"></script>
-    <link rel="preload" href="assets/Manrope.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="style.css?v={{ asset_versions['style.css'] }}" />
-    <script defer src="main.js?v={{ asset_versions['main.js'] }}"></script>
+    <meta name="twitter:image" content="{{ share_image }}" />
+    <meta name="twitter:image:alt" content="{{ share_alt }}" />
+    {% if not topic %}
+    <script type="application/ld+json">
+      {{ {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "WinHarbor",
+        "operatingSystem": "Linux",
+        "applicationCategory": "UtilitiesApplication",
+        "softwareVersion": version,
+        "description": description,
+        "url": origin ~ "/" ~ language,
+        "image": share_image,
+        "screenshot": origin ~ "/assets/" ~ screenshot ~ "?v=" ~ demo_revision,
+        "license": "https://github.com/AtsukiMC/WinHarbor/blob/main/LICENSE",
+        "downloadUrl": releases ~ "/tag/v" ~ version,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+      } | tojson }}
+    </script>
+    {% endif %}
+    <link rel="icon" href="/assets/icon.svg" />
+    <script src="/preferences.js?v={{ asset_versions['preferences.js'] }}"></script>
+    <link rel="preload" href="/assets/Manrope.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="/style.css?v={{ asset_versions['style.css'] }}" />
+    <script defer src="/main.js?v={{ asset_versions['main.js'] }}"></script>
   </head>
   <body id="top">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -111,14 +165,14 @@
         />
       </symbol>
     </svg>
-    <div class="cover">
+    <div class="{{ 'tutorial-header' if topic else 'cover' }}">
       <header class="wrap">
-        <a class="brand" href="#top"><img src="assets/icon.svg" alt="" />WinHarbor</a>
+        <a class="brand" href="{{ home }}#top"><img src="/assets/icon.svg" alt="" />WinHarbor</a>
         <nav id="links" aria-label="{{ t('メイン', 'Main') }}">
-          <a href="#features">{{ t("機能", "Features") }}</a
-          ><a href="#start">{{ t("使い方", "Guide") }}</a
-          ><a href="#compatibility">{{ t("動作確認", "Compatibility") }}</a
-          ><a href="#faq"><span class="full-label">{{ t("よくある質問", "FAQ") }}</span><span class="short-label">FAQ</span></a>
+          <a href="{{ home }}#features">{{ t("機能", "Features") }}</a
+          ><a href="{{ home }}#start">{{ t("使い方", "Guide") }}</a
+          ><a href="{{ home }}#compatibility">{{ t("動作確認", "Compatibility") }}</a
+          ><a href="{{ home }}#faq"><span class="full-label">{{ t("よくある質問", "FAQ") }}</span><span class="short-label">FAQ</span></a>
           <div class="social">
             <a href="https://github.com/AtsukiMC/WinHarbor" aria-label="GitHub">
               <svg aria-hidden="true"><use href="#git" /></svg>
@@ -129,7 +183,7 @@
           </div>
         </nav>
         <div class="preferences">
-          <a class="preference" id="language" href="/{{ t('en', 'ja') }}"
+          <a class="preference" id="language" href="/{{ t('en', 'ja') }}{{ suffix }}"
              hreflang="{{ t('en', 'ja') }}" title="{{ language_hint }}" aria-label="{{ language_hint }}">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5" />
@@ -155,6 +209,7 @@
           <span></span><span></span>
         </button>
       </header>
+      {% if not topic %}
       <main class="hero wrap">
         <h1>
           {{ t("Windows アプリを、", "Windows apps on") }}<br /><span class="word"
@@ -176,7 +231,11 @@
           >
         </div>
       </main>
+      {% endif %}
     </div>
+    {% if topic %}
+      {% include "tutorial.html" %}
+    {% else %}
 
     <section id="features" class="wrap">
       <div class="features">
@@ -271,7 +330,7 @@
           ></a>
         </div>
         <div class="guide">
-          {% call lesson("setup", "01-setup", "01", t("Windows アプリを起動する", "Launch a Windows app")) %}
+          {% call lesson("setup", "01-setup", "01", t("Windows アプリを起動する", "Launch a Windows app"), "run-exe") %}
           {{ t(
             "初回画面の「アプリを選ぶ」で EXE または MSI を選びます。配布元を確認して、インストール不要のアプリは「起動」、セットアップ用のファイルは「インストール」を押します。ファイルマネージャーの「別のアプリケーションで開く」からも WinHarbor を選べます。",
             "On first launch, select “Choose app” and pick an EXE or MSI. Check the source, then select “Launch” for a standalone app or “Install” for an installer. You can also choose WinHarbor from your file manager’s Open With menu."
@@ -283,13 +342,13 @@
             "Select a portable ZIP with “Choose app” or drag it into WinHarbor. Check the executable, then choose “Add and open” to extract and register the app."
           ) }}
           {% endcall %}
-          {% call lesson("editor", "03-editor", "03", t("Linux のファイルを開く", "Open files on Linux")) %}
+          {% call lesson("editor", "03-editor", "03", t("Linux のファイルを開く", "Open files on Linux"), "open-with") %}
           {{ t(
             "「文書や画像を開く」で PDF や画像を選びます。使いたい Windows アプリを選んで「開く」を押します。編集できるアプリで上書き保存すると、Linux 上の元のファイルに反映されます。",
             "Select “Open documents or images” and pick a PDF or image. Choose a Windows app and select “Open”. If the app supports editing, saving in place updates the original file on Linux."
           ) }}
           {% endcall %}
-          {% call lesson("file-sets", "file-sets", "file-sets", t("ファイルセットでまとめて開く", "Open a file set")) %}
+          {% call lesson("file-sets", "file-sets", "file-sets", t("ファイルセットでまとめて開く", "Open a file set"), "file-sets") %}
           {{ t(
             "「ファイルセット」で「セットを作成」を選び、名前を付けます。「ファイルを追加」で資料や写真を選び、それぞれを開く Windows アプリを指定して保存します。次からは「まとめて開く」で最大 12 件を一度に開けます。Linux の既定のアプリは変わりません。",
             "In File sets, choose “Create set” and name it. Add files, choose a Windows app for each and save. Next time, select “Open all” to open up to 12 files at once. Your Linux defaults stay the same."
@@ -335,6 +394,10 @@
         </div>
         <a class="more" href="{{ compatibility }}">
           {{ t("制限と対処方法を読む", "Read the troubleshooting guide") }}
+          <svg aria-hidden="true"><use href="#outside" /></svg>
+        </a>
+        <a class="more tutorial-link" href="https://github.com/AtsukiMC/WinHarbor/issues/new?template=compatibility.yml">
+          {{ t("試した結果を GitHub で共有する", "Share your test on GitHub") }}
           <svg aria-hidden="true"><use href="#outside" /></svg>
         </a>
       </div>
@@ -421,9 +484,10 @@
         </details>
       </div>
     </section>
+    {% endif %}
     <footer>
       <div class="wrap">
-        <a class="brand" href="#top"><img src="assets/icon.svg" alt="" />WinHarbor</a>
+        <a class="brand" href="{{ home }}#top"><img src="/assets/icon.svg" alt="" />WinHarbor</a>
         <div class="social">
           <a href="https://github.com/AtsukiMC/WinHarbor" aria-label="GitHub">
             <svg aria-hidden="true"><use href="#git" /></svg>
@@ -434,17 +498,19 @@
         </div>
       </div>
     </footer>
+    {% if not topic %}
     <dialog id="screenshot" closedby="any" aria-label="{{ screenshot_alt }}">
       <button type="button" commandfor="screenshot" command="close" class="close" aria-label="{{ t('閉じる', 'Close') }}">
         <svg><use href="#close" /></svg>
       </button>
       <img src="/assets/{{ screenshot }}?v={{ demo_revision }}" loading="lazy" alt="{{ screenshot_alt }}" width="1024" height="680" />
     </dialog>
+    {% endif %}
     <dialog id="download" aria-labelledby="title">
       <button class="close" aria-label="{{ t('閉じる', 'Close') }}">
         <svg><use href="#close" /></svg>
       </button>
-      <img src="assets/icon.svg" alt="" width="52" height="52" />
+      <img src="/assets/icon.svg" alt="" width="52" height="52" />
       <h2 id="title">WinHarbor {{ version }}</h2>
       <p>
         {{ t("お使いの Linux に合うファイルを選んでください。", "Choose your Linux distribution.") }}<br />{{ t("Intel・AMD の 64 ビット PC 向け（x86_64）", "For 64-bit Intel and AMD PCs (x86_64)") }}

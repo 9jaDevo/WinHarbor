@@ -1,7 +1,7 @@
 const menu = document.querySelector("#menu");
 const nav = document.querySelector("#links");
 const guide = document.querySelector(".guide");
-const steps = Array.from(guide.querySelectorAll(".step"));
+const steps = Array.from(document.querySelectorAll(".guide .step"));
 const compactGuide = matchMedia("(max-width: 800px)");
 
 function showMenu(open) {
@@ -21,7 +21,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 function bindDialog(selector, dialog) {
-  if (!dialog.showModal) return;
+  if (!dialog?.showModal) return;
   document.querySelectorAll(selector).forEach((trigger) => {
     trigger.setAttribute("aria-haspopup", "dialog");
     trigger.onclick = (event) => {
@@ -176,10 +176,10 @@ function setupCompatibility() {
   filter();
 }
 
-setupCompatibility();
+if (document.querySelector("#app-search")) setupCompatibility();
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-setupGuide();
+if (guide) setupGuide();
 const players = Array.from(document.querySelectorAll(".player"), setupPlayer);
 
 function syncPlayback() {

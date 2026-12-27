@@ -1,22 +1,39 @@
 # WinHarbor
 
-Open a file on Linux, pick a Windows app, and save changes back to the original. WinHarbor remembers which Wine environment each app uses and adds your Windows apps to your file manager’s Open With menu on request. Its game library also lists local games and titles installed through Steam or Heroic.
+**Edit files on your Linux desktop with Windows apps. Save your changes in place.**
 
-[Download for x86-64 Linux](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [Get started](docs/QUICKSTART.en.md) · [Compatibility](docs/COMPATIBILITY.en.md) · [Changes](CHANGELOG.md) · [CI results](https://github.com/AtsukiMC/WinHarbor/actions/workflows/ci.yml)
+[Download for x86-64 Linux](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [Quick start](docs/QUICKSTART.en.md) · [Check your app](https://winharbor.hikariserver.com/en#compatibility) · [日本語](#linux-で-windows-アプリを使う)
 
-**New in 3.6.0** · Reopen a [file set](docs/QUICKSTART.en.md#open-a-file-set) from the desktop, repair a moved file, or retry only the items that failed. In Settings, check compatibility, back up documents before editing and choose which folders an app may access.
+Drag an EXE, MSI or portable ZIP from a trusted source into WinHarbor. It offers to set up Wine if needed and remembers which environment each app uses. Select **Open documents or images** to [open a file with your Windows app](https://winharbor.hikariserver.com/en/guides/open-with). You can also add the app to your file manager’s **Open With** menu.
 
-Wine apps can access your files. Only open software you trust. The desktop supports English and Japanese. Wine logs and messages from other programs retain their original language.
+Save a PDF and your notes as a **file set**. Next time, select **Open all** to open the PDF in a reader and the notes in an editor. Your Linux defaults stay the same.
+
+[Try the 12-second demo with sample files](https://winharbor.hikariserver.com/en/guides/file-sets)
 
 ## Linux で Windows アプリを使う
 
-WinHarbor は、Linux で Windows 向けのアプリやゲームを使うためのオープンソースソフトウェアです。WinHarbor はアプリごとに使う Wine の環境を記憶します。使いたい Windows アプリを右クリックの候補に追加すれば、Linux に保存した文書や画像をファイルマネージャーから直接開けます。
+[最新版をダウンロード](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [インストール方法](#linux-別のダウンロード) · [アプリの動作確認](https://winharbor.hikariserver.com/ja#compatibility) · [公式サイト](https://winharbor.hikariserver.com/ja)
 
-[最新版をダウンロード](https://github.com/AtsukiMC/WinHarbor/releases/latest) · [対応アプリと制限](docs/COMPATIBILITY.md) · [English quick start](docs/QUICKSTART.en.md)
+WinHarbor は、Linux で Windows アプリやゲームを使うためのオープンソースソフトウェアです。信頼できる配布元から入手した EXE、MSI、ZIP を WinHarbor にドラッグすると、必要に応じて Wine のダウンロードを案内します。
 
-例えば、原稿と図版をそれぞれ別の Windows アプリで開くときは、[ファイルセット](docs/GUIDE.md#ファイルセットを使う)に保存しておくと、次回からまとめて開けます。Linux の既定のアプリは変わりません。編集前の控えが必要なら、**設定 → ファイルの保護と履歴** で[バックアップ](docs/PROTECTION.md)を有効にしてください。
+アプリを追加したら、**文書や画像を開く** からファイルとアプリを選びます。上書き保存すると、Linux 上の元のファイルに反映されます。
 
-![WinHarbor の初回画面。「アプリを選ぶ」と「文書や画像を開く」から始められます](docs/images/welcome.png)
+撮影プランの PDF とメモを **ファイルセット** に登録しておくと、次回は **まとめて開く** を押すだけで、PDF はビューアーで、メモはエディターで開けます。Linux の既定のアプリは変わりません。
+
+[動画を見る（12 秒）・サンプルを試す](https://winharbor.hikariserver.com/ja/guides/file-sets)
+
+[![WinHarbor opens a PDF in SumatraPDF and notes in Notepad++ on Linux. 撮影プランとメモをそれぞれのアプリで開いた画面](https://winharbor.hikariserver.com/assets/file-sets.webp?v=360)](https://winharbor.hikariserver.com/en/guides/file-sets)
+
+## More about WinHarbor
+
+Tried a Windows app or game? [Share the steps that worked on your PC](https://github.com/AtsukiMC/WinHarbor/issues/new?template=compatibility.yml). Even a simple test like editing a file, saving it and opening it again helps.
+
+- **Games** · Launch local Windows games alongside games installed through Steam or Heroic. Check [compatibility and limitations](docs/COMPATIBILITY.en.md) before installing.
+- **New in 3.6.0** · Reopen a [file set](docs/QUICKSTART.en.md#open-a-file-set) from the desktop, locate a moved file or retry only the items that failed.
+- **File access** · Windows apps can access your files. Only run software you trust. In [Settings](docs/QUICKSTART.en.md#check-compatibility-and-protect-your-files), you can enable backups before editing and limit access to personal folders.
+- **Languages** · WinHarbor supports English and Japanese. Wine logs and messages from other programs retain their original language.
+
+[Website](https://winharbor.hikariserver.com/en) · [Changes](CHANGELOG.md) · [CI results](https://github.com/AtsukiMC/WinHarbor/actions/workflows/ci.yml) · [MIT license](LICENSE) · [Contribute](CONTRIBUTING.md)
 
 ## Linux 別のダウンロード
 
@@ -36,6 +53,13 @@ WinHarbor は、Linux で Windows 向けのアプリやゲームを使うため�
 ## 最初の Windows アプリを開く
 
 **アプリを選ぶ** を押して、ダウンロードしたファイルを選びます。WinHarbor の画面にドラッグしても開けます。
+
+<details>
+<summary>最初の画面を見る</summary>
+
+![WinHarbor の初回画面。「アプリを選ぶ」と「文書や画像を開く」から始められます](docs/images/welcome.png)
+
+</details>
 
 | ダウンロードしたもの | 操作 |
 | --- | --- |
@@ -60,7 +84,7 @@ WinHarbor は、Linux で Windows 向けのアプリやゲームを使うため�
 
 ## 文書や画像を Windows アプリで編集する
 
-WinHarbor の **文書や画像を開く** からファイルを選び、使いたいアプリを指定します。
+WinHarbor の **文書や画像を開く** からファイルを選び、使いたいアプリを指定します。[実際の操作を見る](https://winharbor.hikariserver.com/ja/guides/open-with)
 
 まだ登録していないアプリも、ファイルマネージャーから選べます。例えば、新しくダウンロードしたテキストエディターで開く場合は、次の手順で設定します。
 
@@ -68,14 +92,14 @@ WinHarbor の **文書や画像を開く** からファイルを選び、使い�
 2. **この PC から選ぶ…** を押し、エディターの EXE を指定します。
 3. 次回も右クリックで選べるようにするには、**「別のアプリケーションで開く」に追加** をオンにして **追加して開く** を押します。今回だけ試す場合はオフのまま **開く** を押します。
 
-エディターで上書き保存すると、Linux 上の元のファイルに反映されます。画像など、ほかの形式のファイルも同じ手順で登録できます。
+画像など、ほかの形式のファイルも同じ手順で登録できます。編集前の控えが必要なら、**設定 → ファイルの保護と履歴** で[バックアップ](docs/PROTECTION.md)を有効にしてください。
 
 - [ファイルの種類ごとにアプリを登録する](docs/GUIDE.md#文書を開くアプリを追加する)
 - [Linux のフォルダーを Windows アプリから開く](docs/GUIDE.md#linux-にある文書をそのまま編集する)
 
 ## ファイルセットでまとめて開く
 
-撮影プランの PDF、写真、メモを毎回別々に探す手間を省けます。**ファイルセット** にファイルと Windows アプリの組み合わせを保存しておけば、次からは **まとめて開く** を押すだけです。Linux の既定のアプリは変わりません。
+**ファイルセット → セットを作成** を選び、セット名を入力します。**ファイルを追加** で最大 12 件のファイルを選び、それぞれを開くアプリを指定して **保存** を押します。移動したファイルを選び直したり、開けるファイルだけを先に開いたりできます。
 
 [ファイルセットを作成する](docs/GUIDE.md#ファイルセットを使う)
 
@@ -101,9 +125,11 @@ Windows 専用のドライバーや一部のアンチチートが必要なゲー
 
 [不具合の一覧](https://github.com/AtsukiMC/WinHarbor/issues?q=is%3Aissue+is%3Aopen+label%3Abug) · [新しい不具合を報告](https://github.com/AtsukiMC/WinHarbor/issues/new?template=bug.yml) · [脆弱性を非公開で報告](https://github.com/AtsukiMC/WinHarbor/security/advisories/new)
 
+アプリやゲームを試したら、[動作確認の結果](https://github.com/AtsukiMC/WinHarbor/issues/new?template=compatibility.yml)もお寄せください。ファイルを保存して開き直せたかなど、実際に試した操作が参考になります。
+
 ## 関連ドキュメント
 
-[公式サイト](https://winharbor.hikariserver.com/ja) · [変更履歴](CHANGELOG.md) · [互換機能の仕組みと無効化（英語）](docs/ADAPTERS.md) · [参加ルール](CODE_OF_CONDUCT.md)
+[対応アプリと制限](docs/COMPATIBILITY.md) · [変更履歴](CHANGELOG.md) · [互換機能の仕組みと無効化（英語）](docs/ADAPTERS.md) · [参加ルール](CODE_OF_CONDUCT.md)
 
 - **ユーザー向け**：[使い方ガイド](docs/GUIDE.md) · [アンインストール](docs/GUIDE.md#更新と削除)
 - **開発者向け**：[開発に参加する](CONTRIBUTING.md) · [設計](docs/ARCHITECTURE.md) · [テスト](docs/TESTING.md)
