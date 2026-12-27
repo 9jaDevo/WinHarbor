@@ -141,6 +141,48 @@ class DocumentProtection(Case):
         self.assertEqual(protection.state(entries[0]), "missing")
         self.assertFalse(protection.backups(self.store))
 
+    def test_backups_pagination_skips_duplicates_when_new_backup_arrives_between_pages(self):
+        stamp = 1700000000.0
+        repeated_path = str(self.home / "repeated.txt")
+        original_ids = []
+        with self.store.transaction(write=True) as db:
+            for i in range(protection.LIMIT + 1):
+                key = f"{i:032x}"
+                path = repeated_path if i in (0, 1, protection.LIMIT - 1, protection.LIMIT) else str(self.home / f"doc-{i}.txt")
+                created = stamp if i in (0, 1, 2, protection.LIMIT - 1, protection.LIMIT) else stamp - i
+                db.execute("INSERT INTO document_backups VALUES (?,?,?,?,?)",
+                           (key, path, created, i, f"{i:064x}"))
+                original_ids.append(key)
+
+        expected = [row["id"] for row in self.store.query(
+            "SELECT id FROM document_backups ORDER BY created DESC, rowid DESC")]
+        page1 = protection.backups(self.store)
+        self.assertEqual(len(page1), protection.LIMIT)
+
+        # Insert a newer backup (including a tied timestamp) between page reads.
+        with self.store.transaction(write=True) as db:
+            db.execute("INSERT INTO document_backups VALUES (?,?,?,?,?)",
+                       (f"{protection.LIMIT + 1:032x}", repeated_path, stamp, 99, f"{99:064x}"))
+
+        page2 = protection.backups(self.store, before=page1[-1])
+        self.assertEqual(len(page2), 1)
+        combined = [row["id"] for row in page1 + page2]
+        self.assertEqual(combined, expected)
+        self.assertEqual(len(set(combined)), len(original_ids))
+        self.assertEqual(len([row for row in page1 + page2 if row["path"] == repeated_path]), 4)
+
+        # The cursor entry matches the database row verbatim so restore() stays intact.
+        self.assertEqual(self.store.query("SELECT * FROM document_backups WHERE id=?", page2[0]["id"]), [page2[0]])
+
+        # Deleting the cursor row between pages still advances past strictly older rows.
+        self.store.execute("DELETE FROM document_backups WHERE id=?", page1[-1]["id"])
+        page2_after_delete = protection.backups(self.store, before=page1[-1])
+        self.assertEqual([row["id"] for row in page2_after_delete], [
+            row["id"] for row in self.store.query(
+                "SELECT id FROM document_backups WHERE created < ? ORDER BY created DESC, rowid DESC LIMIT ?",
+                page1[-1]["created"], protection.LIMIT)
+        ])
+
 
 class RestrictedLaunch(Case):
     def setUp(self):

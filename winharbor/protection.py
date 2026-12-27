@@ -140,9 +140,23 @@ def backup(store, files, *, expected=None):
                 os.link(temporary.name, folder / key)
 
 
-def backups(store, *, offset=0):
-    return store.query("SELECT * FROM document_backups ORDER BY created DESC, rowid DESC LIMIT ? OFFSET ?",
-                       LIMIT, offset)
+def backups(store, *, before=None):
+    if before is None:
+        return store.query("SELECT * FROM document_backups ORDER BY created DESC, rowid DESC LIMIT ?",
+                           LIMIT)
+    key = checked_id(before["id"])
+    created = before["created"]
+    rows = store.query("SELECT rowid FROM document_backups WHERE id = ?", key)
+    if rows:
+        return store.query(
+            "SELECT * FROM document_backups "
+            "WHERE created < ? OR (created = ? AND rowid < ?) "
+            "ORDER BY created DESC, rowid DESC LIMIT ?",
+            created, created, rows[0]["rowid"], LIMIT)
+    return store.query(
+        "SELECT * FROM document_backups WHERE created < ? "
+        "ORDER BY created DESC, rowid DESC LIMIT ?",
+        created, LIMIT)
 
 
 def restore(store, entry, directory):
