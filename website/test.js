@@ -35,8 +35,13 @@ async function check(browser, origin) {
       assert.equal(await visible.locator("dd .verified").count(), 2);
       assert.equal(await visible.locator("dd .untested").count(), 4);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await search.fill("xlsx");
-      assert.ok(await visible.evaluate((entry) => entry.textContent.includes("LibreOffice")));
+      for (const [extension, name] of [["pdf", "SumatraPDF"], ["xlsx", "LibreOffice"]]) {
+        await search.fill(extension);
+        const matches = await visible.locator("summary").allTextContents();
+        assert.ok(matches.some((entry) => entry.includes(name)));
+        await search.fill("." + extension);
+        assert.deepEqual(await visible.locator("summary").allTextContents(), matches);
+      }
       await search.fill("さくら");
       assert.ok(await visible.evaluate((entry) => entry.textContent.includes("2.4.3")));
       await search.fill("<unknown>");

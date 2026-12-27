@@ -39,9 +39,11 @@ def workflow():
         check("Reaching the sign-in screen does not imply successful authentication",
               len(rows) == 6 and "起動" in rows[1].get_title() and "確認済み" in rows[1].get_title()
               and "ログイン" in rows[2].get_title() and "未確認" in rows[2].get_title())
-        search.set_text("xlsx")
-        yield from wait(lambda: len(visible()) == 1 and "LibreOffice" in visible()[0].get_label(), 5)
-        check("A file type selects the editor", visible()[0].get_expanded())
+        for extension, name in (("pdf", "SumatraPDF"), ("xlsx", "LibreOffice")):
+            for query in (extension, f".{extension}"):
+                search.set_text(query)
+                yield from wait(lambda name=name: len(visible()) == 1 and name in visible()[0].get_label(), 5)
+                check(f"{query} selects {name}", visible()[0].get_expanded())
         search.set_text("no-such-application")
         yield from wait(lambda: not visible(), 5)
         check("An empty search result is explained",

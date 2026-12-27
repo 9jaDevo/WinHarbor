@@ -17,6 +17,7 @@ def catalog(language):
         environment = entry["environment"][language]
         # Include both names, so a Japanese search can also find an English product name.
         keywords = [entry["name"], entry.get("name_en", ""), entry["version"], environment]
+        keywords.extend(entry.get("extensions", ()))
         results = []
         for key, task in data["tasks"].items():
             result = entry["results"].get(key)
