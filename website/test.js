@@ -12,6 +12,11 @@ async function check(browser, origin) {
   });
   await page.goto(origin + "/");
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
+  const app = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  assert.equal(app.name, "WinHarbor");
+  assert.equal(app.url, origin + "/en");
+  assert.ok(app.downloadUrl.endsWith("/tag/v" + app.softwareVersion));
+  assert.equal(await page.locator("#compatibility a").filter({ hasText: "Share your test" }).count(), 1);
   for (const width of [320, 851, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     for (const language of ["ja", "en"]) {
@@ -171,11 +176,59 @@ async function check(browser, origin) {
   assert.equal(await basic.locator("html").getAttribute("lang"), "en");
 }
 
+async function checkGuides(browser, origin) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  const failures = [];
+  page.setDefaultTimeout(6000);
+  page.on("pageerror", error => failures.push(error.message));
+  page.on("response", response => {
+    if (response.status() >= 400) failures.push(response.url());
+  });
+  for (const width of [320, 851, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const topic of ["run-exe", "open-with", "file-sets"]) {
+      await page.goto(origin + "/ja/guides/" + topic);
+      for (const lang of ["ja", "en"]) {
+        if (lang === "en") {
+          await page.click("#language");
+          await page.waitForURL(origin + "/en/guides/" + topic);
+        }
+        assert.equal(await page.locator(".walkthrough li").count(), 3);
+        assert.equal(await page.locator(".samples a[download]").count(), topic === "run-exe" ? 0 : 2);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.locator(".player video").scrollIntoViewIfNeeded();
+        await page.click(".playback");
+        await page.waitForFunction(() => document.querySelector("video").currentTime > 0);
+        await page.click(".tutorial [data-download]");
+        assert.equal(await page.locator("#download[open] .packages a").count(), 4);
+        assert.ok(await page.locator("video").evaluate(video => video.paused && video.muted));
+        await page.keyboard.press("Escape");
+      }
+    }
+  }
+  await page.click(".return");
+  await page.waitForURL(origin + "/en#start");
+  await page.click("#editor .step");
+  await page.click("#editor-example .tutorial-link");
+  await page.waitForURL(origin + "/en/guides/open-with");
+  assert.deepEqual(failures, []);
+  await page.close();
+
+  const basic = await browser.newPage({ javaScriptEnabled: false });
+  await basic.goto(origin + "/ja/guides/file-sets");
+  assert.ok(await basic.isVisible("video[controls]"));
+  assert.ok(await basic.isVisible(".samples [download]"));
+  await basic.click("#language");
+  await basic.waitForURL(origin + "/en/guides/file-sets");
+  await basic.close();
+}
+
 async function run() {
   const origin = process.argv[2] || "http://127.0.0.1:4173";
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--mute-audio"] });
   try {
     await check(browser, origin);
+    await checkGuides(browser, origin);
     console.log("WinHarbor site checks passed");
   } finally {
     await browser.close();

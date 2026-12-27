@@ -1432,3 +1432,149 @@ small {
     background-position: 80% 65%;
   }
 }
+
+/* Guides can be opened and shared independently of the homepage. */
+.tutorial-link {
+  margin-top: 16px;
+}
+.tutorial-header {
+  border-bottom: 1px solid var(--line);
+}
+.tutorial {
+  max-width: 1280px;
+  line-height: 1.8;
+}
+.tutorial-intro,
+.walkthrough {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 55fr);
+  gap: 6%;
+  padding: clamp(40px, 5.5vw, 88px) 0;
+  border-bottom: 1px solid var(--line);
+}
+.tutorial-intro {
+  align-items: center;
+}
+.tutorial :is(h1, h2, h3) {
+  line-height: 1.28;
+  text-wrap: balance;
+  letter-spacing: -.035em;
+}
+:lang(ja) .tutorial :is(h1, h2, h3, .related a) {
+  word-break: auto-phrase;
+}
+.tutorial h1 {
+  font-size: clamp(32px, 3.3vw, 50px);
+  margin: 22px 0 18px;
+}
+.tutorial p {
+  text-wrap: pretty;
+}
+.tutorial .gold {
+  width: fit-content;
+  margin-top: 26px;
+}
+.return {
+  font-size: 15px;
+  font-weight: 700;
+}
+.return:hover,
+.tutorial p a {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.walkthrough h2 {
+  font-size: clamp(26px, 2.5vw, 34px);
+}
+.walkthrough p {
+  margin-top: 12px;
+}
+.walkthrough .more {
+  margin-top: 20px;
+}
+.walkthrough ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: instruction;
+}
+.walkthrough li {
+  position: relative;
+  padding-left: 55px;
+  counter-increment: instruction;
+}
+.walkthrough li::before {
+  content: counter(instruction, decimal-leading-zero);
+  position: absolute;
+  top: 3px;
+  left: 0;
+  line-height: 1.1;
+  font-weight: 800;
+  font-size: 21px;
+  padding-bottom: 5px;
+  border-bottom: 4px solid var(--gold);
+}
+.walkthrough h3 {
+  margin: 0;
+  font-size: clamp(19px, 1.65vw, 23px);
+}
+.walkthrough li + li {
+  margin-top: 38px;
+}
+.samples {
+  margin: 22px 0;
+  max-width: 355px;
+}
+.samples a,
+.related a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  font-weight: bold;
+}
+.samples small,
+.related span {
+  margin-left: auto;
+}
+.samples svg {
+  width: 18px;
+}
+.tutorial :is(.samples, .related) a:hover {
+  border-color: var(--gold);
+}
+.caution {
+  font-size: 14px;
+  padding-top: 22px;
+}
+.related {
+  margin: 36px 0 80px;
+}
+.related span {
+  font-size: 22px;
+}
+@media (max-width: 840px) {
+  .tutorial-intro,
+  .walkthrough {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .tutorial {
+    max-width: 650px;
+  }
+  .tutorial h1 {
+    margin: 15px 0;
+    font-size: clamp(27px, 6.3vw, 38px);
+  }
+  .tutorial .gold {
+    font-size: 15px;
+    padding: 0 18px;
+  }
+  .walkthrough li {
+    padding-left: 40px;
+  }
+  .walkthrough li::before {
+    font-size: 17px;
+  }
+}

@@ -1,0 +1,98 @@
+<main class="tutorial wrap">
+  <div class="tutorial-intro">
+    <div>
+      <a class="return" href="{{ home }}#start">← {{ t("使い方一覧", "All guides") }}</a>
+      <h1>{{ item.name }}</h1>
+      <p>{{ item.intro }}</p>
+      <a class="pill gold" href="{{ releases }}/latest" data-download>
+        <svg aria-hidden="true"><use href="#down" /></svg>{{ t("WinHarbor をダウンロード", "Download WinHarbor") }}
+      </a>
+    </div>
+    {{ player(topic ~ "-demo", item.clip, item.poster, item.name) }}
+  </div>
+
+  <section class="walkthrough">
+    <div>
+      <h2>{{ t("試してみる", "Try it yourself") }}</h2>
+      {% if topic == "run-exe" %}
+      <p>{{ t("Intel・AMD の 64 ビット PC が対象です。Ubuntu 24.04 なら .deb 版を開き、ソフトウェア管理画面で「インストール」を押します。",
+              "On an Intel or AMD 64-bit PC running Ubuntu 24.04, open the .deb package and select “Install” in the software manager.") }}</p>
+      <a class="more" href="{{ guide }}">{{ t("ほかの Linux での手順", "Other Linux distributions") }} <svg aria-hidden="true"><use href="#outside" /></svg></a>
+      {% else %}
+      <p>{{ t("撮影プランとメモをダウンロードして試せます。Windows アプリは別途ご用意ください。",
+              "Use these sample files for a harbor photo shoot. You’ll need to supply the Windows apps.") }}</p>
+      <div class="samples">
+        <a href="/assets/plan-{{ language }}.pdf" download><svg aria-hidden="true"><use href="#down" /></svg>{{ t("撮影プラン", "Shot list") }} <small>PDF</small></a>
+        <a href="/assets/notes-{{ language }}.txt" download><svg aria-hidden="true"><use href="#down" /></svg>{{ t("撮影メモ", "Field notes") }} <small>TXT</small></a>
+      </div>
+      <a class="more" href="{{ home }}/guides/run-exe">{{ t("アプリを追加する手順", "How to add an app") }} →</a>
+      {% endif %}
+    </div>
+    <ol>
+      {% if topic == "run-exe" %}
+      <li>
+        <h3>{{ t("ダウンロードした EXE を選ぶ", "Choose your EXE") }}</h3>
+        <p>{{ t("アプリメニューから WinHarbor を開き、「アプリを選ぶ」を押します。すでに別のアプリを登録している場合は「アプリを追加」を押します。画面にファイルをドロップしても開けます。",
+                "Open WinHarbor from the Linux applications menu. Select “Choose app” on first launch or “Add app” if you’ve used it before. You can also drop the file onto the window.") }}</p>
+      </li>
+      <li>
+        <h3>{{ t("起動するか、インストールするかを選ぶ", "Launch the app or run its installer") }}</h3>
+        <p>{{ t("インストール不要の EXE なら「起動」、セットアップ用の EXE や MSI なら「インストール」を押します。初回は Windows アプリを動かすための Wine のダウンロードを求められることがあります。入手先と容量を確認してから進みます。",
+                "Choose “Launch” for a standalone EXE or “Install” for a setup EXE or MSI. WinHarbor uses Wine to run Windows programs. If it offers to download Wine, check the source and size before continuing.") }}</p>
+      </li>
+      <li>
+        <h3>{{ t("次回は一覧から開く", "Find the app next time") }}</h3>
+        <p>{{ t("セットアップが終わったら本体を選び、「一覧に追加」を押します。見つからないときは「アプリ」の「インストール済みを探す」を試してください。インストール不要のアプリは、元の EXE と同じフォルダーのファイルを残しておきます。",
+                "After setup, choose the main program and select “Add to list”. If it’s missing, select “Find installed apps” in Apps. For standalone apps, keep the original EXE and its companion files together.") }}</p>
+      </li>
+      {% elif topic == "open-with" %}
+      <li>
+        <h3>{{ t("開きたいファイルを選ぶ", "Start with the file") }}</h3>
+        <p>{{ t("WinHarbor の「アプリ」で「文書や画像を開く」を押し、Linux に保存した PDF を選びます。動画では SumatraPDF を使っています。ファイルの形式に対応していれば、別のアプリも選べます。",
+                "In WinHarbor, go to Apps and select “Open documents or images”. Pick a PDF on Linux. The demo uses SumatraPDF, but you can choose another Windows app that accepts PDFs.") }}</p>
+      </li>
+      <li>
+        <h3>{{ t("元のファイルへの保存を試す", "Check where your changes go") }}</h3>
+        <p>{{ t("今度は撮影メモを選び、Windows のテキストエディターで開きます。末尾に一行書き足して上書き保存し、Linux のエディターで同じファイルを開いて確認します。",
+                "Now pick the sample notes and open them in a Windows text editor. Add a line and save in place. Open the same file in your Linux editor to see the change.") }}</p>
+      </li>
+      <li>
+        <h3>{{ t("右クリックの候補に加える", "Add the editor to Open With") }}</h3>
+        <p>{{ t("次回から直接開きたい場合は、ファイルを右クリックして「別のアプリケーションで開く」から「Windows アプリで開く (WinHarbor)」を選びます。エディターを選び、「別のアプリケーションで開く」に追加する設定をオンにして「追加して開く」を押します。",
+                "Right-click the note and choose “Open With” → “Open with a Windows app (WinHarbor)”. Pick your editor, enable “Add to Open With” and select “Add and open”.") }}</p>
+        <p>{{ t("候補に WinHarbor がないときは、ファイルマネージャーとの連携を確認してください。",
+                "If WinHarbor is missing from the menu, check your file manager settings.") }}
+          <a href="{{ guide }}{{ t('#文書を開くアプリを追加する', '#launch-from-your-file-manager') }}">{{ t("設定の手順", "See setup instructions") }}</a>
+        </p>
+      </li>
+      {% elif topic == "file-sets" %}
+      <li>
+        <h3>{{ t("撮影用のセットを作る", "Create a file set") }}</h3>
+        <p>{{ t("WinHarbor の「アプリ」に Windows 用の PDF ビューアーとテキストエディターを追加します。「ファイルセット」→「セットを作成」を選び、「港の撮影」と名前を付けます。",
+                "Add a Windows PDF reader and text editor in WinHarbor’s Apps view. Go to “File sets” → “Create set” and name it “Harbor shoot”.") }}</p>
+      </li>
+      <li>
+        <h3>{{ t("ファイルごとにアプリを選ぶ", "Choose an app for each file") }}</h3>
+        <p>{{ t("「ファイルを追加」で撮影プランとメモを選びます。「開くアプリ」で PDF にはビューアー、メモにはエディターを指定して保存します。ファイルを指定して起動できるアプリを使ってください。",
+                "Select “Add files” and choose the PDF and the notes. Under “Open with”, pick the reader for the PDF and the editor for the text file. Choose “Save”. Both apps must accept a file at startup.") }}</p>
+      </li>
+      <li>
+        <h3>{{ t("次回からはワンクリックで開く", "Reopen both with one click") }}</h3>
+        <p>{{ t("「まとめて開く」を押すと、指定したアプリに元のファイルが渡ります。WinHarbor をアプリメニューに登録済みなら「デスクトップに追加」でショートカットも作れます。",
+                "Select “Open all” to pass each original file to its app. If WinHarbor is in your applications menu, choose “Add to desktop” to create a shortcut for the set.") }}</p>
+        <p>{{ t("1 セットに登録できるのは最大 12 件です。移動したファイルは「編集」→「ファイルを選び直す」で指定し直せます。セットを削除しても元のファイルは残ります。",
+                "A set holds up to 12 files. If a file moves, use “Edit” → “Choose files again”. Deleting the set leaves your files intact.") }}</p>
+      </li>
+      {% endif %}
+    </ol>
+  </section>
+  <p class="caution">{{ t("Windows アプリからも Linux のファイルにアクセスできます。信頼できるアプリだけを開いてください。",
+                           "Windows apps can access your Linux files. Only open apps you trust.") }}
+    <a href="{{ home }}#compatibility">{{ t("アプリの動作確認を検索する", "Check app compatibility") }}</a>
+  </p>
+  <div class="related">
+    {% for slug, other in tutorials.items() if slug != topic %}
+      <a href="{{ home }}/guides/{{ slug }}">{{ other.name }} <span aria-hidden="true">→</span></a>
+    {% endfor %}
+  </div>
+</main>

@@ -1,0 +1,42 @@
+name: 動作確認を共有する / Share an app test
+description: アプリやゲームで試した操作と結果を共有する / Tell us which tasks worked on your PC
+title: "[Compatibility] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **ここに書いた内容は公開されます。** ログや個人情報は不要です。アプリ名で既存の報告を検索し、同じ版の続報ならコメントしてください。
+        不具合の修正依頼は[不具合の報告](https://github.com/AtsukiMC/WinHarbor/issues/new?template=bug.yml)、脆弱性は[非公開の窓口](https://github.com/AtsukiMC/WinHarbor/security/advisories/new)へお願いします。
+
+        **This report is public.** Leave out logs and personal details. Search for your app first and comment on an existing test for the same version if possible.
+        Use the [bug form](https://github.com/AtsukiMC/WinHarbor/issues/new?template=bug.yml) for fixes. [Report security issues privately](https://github.com/AtsukiMC/WinHarbor/security/advisories/new).
+  - type: input
+    id: application
+    attributes:
+      label: アプリ・ゲーム名とバージョン / App or game and version
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: WinHarbor と Linux のバージョン / WinHarbor and Linux versions
+      placeholder: WinHarbor 3.6.0, Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: 試した操作と結果 / What did you try and what happened?
+      description: |
+        実際に確認した操作と、うまくいかなかった箇所を具体的に書いてください。
+        Please describe only what you tried, including any limits you encountered.
+      placeholder: |
+        ZIP 版を追加し、テキストを編集して保存。Linux 側でも変更を確認。印刷は未確認。
+        I added the ZIP build and edited a text file. I saw the saved change on Linux. I didn't test printing.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: 追加で必要だった設定（任意） / Extra setup (optional)
+      description: Wine, GPU, DirectX, etc.

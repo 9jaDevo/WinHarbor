@@ -26,6 +26,7 @@ from winharbor import VERSION, compatibility
 
 OWNER = 234357904  # GitHub numeric account ID, not a mutable login or a client claim.
 SITE = Path(__file__).resolve().parents[1] / "website"
+GUIDES = ("run-exe", "open-with", "file-sets")
 SESSION = "wh_session"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS logins (
@@ -374,9 +375,11 @@ def create_app(origin, database, client="", secret=""):
 
     @app.get("/sitemap.xml")
     def sitemap():
+        paths = ["/", "/ja", "/en"]
+        paths.extend(f"/{lang}/guides/{slug}" for lang in records for slug in GUIDES)
         return app.response_class(
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            + "".join(f"<url><loc>{origin}/{language}</loc></url>" for language in ("", "ja", "en"))
+            + "".join(f"<url><loc>{origin}{path}</loc></url>" for path in paths)
             + "</urlset>",
             mimetype="application/xml",
         )
@@ -398,12 +401,16 @@ def create_app(origin, database, client="", secret=""):
     @app.get("/")
     @app.get("/ja", defaults={"language": "ja"})
     @app.get("/en", defaults={"language": "en"})
-    def index(language=None):
+    @app.get("/<language>/guides/<topic>")
+    def index(language=None, topic=None):
+        if topic is not None and (language not in records or topic not in GUIDES):
+            abort(404)
         if language is None:
             preferred = (tag.lower().split("-")[0] for tag, weight in request.accept_languages if weight > 0)
             language = next((lang for lang in preferred if lang in {"ja", "en"}), "en")
         page = app.make_response(render_template(
             "index.html", language=language, origin=origin, version=VERSION, records=records[language],
+            topic=topic,
         ))
         page.headers["Content-Language"] = language
         if request.path == "/":
@@ -412,9 +419,11 @@ def create_app(origin, database, client="", secret=""):
 
     @app.get("/assets/<name>")
     def asset(name):
+        if name in {"plan-en.pdf", "plan-ja.pdf"}:
+            return send_from_directory(SITE / "assets", name, mimetype="application/pdf")
         if name == "welcome.png":
             return send_from_directory(SITE.parent / "docs/images", name)
-        if not re.fullmatch(r"[a-zA-Z0-9-]+\.(?:png|svg|webp|ttf|txt)|(?:0[1-5]-[a-z]+|file-sets|folders|running)\.(?:mp4|vtt)", name):
+        if not re.fullmatch(r"[a-zA-Z0-9-]+\.(?:png|jpg|svg|webp|ttf|txt)|(?:0[1-5]-[a-z]+|file-sets|folders|running)\.(?:mp4|vtt)", name):
             abort(404)
         return send_from_directory(SITE / "assets", name, conditional=True)
 
