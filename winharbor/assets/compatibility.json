@@ -157,6 +157,27 @@
       }
     },
     {
+      "name": "SuperTux",
+      "version": "0.7.0.1",
+      "environment": {"ja": "WinHarbor 2.4.0 · Ubuntu 24.04.5 · Windows 版 x86", "en": "WinHarbor 2.4.0 · Ubuntu 24.04.5 · Windows x86"},
+      "source": "TESTING-HISTORY.md?plain=1#L785-L787",
+      "results": {
+        "launch": {"status": "verified", "ja": "Windows 版を起動。同じ環境で OpenTTD と同時実行を確認。", "en": "Launched the Windows version alongside OpenTTD in the same environment."},
+        "use": {"status": "verified", "ja": "ステージ内の移動を確認。音声出力と外部サービスは未確認です。", "en": "Verified movement within a stage. Audio output and external services remain untested."}
+      }
+    },
+    {
+      "name": "OpenTTD",
+      "version": "15.3",
+      "environment": {"ja": "WinHarbor 2.4.0 · Ubuntu 24.04.5 · Windows 版 x64", "en": "WinHarbor 2.4.0 · Ubuntu 24.04.5 · Windows x64"},
+      "source": "TESTING-HISTORY.md?plain=1#L785-L787",
+      "results": {
+        "launch": {"status": "verified", "ja": "Windows 版を起動。同じ環境で SuperTux と同時実行を確認。", "en": "Launched the Windows version alongside SuperTux in the same environment."},
+        "use": {"status": "verified", "ja": "地図の生成を確認。音声出力と外部サービスは未確認です。", "en": "Verified map generation. Audio output and external services remain untested."},
+        "save": {"status": "verified", "ja": "地図の保存を確認。", "en": "Verified saving the map."}
+      }
+    },
+    {
       "name": "Heroic",
       "version": "2.22.4",
       "environment": {"ja": "Linux 版 · Wine 11 · Windows 版 OpenTTD 15.3", "en": "Linux · Wine 11 · OpenTTD 15.3 for Windows"},

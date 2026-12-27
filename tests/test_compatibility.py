@@ -65,3 +65,25 @@ class CompatibilityTests(unittest.TestCase):
                     )
                     self.assertIn(name, plain)
                     self.assertEqual(dotted, plain)
+
+    def test_windows_games_have_separate_historical_records(self):
+        data = json.loads((ROOT / "winharbor/assets/compatibility.json").read_bytes())
+        for language in ("ja", "en"):
+            apps = compatibility.catalog(language)["apps"]
+            by_name = {app["name"]: app for app in apps}
+            for name, version, saved in (
+                ("SuperTux", "0.7.0.1", "untested"),
+                ("OpenTTD", "15.3", "verified"),
+            ):
+                with self.subTest(language=language, name=name):
+                    app = by_name[name]
+                    self.assertEqual(app["version"], version)
+                    self.assertIn(search_key(name), search_key(app["keywords"]))
+                    self.assertTrue(app["source"].endswith("#L785-L787"))
+                    statuses = {result["task"]: result["status"] for result in app["results"]}
+                    for task, expected in (
+                        ("launch", "verified"), ("use", "verified"), ("save", saved),
+                        ("login", "untested"), ("update", "untested"),
+                    ):
+                        self.assertEqual(statuses[data["tasks"][task][language]], expected)
+            self.assertIn("Heroic", by_name)
