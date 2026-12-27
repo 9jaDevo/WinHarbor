@@ -11,14 +11,21 @@ function showMenu(open) {
 
 // Keep the next Tab stop after the menu button inside the open navigation.
 function placeNavigation() {
+  const active = document.activeElement;
+  const inNav = nav.contains(active);
   showMenu(false);
   if (compactGuide.matches) menu.after(nav);
   else document.querySelector("header .brand").after(nav);
+  if (inNav) (compactGuide.matches ? menu : active).focus({ preventScroll: true });
 }
 
 placeNavigation();
 compactGuide.addEventListener("change", placeNavigation);
 menu.parentElement.addEventListener("focusout", (event) => {
+  // CSS can hide the desktop links before the media-query change is dispatched.
+  if (!event.relatedTarget && nav.contains(event.target) && compactGuide.matches && menu.nextElementSibling !== nav) {
+    menu.focus({ preventScroll: true });
+  }
   if (!menu.parentElement.contains(event.relatedTarget)) showMenu(false);
 });
 menu.onclick = () => showMenu(!nav.classList.contains("open"));

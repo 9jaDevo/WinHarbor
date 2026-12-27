@@ -327,11 +327,25 @@ async function checkNavigation(browser, origin) {
     assert.ok(await page.isVisible(".hero [data-download]:focus"));
     assert.equal(await menu.getAttribute("aria-expanded"), "false");
 
+    await page.setViewportSize({ width: 800, height: 844 });
+    await menu.press("Enter");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    const guide = page.locator('#links a[href$="#start"]');
+    assert.ok(await guide.evaluate(link => link === document.activeElement));
     await page.setViewportSize({ width: 801, height: 844 });
-    await page.waitForSelector("#links");
+    await page.waitForSelector("header .brand + #links");
     assert.ok(await menu.isHidden());
+    assert.ok(await guide.evaluate(link => link === document.activeElement));
+    await page.keyboard.press("Tab");
+    assert.ok(await page.isVisible('#links a[href$="#compatibility"]:focus'));
     await page.focus("header .brand");
     await tabThroughLinks();
+
+    await page.setViewportSize({ width: 800, height: 844 });
+    await page.waitForSelector("#menu:focus");
+    assert.ok(await page.isHidden("#links"));
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
   }
   await page.close();
 }
