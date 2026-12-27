@@ -2,6 +2,13 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.3
+
+- In Document backups, **Show more** keeps your place when another backup arrives. Versions with the same date remain separate. Thanks to [Shubham-Mohite7](https://github.com/AtsukiMC/WinHarbor/pull/52).
+- The [English quick start](docs/QUICKSTART.en.md#restore-an-earlier-copy-of-a-document) explains how to recover a document without overwriting your edits. Thanks to [Rewaskc02-lang](https://github.com/AtsukiMC/WinHarbor/pull/49) and [Raahym](https://github.com/AtsukiMC/WinHarbor/pull/50).
+- The game commands now explain when to use a display name and where to find an ID. Thanks to [zhll6502-glitch](https://github.com/AtsukiMC/WinHarbor/pull/48).
+- On the website, Tab reaches the links in the mobile menu. Keyboard focus stays in the navigation when the layout changes. Thanks to [shumaimai](https://github.com/AtsukiMC/WinHarbor/pull/51).
+
 ## 3.6.2
 
 - Enter the full app name in App compatibility or the [online comparison](https://winharbor.hikariserver.com/en/compatibility) to open its record. Other matching records stay visible.

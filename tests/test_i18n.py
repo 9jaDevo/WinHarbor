@@ -77,6 +77,17 @@ class LocalizationTests(unittest.TestCase):
             i18n.save_language("auto")
             self.assertIn("Windows アプリと実行環境を管理します。", help_text())
 
+    def test_games_help_distinguishes_display_name_from_ids(self):
+        for action, ja, en in (("add", "ゲームの表示名", "Display name for the game"),
+                               ("run", "ゲーム ID（games list で確認）", "Game ID (see games list)"),
+                               ("remove", "登録 ID（games list で確認）", "Registration ID (see games list)")):
+            for language, expected in (("ja", ja), ("en", en)):
+                with self.subTest(action=action, language=language):
+                    help_text = subprocess.check_output(
+                        [PROGRAM, "games", action, "--help"], text=True, timeout=15,
+                        env={**os.environ, "WINHARBOR_LANG": language, "COLUMNS": "120"})
+                    self.assertIn(expected, help_text)
+
     def test_missing_wine_is_explained_in_the_selected_language(self):
         with tempfile.TemporaryDirectory() as home:
             for locale, expected in [("en", "Wine or wineserver could not be found"),

@@ -184,19 +184,19 @@ def _copies(app, parent):
 
         choose_file(form, selected, programs=False, folder=True, title=tr("復元するフォルダーを選択"))
 
-    offset = 0
+    cursor = None
 
     def load():
-        nonlocal offset
-        entries = protection.backups(app.store, offset=offset)
-        if not entries and not offset:
+        nonlocal cursor
+        first_page = cursor is None
+        entries, cursor = protection.backup_page(app.store, before=cursor)
+        if not entries and first_page:
             form.append(text(tr("文書のバックアップはまだありません。")))
         for item in entries:
             action = button(tr("復元"), lambda value=item: form.invoke(lambda: restore(value)))
             summary = f'{_stamp(item["created"])}  ·  {item["size"] / 1048576:.2f} MiB\n{item["path"]}'
             view.append(row(Path(item["path"]).name, summary, controls=(action,)))
-        offset += len(entries)
-        more.set_visible(len(entries) == protection.LIMIT)
+        more.set_visible(cursor is not None)
 
     form.append(view, more)
     load()

@@ -112,12 +112,12 @@ In **Settings**, search **App compatibility** for recorded results by task. **PC
 
 ### Restore an earlier copy of a document
 
-1. In **Settings → File protection and history**, enable **Back up documents before opening** before using WinHarbor to open a disposable file such as `notes.txt`.
+1. In **Settings → File protection and history**, enable **Back up documents before opening**. Then open a test file such as `notes.txt` through WinHarbor.
 2. After editing the file, return to **File protection and history** and select **Open document backups**.
-3. Find the entry for `notes.txt`, select **Restore**, and choose the destination folder.
-4. Look in that folder for a copy named like `notes.restored-1234abcd.txt`. Your edited `notes.txt` stays where it was.
+3. Find `notes.txt` by its original path and backup date. Select **Restore** and choose a destination folder.
+4. Look for a separate file such as `notes.restored-1234abcd.txt`. If that name already exists, choose another folder. Your edited `notes.txt` stays in place.
 
-Use **Restore points** when you need a copy of an entire Windows environment.
+Use **Restore points** to restore a copy of an entire Windows environment.
 
 ## Play a game
 
