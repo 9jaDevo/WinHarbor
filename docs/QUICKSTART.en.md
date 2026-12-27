@@ -110,6 +110,15 @@ In **Settings**, search **App compatibility** for recorded results by task. **PC
 
 **File protection and history** lets you opt in to recent files, pre-edit backups, and per-app folder or network limits. Folder limits apply to personal files and require bubblewrap. The Windows environment remains writable, and the display is shared. Only run apps you trust. **Restore points** saves a stopped environment and restores it as a separate copy. Files outside the environment and app registrations are excluded.
 
+### Restore an earlier copy of a document
+
+1. In **Settings → File protection and history**, enable **Back up documents before opening** before using WinHarbor to open a disposable file such as `notes.txt`.
+2. After editing the file, return to **File protection and history** and select **Open document backups**.
+3. Find the entry for `notes.txt`, select **Restore**, and choose the destination folder.
+4. Look in that folder for a copy named like `notes.restored-1234abcd.txt`. Your edited `notes.txt` stays where it was.
+
+Use **Restore points** when you need a copy of an entire Windows environment.
+
 ## Play a game
 
 Enable **Show in Games** in the app’s settings to keep a game in the library independently of its graphics settings.
