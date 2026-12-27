@@ -327,7 +327,31 @@ async function checkNavigation(browser, origin) {
     assert.ok(await page.isVisible(".hero [data-download]:focus"));
     assert.equal(await menu.getAttribute("aria-expanded"), "false");
 
+    for (const open of [false, true]) {
+      await page.setViewportSize({ width: 800, height: 844 });
+      await page.waitForSelector("#menu + #links", { state: "attached" });
+      await menu.focus();
+      if (open) await page.keyboard.press("Enter");
+      assert.equal(await menu.getAttribute("aria-expanded"), String(open));
+      await page.setViewportSize({ width: 801, height: 844 });
+      await page.waitForSelector("header .brand + #links");
+      assert.ok(await menu.isHidden());
+      assert.ok(await page.isVisible('#links a[href$="#features"]:focus'));
+      assert.equal(await menu.getAttribute("aria-expanded"), "false");
+      await page.keyboard.press("Tab");
+      assert.ok(await page.isVisible('#links a[href$="#start"]:focus'));
+    }
+
     await page.setViewportSize({ width: 800, height: 844 });
+    await page.waitForSelector("#menu + #links", { state: "attached" });
+    const download = page.locator(".hero [data-download]");
+    await download.focus();
+    await page.setViewportSize({ width: 801, height: 844 });
+    await page.waitForSelector("header .brand + #links");
+    assert.ok(await download.evaluate(link => link === document.activeElement));
+
+    await page.setViewportSize({ width: 800, height: 844 });
+    await page.waitForSelector("#menu + #links", { state: "attached" });
     await menu.press("Enter");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");

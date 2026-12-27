@@ -17,14 +17,17 @@ function placeNavigation() {
   if (compactGuide.matches) menu.after(nav);
   else document.querySelector("header .brand").after(nav);
   if (inNav) (compactGuide.matches ? menu : active).focus({ preventScroll: true });
+  else if (!compactGuide.matches && active === menu) nav.querySelector("a").focus({ preventScroll: true });
 }
 
 placeNavigation();
 compactGuide.addEventListener("change", placeNavigation);
 menu.parentElement.addEventListener("focusout", (event) => {
-  // CSS can hide the desktop links before the media-query change is dispatched.
+  // CSS can hide the focused control before the media-query change is dispatched.
   if (!event.relatedTarget && nav.contains(event.target) && compactGuide.matches && menu.nextElementSibling !== nav) {
     menu.focus({ preventScroll: true });
+  } else if (!event.relatedTarget && event.target === menu && !compactGuide.matches && menu.nextElementSibling === nav) {
+    nav.querySelector("a").focus({ preventScroll: true });
   }
   if (!menu.parentElement.contains(event.relatedTarget)) showMenu(false);
 });
