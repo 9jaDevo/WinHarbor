@@ -300,6 +300,42 @@ async function checkComparison(browser, origin) {
   await basic.close();
 }
 
+async function checkNavigation(browser, origin) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  const menu = page.locator("#menu");
+  const tabThroughLinks = async () => {
+    for (const hash of ["#features", "#start", "#compatibility", "#faq"]) {
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.querySelector("#links a:focus-visible")?.hash), hash);
+    }
+  };
+  page.setDefaultTimeout(5000);
+  for (const language of ["ja", "en"]) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(origin + "/" + language);
+    await menu.press("Enter");
+    assert.equal(await menu.getAttribute("aria-expanded"), "true");
+    await tabThroughLinks();
+    await page.keyboard.press("Escape");
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
+    assert.ok(await page.isHidden("#links"));
+    assert.ok(await page.isVisible("#menu:focus"));
+
+    await page.keyboard.press("Enter");
+    await page.locator("#links a").last().focus();
+    await page.keyboard.press("Tab");
+    assert.ok(await page.isVisible(".hero [data-download]:focus"));
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
+
+    await page.setViewportSize({ width: 801, height: 844 });
+    await page.waitForSelector("#links");
+    assert.ok(await menu.isHidden());
+    await page.focus("header .brand");
+    await tabThroughLinks();
+  }
+  await page.close();
+}
+
 async function run() {
   const origin = process.argv[2] || "http://127.0.0.1:4173";
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--mute-audio"] });
@@ -307,6 +343,7 @@ async function run() {
     await check(browser, origin);
     await checkGuides(browser, origin);
     await checkComparison(browser, origin);
+    await checkNavigation(browser, origin);
     console.log("WinHarbor site checks passed");
   } finally {
     await browser.close();
