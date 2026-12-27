@@ -240,6 +240,13 @@ int main(int argc, char **argv)
     HMODULE module = D3D == 8 ? LoadLibraryA(name) : GetModuleHandleA(name);
     if (!module || !GetModuleFileNameA(module, path, sizeof(path))) return 4;
     printf("D3D%d %zu-bit loaded from %s\n", D3D, sizeof(void *) * 8, path);
+#if D3D == 9 || D3D == 11
+    /* Wine can report the app-local path even when its builtin is mapped.
+       Check the same PE marker as WinHarbor, in the actual loaded module. */
+    static const char builtin[] = "Wine builtin DLL";
+    printf("D3D%d implementation: %s\n", D3D,
+           memcmp((const BYTE *)module + 64, builtin, sizeof(builtin)) == 0 ? "Wine builtin" : "native");
+#endif
     HWND window = CreateWindowW(L"STATIC", L"WinHarbor graphics test", WS_OVERLAPPEDWINDOW | WS_VISIBLE,
                                 0, 0, 192, 192, NULL, NULL, NULL, NULL);
     if (!window) return 2;

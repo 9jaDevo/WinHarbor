@@ -28,7 +28,7 @@
   </div>
   <div id="app-records" class="matrix">
     {% for app in records.apps %}
-    <details id="{{ app.anchor }}" data-keywords="{{ app.keywords }}">
+    <details id="{{ app.anchor }}" data-name="{{ app.name }}" data-keywords="{{ app.keywords }}">
       <summary>
         <span class="product">{{ app.name }}{% if app.version %}<small>{{ app.version }}</small>{% endif %}</span>
         {% for result in app.results %}

@@ -2,6 +2,11 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.2
+
+- Enter the full app name in App compatibility or the [online comparison](https://winharbor.hikariserver.com/en/compatibility) to open its record. Other matching records stay visible.
+- Find separate Windows test results for SuperTux and OpenTTD from WinHarbor 2.4.0. The Heroic entry still covers launching OpenTTD through Heroic. Thanks to [zimiDev](https://github.com/zimiDev) for [the records and tests](https://github.com/AtsukiMC/WinHarbor/pull/40).
+
 ## 3.6.1
 
 - Search for `.pdf` or `.xlsx` in App compatibility. The desktop app and website now find the same records with or without the leading dot. Thanks to [shi1720](https://github.com/shi1720) for [the fix](https://github.com/AtsukiMC/WinHarbor/pull/38).

@@ -69,11 +69,15 @@ def render(env_id, exe, bits, version, evidence, *, game):
     assert f"D3D{version} {bits}-bit loaded from" in output
     if version == 10:
         assert "D3D10Core loaded from" in output
+    if version in (9, 11):
+        implementation = "native" if game else "Wine builtin"
+        assert f"D3D{version} implementation: {implementation}" in output, output[-1500:]
     if os.getenv("TEST_LOCAL_DLLS") == "1":
+        # Reopening without DXVK keeps the private directory for relative saves.
         library = "D3D10Core" if version == 10 else f"D3D{version} {bits}-bit"
         local = library + " loaded from C:\\WinHarbor Games\\" in output
-        assert local == game, [line for line in output.splitlines() if "loaded from" in line]
-        assert ("ゲーム専用のフォルダーから DirectX" in output) == game
+        assert local, [line for line in output.splitlines() if "loaded from" in line]
+        assert ("アプリ専用のフォルダーから DirectX" in output) == game
     return output
 
 
@@ -121,7 +125,7 @@ def main():
         assert before == snapshot(prefix)
         print("PASS All 14 DLLs unchanged and ordinary application still running in the shared prefix")
         if os.getenv("TEST_LOCAL_DLLS") == "1":
-            print("PASS DirectX loaded from the game directory only on game launches, both architectures")
+            print("PASS Game directory retained with DXVK for games and Wine builtins for ordinary launches")
     finally:
         run("env", "stop", env["id"], "--yes")
     deadline = time.monotonic() + 20
