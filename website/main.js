@@ -157,23 +157,50 @@ function setupCompatibility() {
   // Match character widths and kana in the same way as the desktop app.
   const normalize = (text) => text.normalize("NFKC").toLowerCase()
     .replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
-  const entries = Array.from(document.querySelectorAll("#app-records details"),
-    (section) => ({ section, keywords: normalize(section.dataset.keywords) }));
+  const task = document.getElementById("task-filter");
+  const count = document.getElementById("matches");
+  const entries = Array.from(document.querySelectorAll("#app-records details"), (section) => ({
+    section,
+    keywords: normalize(section.dataset.keywords),
+    results: section.querySelectorAll("dd strong"),
+  }));
 
-  function filter() {
+  function filter(event) {
+    if (event && task && location.hash.startsWith("#app-")) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
     const terms = normalize(field.value).trim().split(/\s+/);
     const matches = [];
-    for (const { section, keywords } of entries) {
-      section.hidden = !terms.every((term) => keywords.includes(term));
+    for (const { section, keywords, results } of entries) {
+      const verified = !task?.value || results[task.value].classList.contains("verified");
+      section.hidden = !verified || !terms.every((term) => keywords.includes(term));
       section.open = false;
       if (!section.hidden) matches.push(section);
     }
+    if (count) count.value = matches.length + " / " + entries.length;
     empty.hidden = matches.length !== 0;
     if (matches.length === 1) matches[0].open = true;
   }
+
+  function revealRecord() {
+    const match = entries.find(({ section }) => section.id === location.hash.slice(1));
+    if (!match) return;
+    field.value = "";
+    task.value = "";
+    filter();
+    match.section.open = true;
+    match.section.scrollIntoView({ behavior: "instant" });
+  }
+
   field.addEventListener("input", filter);
   field.parentElement.hidden = false;
   filter();
+  if (task) {
+    task.closest(".filters").hidden = false;
+    task.addEventListener("change", filter);
+    window.addEventListener("hashchange", revealRecord);
+    revealRecord();
+  }
 }
 
 if (document.querySelector("#app-search")) setupCompatibility();

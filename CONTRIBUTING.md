@@ -1,6 +1,36 @@
 # WinHarbor の開発に参加する
 
-We welcome issues and pull requests in English or Japanese. Read the [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md). Start with a reproducible example. Run `make check`, then select [integration tests](docs/TESTING.md) for the features you changed. State which tests used mocks and which ran on Wine. See [the release guide](docs/RELEASING.md) for packaging and publishing.
+[日本語で参加する](#初めて参加する方へ) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md)
+
+## Your first contribution
+
+We welcome issues and pull requests in English or Japanese. [Search existing issues](https://github.com/AtsukiMC/WinHarbor/issues) for the app or feature before starting. If you’re looking for a task, browse [good first issues](https://github.com/AtsukiMC/WinHarbor/labels/good%20first%20issue).
+
+- **Test an app.** Use a trusted app and a disposable document. Save a change, close the app and reopen the file in a Linux editor. [Share what worked](https://github.com/AtsukiMC/WinHarbor/issues/new?template=compatibility.yml) or [report a bug](https://github.com/AtsukiMC/WinHarbor/issues/new?template=bug.yml). Include the app, WinHarbor, Linux and Wine versions. Leave out personal data and logs. [Report security issues privately](https://github.com/AtsukiMC/WinHarbor/security/advisories/new).
+- **Clarify an instruction.** Follow the [quick start](docs/QUICKSTART.en.md). If a button is hard to find, name the screen, the exact label and what happens next. Check both first launch and an existing installation where relevant.
+- **Improve a translation.** Edit the English `msgstr` in `po/en.po`, keeping placeholders such as `{0}` intact. Check the catalog with `msgfmt --check -o /dev/null po/en.po` (GNU gettext). See the [translation guide](https://github.com/AtsukiMC/WinHarbor/blob/main/po/README.md) to preview your change.
+
+### Try a test without building WinHarbor
+
+From the repository root on Linux, run this as a regular user with Python 3.11 or newer at `/usr/bin/python3`. The file set tests use a temporary home and a fake Wine runtime. They need no compiler, Wine installation or Windows programs.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_file_sets.py' -v
+```
+
+Look for `OK` and check that tests ran. For example, try a case in `tests/test_file_sets.py` with two files named `notes.txt` in different folders. Pair each with a different app, save the set and reload it. Do both paths still point to their original apps in the same order?
+
+### Open a pull request
+
+Work on a branch in your fork. For bug fixes, add a regression test. Run `make check` and select [integration tests](docs/TESTING.md) for the behavior you changed. The full build needs additional [dependencies](https://github.com/AtsukiMC/WinHarbor/blob/main/.github/workflows/ci.yml) and fetches the AAC encoder source from Debian on the first build.
+
+Open a pull request against `main` in `AtsukiMC/WinHarbor`. Describe how to reproduce the problem, what changed and any impact on existing installations. List the commands you ran, results and anything untested. Distinguish mocks from real Wine runs. Maintainers can find the publishing steps in the [release guide](docs/RELEASING.md).
+
+## 初めて参加する方へ
+
+[既存の Issue](https://github.com/AtsukiMC/WinHarbor/issues) でアプリ名や機能名を検索してください。試した操作と結果は[動作確認の共有](https://github.com/AtsukiMC/WinHarbor/issues/new?template=compatibility.yml)から投稿できます。たとえば、テスト用の文書に一行書き足して保存し、Linux のエディターで同じファイルを開いて変更が残るかを確認します。投稿は公開されるため、個人情報やログは載せないでください。
+
+取り組む課題は[初めての方におすすめの Issue](https://github.com/AtsukiMC/WinHarbor/labels/good%20first%20issue)から探せます。コードを読むところから始めるなら、[ファイルセットのテスト](#try-a-test-without-building-winharbor)を試せます。テスト用の一時フォルダーと模擬ランタイムを使うため、Wine やコンパイラーは不要です。
 
 実装の前に、どの画面やコマンドで、誰が何をできるようになるかを決めてください。たとえば「インストール後に本体を一覧へ追加できる」という変更なら、候補が一つ、複数、ゼロの場合と、何も選ばず閉じた場合を確かめます。
 

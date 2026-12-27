@@ -494,24 +494,24 @@ video {
 .lookup .more {
   margin-top: 24px;
 }
-#app-records summary {
+#compatibility #app-records summary {
   padding: 16px 0;
   flex-wrap: wrap;
   gap: 4px 14px;
 }
-#app-records summary span {
+#compatibility #app-records summary span {
   max-width: calc(100% - 42px);
 }
-#app-records summary small {
+#compatibility #app-records summary small {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
-#app-records summary::after {
+#compatibility #app-records summary::after {
   margin-left: 0;
   width: 14px;
   height: 14px;
 }
-#app-records [open] summary span {
+#compatibility #app-records [open] summary span {
   box-shadow: inset 0 -6px var(--gold);
 }
 .test-results {
@@ -1234,7 +1234,7 @@ small {
   :is(.features p, .preview p, .example p, details p, dialog p, small, .step, .step::before) {
   color: #b7c7db;
 }
-[data-theme="dark"] #app-records [open] summary span {
+[data-theme="dark"] #compatibility #app-records [open] summary span {
   box-shadow: none;
   color: var(--gold);
 }
@@ -1268,7 +1268,8 @@ small {
   color: var(--gold);
   box-shadow: none;
 }
-[data-theme="dark"] .beacon {
+[data-theme="dark"] .beacon,
+[data-theme="dark"] .comparison-intro img {
   filter: drop-shadow(0 0 1px #a3c9ed);
 }
 [data-theme="dark"] footer {
@@ -1576,5 +1577,206 @@ small {
   }
   .walkthrough li::before {
     font-size: 17px;
+  }
+}
+
+/* Keep the six tasks in the same order as the offline catalog. */
+.record-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 26px;
+}
+.comparison {
+  padding: clamp(38px, 6vw, 88px) 0;
+}
+.comparison-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3vw;
+}
+.comparison-intro img {
+  width: min(22%, 240px);
+}
+.comparison h1 {
+  font-size: clamp(31px, 3.4vw, 50px);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.comparison-intro p,
+.contribute p {
+  max-width: 680px;
+  line-height: 1.8;
+  margin: 16px 0 0;
+}
+.filters:not([hidden]),
+.filters label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.filters {
+  margin: 36px 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+.filters .search-box {
+  flex: 1 1 246px;
+}
+.filters label {
+  padding-left: 12px;
+}
+.filters select {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #8193a7;
+  min-height: 50px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font: inherit;
+}
+.filters output {
+  min-width: 68px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.column-names,
+.matrix summary {
+  display: grid;
+  grid-template-columns: 1.85fr repeat(6, minmax(0, 1fr)) 24px;
+  gap: 10px;
+  text-align: center;
+  align-items: center;
+  font-size: 14px;
+  padding: 15px 12px;
+}
+.column-names {
+  background: #112035;
+  color: white;
+  font-weight: 700;
+  border-bottom: 3px solid var(--gold);
+}
+.column-names span:first-child,
+.matrix .product {
+  text-align: left;
+}
+.matrix details {
+  scroll-margin-top: 16px;
+}
+.matrix .product {
+  font-size: 17px;
+  font-weight: 750;
+}
+.matrix small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #536070;
+}
+.matrix summary::after {
+  height: 14px;
+  width: 14px;
+}
+.matrix summary:hover,
+.matrix details[open] summary {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.matrix details[open] summary {
+  box-shadow: inset 4px 0 var(--gold);
+}
+.matrix .task {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.matrix .untested {
+  font-weight: 400;
+}
+.matrix .test-results {
+  max-width: 770px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+.matrix .test-results p {
+  padding-top: 20px;
+}
+.contribute {
+  margin-top: 60px;
+}
+.contribute a {
+  display: inline-flex;
+  margin: 20px 24px 0 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+.contribute a:not(.pill) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 1050px) {
+  .column-names {
+    display: none;
+  }
+  .matrix summary {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    text-align: left;
+    position: relative;
+    padding: 18px 12px;
+  }
+  .matrix .product {
+    grid-column: 1/-1;
+    padding-right: 25px;
+  }
+  .matrix summary::after {
+    position: absolute;
+    right: 10px;
+    top: 26px;
+  }
+  .matrix .task {
+    display: block;
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  .matrix .value {
+    font-weight: 700;
+  }
+}
+@media (max-width: 720px) {
+  .comparison-intro img {
+    display: none;
+  }
+  .filters output {
+    margin-left: auto;
+    font-size: 13px;
+  }
+  .filters {
+    margin: 24px 0;
+  }
+  .filters label {
+    flex: 1 0 100%;
+    padding: 0;
+    font-size: 14px;
+    justify-content: space-between;
+  }
+  .filters select {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 540px) {
+  .matrix summary {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

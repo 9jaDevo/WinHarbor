@@ -25,7 +25,13 @@
   }
 } %}
 {% set suffix = "/guides/" ~ topic if topic else "" %}
-{% set home = "/" ~ language if topic else "" %}
+{% if compare %}
+  {% set suffix = "/compatibility" %}
+  {% set title = t("Linux での Windows アプリの動作確認", "Windows app compatibility on Linux") ~ " · WinHarbor" %}
+  {% set description = t("WinHarbor で試した Windows アプリの起動、ログイン、保存などの結果を比較できます。アプリのバージョン、検証環境、未確認の操作も掲載しています。",
+                         "Compare Windows apps tested with WinHarbor on Linux. Check which versions launched, saved files or signed in, and see what remains untested.") %}
+{% endif %}
+{% set home = "/" ~ language if suffix else "" %}
 {% set assets = "/assets/" if topic else "assets/" %}
 {% if topic %}
   {% set item = tutorials[topic] %}
@@ -84,6 +90,35 @@
   {% endif %}
 </div>
 {%- endmacro %}
+{% macro app_search() -%}
+<div class="search-box" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+  </svg>
+  <input type="search" id="app-search" aria-controls="app-records"
+         aria-label="{{ records.labels.search }}" placeholder="{{ t('Discord、PDF など', 'Try Discord or PDF') }}" />
+</div>
+{%- endmacro %}
+{% macro test_results(app) -%}
+<div class="test-results">
+  <p>{{ app.environment }}</p>
+  <dl>
+    {% for result in app.results %}
+    <div>
+      <dt>{{ result.task }}</dt>
+      <dd>
+        <strong class="{{ result.status }}">{{ result.label }}</strong>
+        {% if result.note %}<span>{{ result.note }}</span>{% endif %}
+      </dd>
+    </div>
+    {% endfor %}
+  </dl>
+  <div class="record-links">
+    <a href="{{ app.source }}">{{ records.labels.source }}</a>
+    <a class="permalink" href="/{{ language }}/compatibility#{{ app.anchor }}">{{ t("この結果へのリンク", "Link to this result") }}</a>
+  </div>
+</div>
+{%- endmacro %}
 <!doctype html>
 <html lang="{{ language }}" data-home>
   <head>
@@ -95,7 +130,7 @@
     <link rel="canonical" href="{{ origin }}/{{ language }}{{ suffix }}" />
     <link rel="alternate" hreflang="ja" href="{{ origin }}/ja{{ suffix }}" />
     <link rel="alternate" hreflang="en" href="{{ origin }}/en{{ suffix }}" />
-    <link rel="alternate" hreflang="x-default" href="{{ origin }}/{{ 'en' ~ suffix if topic else '' }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ origin }}/{{ 'en' ~ suffix if suffix else '' }}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WinHarbor" />
     <meta property="og:locale" content="{{ t('ja_JP', 'en_US') }}" />
@@ -112,7 +147,7 @@
     <meta name="twitter:description" content="{{ description }}" />
     <meta name="twitter:image" content="{{ share_image }}" />
     <meta name="twitter:image:alt" content="{{ share_alt }}" />
-    {% if not topic %}
+    {% if not suffix %}
     <script type="application/ld+json">
       {{ {
         "@context": "https://schema.org",
@@ -165,7 +200,7 @@
         />
       </symbol>
     </svg>
-    <div class="{{ 'tutorial-header' if topic else 'cover' }}">
+    <div class="{{ 'tutorial-header' if suffix else 'cover' }}">
       <header class="wrap">
         <a class="brand" href="{{ home }}#top"><img src="/assets/icon.svg" alt="" />WinHarbor</a>
         <nav id="links" aria-label="{{ t('メイン', 'Main') }}">
@@ -209,7 +244,7 @@
           <span></span><span></span>
         </button>
       </header>
-      {% if not topic %}
+      {% if not suffix %}
       <main class="hero wrap">
         <h1>
           {{ t("Windows アプリを、", "Windows apps on") }}<br /><span class="word"
@@ -233,7 +268,9 @@
       </main>
       {% endif %}
     </div>
-    {% if topic %}
+    {% if compare %}
+      {% include "comparison.html" %}
+    {% elif topic %}
       {% include "tutorial.html" %}
     {% else %}
 
@@ -385,13 +422,10 @@
       <div class="lookup">
         <h2 id="compatibility-title">{{ records.labels.title }}</h2>
         <p>{{ records.labels.intro }}</p>
-        <div class="search-box" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
-          </svg>
-          <input type="search" id="app-search" aria-controls="app-records"
-                 aria-label="{{ records.labels.search }}" placeholder="{{ t('Discord、PDF など', 'Try Discord or PDF') }}" />
-        </div>
+        {{ app_search() }}
+        <a class="more" href="/{{ language }}/compatibility">
+          {{ t("アプリを比較する", "Compare apps") }} <span aria-hidden="true">→</span>
+        </a>
         <a class="more" href="{{ compatibility }}">
           {{ t("制限と対処方法を読む", "Read the troubleshooting guide") }}
           <svg aria-hidden="true"><use href="#outside" /></svg>
@@ -408,21 +442,7 @@
             <span>{{ app.name }}</span>
             <small>{{ app.version }}</small>
           </summary>
-          <div class="test-results">
-            <p>{{ app.environment }}</p>
-            <dl>
-              {% for result in app.results %}
-              <div>
-                <dt>{{ result.task }}</dt>
-                <dd>
-                  <strong class="{{ result.status }}">{{ result.label }}</strong>
-                  {% if result.note %}<span>{{ result.note }}</span>{% endif %}
-                </dd>
-              </div>
-              {% endfor %}
-            </dl>
-            <a href="{{ app.source }}">{{ records.labels.source }}</a>
-          </div>
+          {{ test_results(app) }}
         </details>
         {% endfor %}
         <p id="no-records" role="status" hidden>{{ records.labels.empty }}</p>
@@ -498,7 +518,7 @@
         </div>
       </div>
     </footer>
-    {% if not topic %}
+    {% if not suffix %}
     <dialog id="screenshot" closedby="any" aria-label="{{ screenshot_alt }}">
       <button type="button" commandfor="screenshot" command="close" class="close" aria-label="{{ t('閉じる', 'Close') }}">
         <svg><use href="#close" /></svg>
