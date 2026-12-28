@@ -24,6 +24,14 @@ def _stamp(value):
     return datetime.fromtimestamp(value).strftime("%Y-%m-%d %H:%M")
 
 
+def _backup_size(size):
+    if size < 1024:
+        return f"{size} B"
+    if size < 1024**2:
+        return f"{size / 1024:.2f} KiB"
+    return f"{size / 1024**2:.2f} MiB"
+
+
 def settings(app):
     form = app.dialogs.form(tr("ファイルの保護と履歴"), width=565, height=605)
     history, backup = protection.options(app.store)
@@ -194,7 +202,7 @@ def _copies(app, parent):
             form.append(text(tr("文書のバックアップはまだありません。")))
         for item in entries:
             action = button(tr("復元"), lambda value=item: form.invoke(lambda: restore(value)))
-            summary = f'{_stamp(item["created"])}  ·  {item["size"] / 1048576:.2f} MiB\n{item["path"]}'
+            summary = f'{_stamp(item["created"])}  ·  {_backup_size(item["size"])}\n{item["path"]}'
             view.append(row(Path(item["path"]).name, summary, controls=(action,)))
         more.set_visible(cursor is not None)
 
