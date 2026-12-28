@@ -23,7 +23,7 @@ from .common import (
     inspect_file,
     unprivileged,
 )
-from .i18n import source_messages, tr
+from .i18n import error_text, source_messages, tr
 from .jobs import Jobs, phase_label, supervise
 from .store import Store
 
@@ -195,7 +195,7 @@ def main(argv=None):
             return max(0, result["code"] or 0) if (result["code"] or 0) >= 0 else 1
         return 0
     except (Problem, OSError, sqlite3.Error, ValueError) as exc:
-        print(f"WinHarbor: {exc}", file=sys.stderr)
+        print(f"WinHarbor: {error_text(exc)}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print(tr("待機を中断しました。起動済みのアプリは実行を続けます。"), file=sys.stderr)
