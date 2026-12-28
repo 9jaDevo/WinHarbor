@@ -402,10 +402,53 @@ async function checkNavigation(browser, origin) {
   await page.close();
 }
 
+async function checkGuideFocus(browser, origin) {
+  for (const language of ["en", "ja"]) {
+    for (const width of [844, 740]) {
+      const page = await browser.newPage({ viewport: { width, height: 390 }, reducedMotion: "reduce" });
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/" + language + "#start");
+      const step = page.locator("#support .step");
+      for (let i = 0; i < 30 && !(await step.evaluate(button => button === document.activeElement)); i++) {
+        await page.keyboard.press("Tab");
+      }
+      assert.ok(await step.evaluate(button => button.matches(":focus-visible")));
+      await page.keyboard.press("Enter");
+      assert.equal(await step.getAttribute("aria-expanded"), "true");
+      const rect = await step.evaluate(button => {
+        const { top, bottom } = button.getBoundingClientRect();
+        return { top, bottom, viewport: innerHeight, focused: button === document.activeElement };
+      });
+      assert.ok(rect.focused && rect.top >= 8 && rect.bottom <= rect.viewport - 8,
+        language + " at " + width + ": focused guide control should remain in view (" + JSON.stringify(rect) + ")");
+      assert.ok(await page.locator("#support-demo").evaluate(video => {
+        const rect = video.getBoundingClientRect();
+        return rect.height > 0 && rect.top < innerHeight && rect.bottom > 0;
+      }), "The selected video should be at least partly visible");
+      await page.keyboard.press("Tab");
+      assert.ok(await page.evaluate(() => document.activeElement?.matches(":focus-visible") &&
+        document.activeElement !== document.querySelector("#support .step")));
+      await page.close();
+
+      const touch = await browser.newPage({
+        viewport: { width, height: 390 }, hasTouch: true, reducedMotion: "reduce",
+      });
+      await touch.goto(origin + "/" + language + "#start");
+      await touch.tap("#support .step");
+      assert.ok(await touch.locator("#support-demo").evaluate(video => {
+        const rect = video.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= innerHeight && rect.height > 0;
+      }), language + " at " + width + ": the video should still fit after a touch");
+      await touch.close();
+    }
+  }
+}
+
 async function run() {
   const origin = process.argv[2] || "http://127.0.0.1:4173";
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--mute-audio"] });
   try {
+    await checkGuideFocus(browser, origin);
     await check(browser, origin);
     await checkGuides(browser, origin);
     await checkComparison(browser, origin);
