@@ -181,7 +181,7 @@ class Installation(Case):
         original.write_text("確認")
         self.command("app", "shortcut", key, "--documents", "text")
         self.assertIn(" --document %f\n", entry.read_text())
-        self.assertIn("MimeType=text/plain;text/markdown;\n", entry.read_text())
+        self.assertIn("MimeType=text/plain;text/markdown;text/x-log;\n", entry.read_text())
         subprocess.run(["desktop-file-validate", entry], check=True, timeout=5)
         self.assertFalse(self.apps.list()[0]["trusted"])
         self.command("install")
