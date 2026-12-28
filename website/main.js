@@ -17,14 +17,17 @@ function placeNavigation() {
   if (compactGuide.matches) menu.after(nav);
   else document.querySelector("header .brand").after(nav);
   if (inNav) (compactGuide.matches ? menu : active).focus({ preventScroll: true });
+  else if (!compactGuide.matches && active === menu) nav.querySelector("a").focus({ preventScroll: true });
 }
 
 placeNavigation();
 compactGuide.addEventListener("change", placeNavigation);
 menu.parentElement.addEventListener("focusout", (event) => {
-  // CSS can hide the desktop links before the media-query change is dispatched.
+  // CSS can hide the focused control before the media-query change is dispatched.
   if (!event.relatedTarget && nav.contains(event.target) && compactGuide.matches && menu.nextElementSibling !== nav) {
     menu.focus({ preventScroll: true });
+  } else if (!event.relatedTarget && event.target === menu && !compactGuide.matches && menu.nextElementSibling === nav) {
+    nav.querySelector("a").focus({ preventScroll: true });
   }
   if (!menu.parentElement.contains(event.relatedTarget)) showMenu(false);
 });
@@ -217,6 +220,13 @@ function setupCompatibility() {
     match.section.scrollIntoView({ behavior: "instant" });
   }
 
+  // A rebuilt history entry may restore the controls after the first filter.
+  // A cached page already has the matching rows and any manually opened details.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted || (!field.value && !task?.value)) return;
+    filter();
+    if (task) revealRecord();
+  });
   field.addEventListener("input", filter);
   field.parentElement.hidden = false;
   filter();

@@ -2,6 +2,14 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.4
+
+- When you reconnect a moved file, it keeps its place in the file set and the Windows app you chose for it. **Open all** sends the files to their apps in the saved order. Thanks to [Orange-Kirk](https://github.com/AtsukiMC/WinHarbor/pull/54).
+- In the app chooser, search by folder or environment to find the right copy of an app. Thanks to [Rewaskc02-lang](https://github.com/AtsukiMC/WinHarbor/pull/63).
+- Small document backups now show bytes or KiB, so a short note no longer looks empty. Thanks to [hichembenamara](https://github.com/AtsukiMC/WinHarbor/pull/65).
+- CLI errors such as an unknown game ID use the selected language with `--json`. Successful JSON output stays compatible with existing scripts. Thanks to [Orange-Kirk](https://github.com/AtsukiMC/WinHarbor/pull/62).
+- On the website, keyboard focus moves to **Features** when the focused mobile menu button disappears. Going back to a compatibility search restores results that match the controls. Thanks to [9jaDevo](https://github.com/AtsukiMC/WinHarbor/pull/61) and [shumaimai](https://github.com/AtsukiMC/WinHarbor/pull/64).
+
 ## 3.6.3
 
 - In Document backups, **Show more** keeps your place when another backup arrives. Versions with the same date remain separate. Thanks to [Shubham-Mohite7](https://github.com/AtsukiMC/WinHarbor/pull/52).

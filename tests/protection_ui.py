@@ -15,6 +15,7 @@ from support import fake_runtime, pe
 
 from winharbor import access, protection
 from winharbor.common import inspect_file
+from winharbor.locations import document
 from winharbor.ui import Harbor, Page
 from winharbor.widgets import Adw, Form, GLib, Gtk
 
@@ -110,10 +111,21 @@ def exercise():
     confirm = wait(lambda: next((w for w in app.get_windows() if isinstance(w, Adw.MessageDialog)), None))
     confirm.response("accept")
     assert not protection.history(app.store)
+    sizes = {0: "0 B", 1023: "1023 B", 1024: "1.00 KiB", 1536: "1.50 KiB", 1024**2: "1.00 MiB"}
+    for size in sizes:
+        path = shared / f"{size}.txt"
+        path.write_bytes(bytes(size))
+        protection.backup(app.store, [document(path)])
     click(preference, "文書のバックアップを開く")
     backups = form("文書のバックアップ")
+    original = named(backups, Adw.ActionRow, doc.name)
+    assert f"8 B\n{doc}" in original.get_subtitle()
+    for size, label in sizes.items():
+        path = shared / f"{size}.txt"
+        assert f"  ·  {label}\n{path}" in named(backups, Adw.ActionRow, path.name).get_subtitle()
+    print("PASS The backup list distinguishes empty files, bytes, KiB and MiB.")
     with patch("winharbor.protection_view.choose_file", lambda _, callback, **kw: callback(str(home))):
-        click(backups, "復元")
+        click(original, "復元")
     wait(lambda: not backups.spinner.get_spinning())
     copy, = home.glob("資料と写真.restored-*.txt")
     assert doc.read_text() == "modified" and copy.read_text() == "original"

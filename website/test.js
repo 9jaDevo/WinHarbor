@@ -289,6 +289,34 @@ async function checkComparison(browser, origin) {
   await field.fill("さくらえでぃた");
   await page.waitForURL(origin + "/ja/compatibility");
   assert.ok(await page.isVisible("#app-sakura-editor[open] dd"));
+
+  // A rebuilt history entry can restore form values after the initial filtering.
+  const state = () => page.evaluate(() => ({
+    search: document.querySelector("#app-search").value,
+    task: document.querySelector("#task-filter")?.value,
+    matches: document.querySelector("#matches")?.value,
+    empty: !document.querySelector("#no-records").hidden,
+    rows: Array.from(document.querySelectorAll("#app-records details:not([hidden])"),
+      (row) => [row.dataset.name, row.open]),
+  }));
+  for (const [path, link, query, operation] of [
+    ["/en", "/en/compatibility", "Notepad++"],
+    ["/ja", "/ja/compatibility", "nonexistent example"],
+    ["/en/compatibility", "/en/guides/open-with", "Notepad++", "4"],
+    ["/ja/compatibility", "/ja/guides/open-with", "nonexistent example", ""],
+    ["/en/compatibility", "/en/guides/open-with", "", "4"],
+  ]) {
+    await page.goto(origin + path);
+    await field.fill(query);
+    if (operation) await task.selectOption(operation);
+    const before = await state();
+    if (query === "Notepad++") assert.deepEqual(before.rows, [["Notepad++", true]]);
+    if (query === "nonexistent example") assert.ok(before.empty);
+    await page.click(`a[href="${link}"]`);
+    await page.goBack();
+    assert.equal(page.url(), origin + path);
+    assert.deepEqual(await state(), before);
+  }
   assert.deepEqual(failures, []);
   await page.close();
 
@@ -327,7 +355,31 @@ async function checkNavigation(browser, origin) {
     assert.ok(await page.isVisible(".hero [data-download]:focus"));
     assert.equal(await menu.getAttribute("aria-expanded"), "false");
 
+    for (const open of [false, true]) {
+      await page.setViewportSize({ width: 800, height: 844 });
+      await page.waitForSelector("#menu + #links", { state: "attached" });
+      await menu.focus();
+      if (open) await page.keyboard.press("Enter");
+      assert.equal(await menu.getAttribute("aria-expanded"), String(open));
+      await page.setViewportSize({ width: 801, height: 844 });
+      await page.waitForSelector("header .brand + #links");
+      assert.ok(await menu.isHidden());
+      assert.ok(await page.isVisible('#links a[href$="#features"]:focus'));
+      assert.equal(await menu.getAttribute("aria-expanded"), "false");
+      await page.keyboard.press("Tab");
+      assert.ok(await page.isVisible('#links a[href$="#start"]:focus'));
+    }
+
     await page.setViewportSize({ width: 800, height: 844 });
+    await page.waitForSelector("#menu + #links", { state: "attached" });
+    const download = page.locator(".hero [data-download]");
+    await download.focus();
+    await page.setViewportSize({ width: 801, height: 844 });
+    await page.waitForSelector("header .brand + #links");
+    assert.ok(await download.evaluate(link => link === document.activeElement));
+
+    await page.setViewportSize({ width: 800, height: 844 });
+    await page.waitForSelector("#menu + #links", { state: "attached" });
     await menu.press("Enter");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
