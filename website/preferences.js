@@ -2,19 +2,23 @@
 const preferences = (() => {
   const root = document.documentElement;
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  const stored = (key, supported) => {
+  const stored = (key, supported, fallback = "auto") => {
     try {
       const choice = localStorage.getItem("winharbor." + key);
       if (supported.includes(choice)) return choice;
     } catch {
       /* Storage may be disabled. Keep the choice for this page. */
     }
-    return "auto";
+    return fallback;
   };
   const choices = {
     language: stored("language", ["en", "ja"]),
     theme: stored("theme", ["light", "dark"]),
   };
+  // Another page may have saved a different theme while this one was cached.
+  function reloadTheme() {
+    choices.theme = stored("theme", ["light", "dark"], choices.theme);
+  }
   function apply() {
     const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
     const preferred = languages
@@ -32,5 +36,5 @@ const preferences = (() => {
     location.replace("/" + choices.language + location.hash);
   }
   apply();
-  return { choices, apply, dark };
+  return { choices, apply, dark, reloadTheme };
 })();
