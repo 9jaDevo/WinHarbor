@@ -86,9 +86,13 @@ def main(argv=None):
         from .browser import receive
         return receive(argv[1:])
     extra = []
-    if "--" in argv and (argv and argv[0] not in ("desktop", "open-with")):
+    if "--" in argv:
         index = argv.index("--")
-        argv, extra = argv[:index], argv[index + 1:]
+        # Skip global flags such as --json. Leave -- to argparse for literal paths
+        # unless the command forwards arguments to a Windows program.
+        command = [arg for arg in argv[:index] if not arg.startswith("-")]
+        if command and (command[0] in ("open", "run") or command[:2] == ["deps", "install"]):
+            argv, extra = argv[:index], argv[index + 1:]
     try:
         unprivileged()
         if len(argv) == 2 and argv[0] == "_worker":

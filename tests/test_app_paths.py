@@ -1,9 +1,10 @@
 import os
+from contextlib import chdir
 from unittest.mock import patch
 
 from support import Case, pe
 
-from winharbor import registry
+from winharbor import cli, registry
 from winharbor.common import Problem
 from winharbor.locations import profile_path
 
@@ -13,6 +14,26 @@ def registration(name, value, *, wow=False):
     section = rf"[Software\\{branch}Microsoft\\Windows\\CurrentVersion\\App Paths\\{name}] 123"
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     return f'{section}\n#time=123\n@="{escaped}"\n"Path"="ignored"\n'
+
+
+class CommandLinePaths(Case):
+    def test_app_add_accepts_a_leading_dash_without_launching(self):
+        path = pe(self.folder / "-notes.exe")
+        with chdir(self.folder), patch("os.umask"), patch("builtins.print"):
+            self.assertEqual(cli.main(["app", "add", "--", path.name]), 0)
+        self.assertEqual([app["path"] for app in self.apps.list()], [str(path)])
+        self.assertFalse(self.jobs.list())
+
+    def test_launch_commands_forward_options_after_the_separator(self):
+        extra = ["--detach", "--json", "--", "file name"]
+        for command in (["open", "notes.exe"], ["--json", "run", "notes"],
+                        ["deps", "install", "env", "setup.exe", "--name", "runtime"]):
+            with (self.subTest(command=command), patch("os.umask"), patch("builtins.print"),
+                  patch.object(cli, "dispatch", return_value=None) as dispatch):
+                self.assertEqual(cli.main([*command, "--", *extra]), 0)
+                opts, _, forwarded = dispatch.call_args.args
+                self.assertFalse(opts.detach)
+                self.assertEqual(forwarded, extra)
 
 
 class AppPaths(Case):
