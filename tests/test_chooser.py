@@ -9,7 +9,7 @@ from unittest.mock import patch
 from support import ARCHIVE, Case
 
 from winharbor import associations, desktop, documents, file_support
-from winharbor.common import Problem
+from winharbor.common import Problem, search_key
 
 
 class FileSelection(Case):
@@ -17,6 +17,17 @@ class FileSelection(Case):
         path = self.folder / ("-日本語 & 100% %F %u " + suffix)
         path.write_bytes(b"test")
         return path
+
+    def test_chooser_search_distinguishes_folders_and_environments(self):
+        apps = [
+            ("Editor", "Office", Path("/tmp/demo/build-01/editor.exe")),
+            ("Editor", "Studio", Path("/tmp/demo/build-02/editor.exe")),
+        ]
+        for query, expected in (("EDITOR.EXE", apps), ("build-02", apps[1:]),
+                                ("ＳＴＵＤＩＯ", apps[1:]), ("missing", []), ("", apps)):
+            with self.subTest(query=query):
+                actual = [app for app in apps if file_support.matches_chooser_query(search_key(query), *app)]
+                self.assertEqual(expected, actual)
 
     def test_categories_and_individual_formats_are_distinct(self):
         selection = documents.Selection.capture([self.file(".Txt"), self.file(".PNG")])

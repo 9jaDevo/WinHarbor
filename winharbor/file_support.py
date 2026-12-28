@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import documents, registry
-from .common import Problem
+from .common import Problem, search_key
 from .environments import Environments
 from .i18n import tr
 from .locations import windows_case_key
@@ -45,6 +45,11 @@ _SETUPS = (
     (re.compile(r"sakura_install[\d.-]+-x(?:86|64)(?: \(\d+\))?\.exe"), "sakura.exe"),
     (re.compile(r"npp\.[\d.]+installer(?:\.x64)?(?: \(\d+\))?\.exe"), "notepad++.exe"),
 )
+
+
+def matches_chooser_query(query, name, environment, path):
+    """Match a normalized query against the information available in a chooser row."""
+    return any(query in search_key(value) for value in (name, environment, str(path)))
 
 
 def product(path):

@@ -140,8 +140,9 @@ class AppChooser(Form):
         def render(*_):
             self.app.clear(results)
             query = search_key(search.get_text())
-            choices = [item for item in rows if not query or query in search_key(item[1])
-                       or query in search_key(_path(item[3]).name)]
+            choices = [item for item in rows if file_support.matches_chooser_query(
+                query, item[1], item[2], _path(item[3])
+            )]
             available = [item for item in recent if query in search_key(f"{item.product.title} {item.path.name}")]
             counts = Counter(name for _, name, _, _ in choices)
             matches = [item for item in choices if item[0] < 2]
