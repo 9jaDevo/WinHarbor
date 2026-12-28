@@ -217,6 +217,13 @@ function setupCompatibility() {
     match.section.scrollIntoView({ behavior: "instant" });
   }
 
+  // A rebuilt history entry may restore the controls after the first filter.
+  // A cached page already has the matching rows and any manually opened details.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted || (!field.value && !task?.value)) return;
+    filter();
+    if (task) revealRecord();
+  });
   field.addEventListener("input", filter);
   field.parentElement.hidden = false;
   filter();
