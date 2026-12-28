@@ -65,6 +65,33 @@ class DocumentProtection(Case):
             protection.restore(self.store, saved, self.home)
         self.assertEqual(self.source.read_text(), "after")
 
+    def test_restore_retains_the_complete_recognized_extension(self):
+        protection.configure(self.store, backup=True, history=False)
+        cases = (
+            ("Notes.tar.gz", "Notes", ".tar.gz"),
+            ("Notes.tar.xz", "Notes", ".tar.xz"),
+            ("Notes.tar.bz2", "Notes", ".tar.bz2"),
+            ("Notes.TAR.GZ", "Notes", ".TAR.GZ"),
+            ("Notes.final.txt", "Notes.final", ".txt"),
+            ("README", "README", ""),
+            ("x" * 245 + ".tar.gz", None, ".tar.gz"),
+        )
+        for name, stem, suffix in cases:
+            with self.subTest(name=name):
+                source = self.home / name
+                source.write_bytes(b"test content")
+                protection.backup(self.store, [document(source)])
+                entry = next(row for row in protection.backups(self.store) if row["path"] == str(source))
+                restored = protection.restore(self.store, entry, self.folder)
+                expected = ("restored-" + entry["id"] if stem is None else
+                            stem + ".restored-" + entry["id"][:8]) + suffix
+                self.assertEqual(expected, restored.name)
+                self.assertEqual(b"test content", restored.read_bytes())
+                restored.write_bytes(b"keep")
+                with self.assertRaises(Problem):
+                    protection.restore(self.store, entry, self.folder)
+                self.assertEqual(b"keep", restored.read_bytes())
+
     def test_backup_without_history_never_copies_a_directory_or_reinterprets_changed_paths(self):
         protection.configure(self.store, backup=True, history=False)
         protection.backup(self.store, [document(self.folder)])
