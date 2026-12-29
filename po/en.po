@@ -6371,3 +6371,11 @@ msgstr "Browser handoff is unavailable for apps with access restrictions."
 
 msgid "保存時の Wine が見つかりません。「ランタイム」で同じ Wine を登録してください。"
 msgstr "The original Wine runtime is missing. Register the same Wine installation under Runtimes."
+
+#, python-brace-format
+msgid "削除済みの環境「{0}」が同じ名前を保持しています。env list --deleted で確認し、env restore で復元するか、別の名前を指定してください。"
+msgstr "An archived environment named “{0}” is still using this name. Run env list --deleted to find it and env restore to recover it, or choose a different name."
+
+#, python-brace-format
+msgid "環境「{0}」は既に存在します。別の名前を指定してください。"
+msgstr "An environment named “{0}” already exists. Choose a different name."

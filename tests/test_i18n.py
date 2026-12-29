@@ -16,8 +16,9 @@ from pathlib import Path
 from string import Formatter
 from unittest.mock import patch
 
-from winharbor import cli, components, diagnostics, i18n, line_setup
+from winharbor import cli, components, diagnostics, environments, i18n, line_setup
 from winharbor.common import Problem
+from winharbor.store import Store
 
 PROGRAM = Path(__file__).resolve().parents[1] / "dist/winharbor"
 
@@ -251,3 +252,52 @@ class LocalizationTests(unittest.TestCase):
                     if (isinstance(node, ast.Constant) and isinstance(node.value, str) and node not in marked
                             and JAPANESE.search(node.value) and not is_data(Path(name).stem, node.value)):
                         self.fail(f"{name}:{node.lineno}: Untranslated Japanese text: {node.value}")
+
+    def test_reserved_environment_name_messages_in_both_languages(self):
+        po_path = Path(__file__).resolve().parents[1] / "po/en.po"
+        translations = {}
+        msgid = None
+        for line in po_path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("msgid "):
+                msgid = ast.literal_eval(line[6:])
+            elif line.startswith("msgstr ") and msgid is not None:
+                translations[msgid] = ast.literal_eval(line[7:])
+                msgid = None
+
+        class DictCatalog:
+            def gettext(self, message):
+                return translations.get(message, message)
+
+        class IdentityCatalog:
+            def gettext(self, message):
+                return message
+
+        cases = (
+            ("en", DictCatalog(), "env list --deleted", "env restore", "Choose a different name"),
+            ("ja", IdentityCatalog(), "env list --deleted", "env restore", "別の名前"),
+        )
+        with tempfile.TemporaryDirectory() as home:
+            store = Store(Path(home))
+            envs = environments.Environments(store)
+            trial = envs.create("Trial")
+            other = envs.create("Other")
+            envs.archive(trial["id"])
+
+            for lang, catalog, list_hint, restore_hint, different_hint in cases:
+                with self.subTest(lang=lang), patch.object(i18n, "catalog", return_value=catalog):
+                    with self.assertRaises(Problem) as archived_create:
+                        envs.create("Trial")
+                    self.assertIn(list_hint, str(archived_create.exception))
+                    self.assertIn(restore_hint, str(archived_create.exception))
+
+                    with self.assertRaises(Problem) as archived_rename:
+                        envs.configure(other["id"], name="Trial")
+                    self.assertIn(list_hint, str(archived_rename.exception))
+                    self.assertIn(restore_hint, str(archived_rename.exception))
+
+                    with self.assertRaises(Problem) as active_create:
+                        envs.create("Other")
+                    self.assertIn(different_hint, str(active_create.exception))
+
+                    self.assertEqual(store.get("environments", trial["id"], include_archived=True)["archived"], 1)
+                    self.assertEqual(store.get("environments", other["id"])["name"], "Other")
