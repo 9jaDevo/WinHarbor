@@ -689,6 +689,21 @@ dialog::backdrop {
 .close:hover {
   background: var(--gold);
 }
+#download {
+  max-height: 94dvh;
+  padding: 66px 42px 42px;
+  overflow: hidden;
+}
+#download[open] {
+  display: flex;
+  flex-direction: column;
+}
+#download .download-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 10px;
+  scroll-padding: 10px;
+}
 #screenshot {
   width: min(94vw, 1024px, (94dvh - 52px) * 1024 / 680);
   max-height: 94dvh;
@@ -1062,6 +1077,9 @@ small {
   }
   dialog {
     padding: 48px 18px 24px;
+  }
+  #download {
+    padding: 62px 18px 24px;
   }
   dialog p,
   .packages a,

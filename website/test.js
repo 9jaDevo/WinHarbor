@@ -328,6 +328,68 @@ async function checkComparison(browser, origin) {
   await basic.close();
 }
 
+async function checkDownload(browser, origin) {
+  const page = await browser.newPage({
+    viewport: { width: 740, height: 320 }, hasTouch: true, reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(5000);
+  const failures = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  page.on("response", (response) => {
+    if (response.status() >= 400) failures.push(response.url());
+  });
+  const checkClose = async () => {
+    const state = await page.evaluate(() => {
+      const dialog = document.querySelector("#download");
+      const body = dialog.querySelector(".download-body");
+      const close = dialog.querySelector(".close");
+      const c = close.getBoundingClientRect();
+      const view = body.getBoundingClientRect();
+      const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const overlap = (r) => hit(c, {
+        left: Math.max(r.left, view.left), right: Math.min(r.right, view.right),
+        top: Math.max(r.top, view.top), bottom: Math.min(r.bottom, view.bottom),
+      });
+      const ring = (r) => ({ left: r.left - 8, right: r.right + 8, top: r.top - 8, bottom: r.bottom + 8 });
+      const active = dialog.contains(document.activeElement) && document.activeElement !== close
+        ? document.activeElement.getBoundingClientRect() : null;
+      return {
+        inView: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth,
+        clearLinks: !Array.from(dialog.querySelectorAll("a")).some((link) => overlap(ring(link.getBoundingClientRect()))),
+        clearFocus: !active || !overlap(ring(active)),
+      };
+    });
+    assert.ok(state.inView, "The close button should stay in view");
+    assert.ok(state.clearLinks, "The close button should not cover links");
+    assert.ok(state.clearFocus, "The close button should not cover the focus indicator");
+  };
+  for (const language of ["ja", "en"]) {
+    await page.goto(origin + "/" + language);
+    const opener = page.locator(".hero [data-download]");
+    await opener.click();
+    await page.waitForSelector("#download[open]");
+    await checkClose();
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press("Tab");
+      await checkClose();
+    }
+    assert.ok(await page.evaluate(() => document.activeElement.textContent.includes(".tar.gz")));
+    assert.ok(await page.locator("#download .download-body").evaluate((el) => el.scrollTop > 0));
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#download", { state: "hidden" });
+    assert.ok(await opener.evaluate((link) => link === document.activeElement));
+    await opener.click();
+    await page.locator("#download .download-body").evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await checkClose();
+    await page.tap("#download .close");
+    await page.waitForSelector("#download", { state: "hidden" });
+    assert.ok(!(await page.isVisible("#download")));
+    assert.ok(await opener.evaluate((link) => link === document.activeElement));
+  }
+  assert.deepEqual(failures, []);
+  await page.close();
+}
+
 async function checkNavigation(browser, origin) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const menu = page.locator("#menu");
@@ -407,6 +469,7 @@ async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--mute-audio"] });
   try {
     await check(browser, origin);
+    await checkDownload(browser, origin);
     await checkGuides(browser, origin);
     await checkComparison(browser, origin);
     await checkNavigation(browser, origin);
