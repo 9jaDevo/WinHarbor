@@ -32,18 +32,18 @@ def _package(path):
     return bool(parts & PROTECTED or "xboxgames" in parts and "content" in parts)
 
 
-def _candidate(path, names, gdk):
+def _candidate(path, dirs, regular_files, gdk):
     name = path.stem.casefold()
     if HELPER.fullmatch(name) or installer_file(path):
         return None
     info = inspect_file(path)
     if info.path != str(path) or info.wine_builtin:
         return None
-    if name + "_data" in names or "unityplayer.dll" in names:
+    if name + "_data" in dirs or "unityplayer.dll" in regular_files:
         kind = "Unity"
-    elif name + ".pck" in names:
+    elif name + ".pck" in regular_files:
         kind = "Godot"
-    elif "engine" in names:
+    elif "engine" in dirs:
         kind = "Unreal Engine"
     elif name.endswith("-shipping"):
         kind = tr("Unreal Engine 内部ファイル")
@@ -73,6 +73,7 @@ def scan(folder):
             continue
         visited += 1
         children, files, names = [], [], set()
+        dirs, regular_files = set(), set()
         try:
             if path.resolve(strict=True) != path:
                 continue
@@ -91,14 +92,17 @@ def scan(folder):
                     if entry.is_symlink():
                         continue
                     if entry.is_dir(follow_symlinks=False):
+                        dirs.add(name)
                         if name in SKIP or name.endswith("_data"):
                             continue
                         if depth == MAX_DEPTH or visited + len(queue) + len(children) >= MAX_DIRS:
                             notes.add(translate_marked(LIMIT_NOTE))
                         else:
                             children.append(Path(entry.path))
-                    elif name.endswith(".exe") and entry.is_file(follow_symlinks=False):
-                        files.append(Path(entry.path))
+                    elif entry.is_file(follow_symlinks=False):
+                        regular_files.add(name)
+                        if name.endswith(".exe"):
+                            files.append(Path(entry.path))
         except (OSError, RuntimeError) as exc:
             if path == base:
                 raise Problem(tr("ゲームのフォルダーを読み取れません。")) from exc
@@ -116,7 +120,7 @@ def scan(folder):
         queue.extend((child, depth + 1, gdk) for child in sorted(children))
         for file in sorted(files):
             try:
-                if item := _candidate(file, names, gdk):
+                if item := _candidate(file, dirs, regular_files, gdk):
                     games.append(item)
             except (OSError, Problem, RuntimeError):
                 notes.add(tr("未対応の形式や読み取れないファイルはスキップしました。"))
