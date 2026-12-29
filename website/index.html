@@ -423,6 +423,7 @@
         <h2 id="compatibility-title">{{ records.labels.title }}</h2>
         <p>{{ records.labels.intro }}</p>
         {{ app_search() }}
+        <output id="matches" for="app-search" aria-live="polite"></output>
         <a class="more" href="/{{ language }}/compatibility">
           {{ t("アプリを比較する", "Compare apps") }} <span aria-hidden="true">→</span>
         </a>
@@ -445,7 +446,7 @@
           {{ test_results(app) }}
         </details>
         {% endfor %}
-        <p id="no-records" role="status" hidden>{{ records.labels.empty }}</p>
+        <p id="no-records" hidden>{{ records.labels.empty }}</p>
       </div>
     </section>
     <section id="faq" class="wrap">

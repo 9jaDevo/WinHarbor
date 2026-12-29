@@ -27,9 +27,15 @@ async function check(browser, origin) {
       const search = page.locator("#app-search");
       const visible = page.locator("#app-records details:visible");
       const initial = await visible.count();
+      const count = page.getByRole("status").and(page.locator("#matches"));
+      const checkCount = async () => {
+        assert.equal(await count.textContent(), (await visible.count()) + " / " + initial);
+        assert.equal(await search.evaluate((field) => field === document.activeElement), true);
+      };
       assert.ok(initial >= 13);
       await search.fill("ＤＩＳＣＯＲＤ 1.0.9274");
       assert.equal(await visible.count(), 1);
+      await checkCount();
       assert.ok(await visible.evaluate((entry) => entry.open));
       assert.equal(await visible.locator("dt").count(), 6);
       assert.equal(await visible.locator("dd .verified").count(), 2);
@@ -44,14 +50,17 @@ async function check(browser, origin) {
       }
       await search.fill("ＳＵＰＥＲＴＵＸ");
       assert.ok(await visible.count() > 1);
+      await checkCount();
       assert.equal(await page.locator("#app-records details[open] summary span").textContent(), "SuperTux");
       await search.fill("さくら");
       assert.ok(await visible.evaluate((entry) => entry.textContent.includes("2.4.3")));
       await search.fill("<unknown>");
       assert.equal(await visible.count(), 0);
       assert.ok(await page.isVisible("#no-records"));
+      await checkCount();
       await search.fill("");
       assert.equal(await visible.count(), initial);
+      await checkCount();
       assert.ok(!(await page.isVisible("#no-records")));
       const preview = page.locator("[data-preview]");
       await preview.click();
