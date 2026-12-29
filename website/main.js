@@ -276,8 +276,10 @@ function setupPlayer(container) {
     button.classList.toggle("playing", !video.paused);
   }
 
-  function sync() {
-    if (video.error || !visible || video.closest("[hidden]") || document.hidden || document.querySelector("dialog[open]") || !wantsPlayback) {
+  function sync({ fromButton = false } = {}) {
+    // With native controls there is no visibility observer. An explicit retry can still start playback.
+    const canPlay = wantsPlayback && (visible || fromButton);
+    if (!canPlay || video.error || video.closest("[hidden]") || document.hidden || document.querySelector("dialog[open]")) {
       video.pause();
       return;
     }
@@ -290,7 +292,7 @@ function setupPlayer(container) {
   button.onclick = () => {
     wantsPlayback = video.paused || !!video.error;
     if (video.error) video.load();
-    sync();
+    sync({ fromButton: true });
   };
   video.addEventListener("play", updateButton);
   video.addEventListener("pause", updateButton);

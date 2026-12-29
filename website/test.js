@@ -244,8 +244,35 @@ async function checkGuideVideoRetry(browser, origin) {
   }
 }
 
+async function checkNativeVideoRetry(browser, origin) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  try {
+    page.setDefaultTimeout(6000);
+    await page.addInitScript(() => { delete window.IntersectionObserver; });
+    let requests = 0;
+    await page.route("**/assets/*.mp4?*", route => ++requests < 3 ? route.abort("failed") : route.continue());
+    await page.goto(origin + "/en/guides/run-exe");
+    const video = page.locator(".player video");
+    const retry = page.locator(".playback");
+    assert.ok(await video.evaluate(v => v.controls && v.paused));
+    await assert.rejects(video.evaluate(v => v.play()));
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      await page.waitForFunction(() => document.querySelector(".player video").error !== null);
+      assert.equal(requests, attempt);
+      await retry.click();
+    }
+    await page.waitForFunction(() => document.querySelector(".player video").currentTime > 0);
+    assert.ok(await video.evaluate(v => v.controls && !v.error && !v.paused));
+    assert.ok(await retry.isHidden());
+    assert.equal(await page.locator(".video-error").textContent(), "");
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkGuides(browser, origin) {
   await checkGuideVideoRetry(browser, origin);
+  await checkNativeVideoRetry(browser, origin);
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const failures = [];
   page.setDefaultTimeout(6000);
