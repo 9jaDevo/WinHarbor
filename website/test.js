@@ -36,6 +36,9 @@ async function check(browser, origin) {
       await search.fill("ＤＩＳＣＯＲＤ 1.0.9274");
       assert.equal(await visible.count(), 1);
       await checkCount();
+      const field = await search.boundingBox();
+      assert.ok((await count.boundingBox()).y >= field.y + field.height + 8,
+        "The search focus outline should not overlap the result count");
       assert.ok(await visible.evaluate((entry) => entry.open));
       assert.equal(await visible.locator("dt").count(), 6);
       assert.equal(await visible.locator("dd .verified").count(), 2);

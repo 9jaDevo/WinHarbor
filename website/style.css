@@ -491,6 +491,12 @@ video {
   color: inherit;
   opacity: .75;
 }
+.lookup output:not(:empty) {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
 .lookup .more {
   margin-top: 24px;
 }
