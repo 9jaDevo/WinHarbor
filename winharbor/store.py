@@ -137,7 +137,8 @@ class Store:
                 return self.get(table, key, db=conn, include_archived=include_archived)
         conditions = {
             "environments": "id = :key OR name = :key",
-            "apps": "id = :key OR name = :key OR path = :key",
+            "apps": ("id = :key OR path = :key OR (name = :key AND environment IN "
+                     "(SELECT id FROM environments WHERE archived=0))"),
             "runtimes": "id = :key OR name = :key",
             "jobs": "id = :key",
         }
