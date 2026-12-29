@@ -515,6 +515,46 @@ async function checkGuideFocus(browser, origin) {
   }
 }
 
+// A page from the back/forward cache keeps its scripts, so it has to look up a theme chosen elsewhere.
+async function checkCachedTheme(origin) {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME,
+    ignoreDefaultArgs: ["--disable-back-forward-cache"],
+  });
+  try {
+    const page = await browser.newPage({ colorScheme: "light", reducedMotion: "reduce" });
+    page.setDefaultTimeout(5000);
+    const theme = () => page.locator("html").getAttribute("data-theme");
+    const color = () => page.locator('meta[name="theme-color"]').getAttribute("content");
+    await page.goto(origin + "/en");
+    assert.equal(await theme(), "light");
+    const light = await color();
+    await page.locator("#app-search").fill("Notepad++");
+    await page.evaluate(() => {
+      window.addEventListener("pageshow", (event) => { window.restored = event.persisted; });
+    });
+    await page.click('a[href="/en/compatibility"]');
+    await page.waitForURL(origin + "/en/compatibility");
+    await page.click("#theme");
+    const dark = await color();
+    assert.notEqual(dark, light);
+    // A cached page has no load event, which page.goBack() would wait for.
+    await page.evaluate(() => { history.back(); });
+    await page.waitForURL(origin + "/en", { waitUntil: "commit" });
+    await page.waitForFunction(() => window.restored !== undefined);
+    assert.equal(await page.evaluate(() => window.restored), true, "The page should come from the back/forward cache");
+    assert.equal(await theme(), "dark");
+    assert.equal(await color(), dark);
+    assert.equal(await page.locator("#theme").getAttribute("aria-label"), "Switch to light mode");
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    assert.equal(await page.locator("#app-search").inputValue(), "Notepad++");
+    await page.click("#theme");
+    assert.equal(await theme(), "light");
+  } finally {
+    await browser.close();
+  }
+}
+
 async function run() {
   const origin = process.argv[2] || "http://127.0.0.1:4173";
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--mute-audio"] });
@@ -525,6 +565,7 @@ async function run() {
     await checkGuides(browser, origin);
     await checkComparison(browser, origin);
     await checkNavigation(browser, origin);
+    await checkCachedTheme(origin);
     console.log("WinHarbor site checks passed");
   } finally {
     await browser.close();

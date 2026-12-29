@@ -180,6 +180,11 @@ theme.onclick = () => {
   refreshTheme();
 };
 preferences.dark.addEventListener("change", refreshTheme);
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  preferences.reloadTheme();
+  refreshTheme();
+});
 refreshTheme();
 
 function setupCompatibility() {
