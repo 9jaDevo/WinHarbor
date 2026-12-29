@@ -34,6 +34,8 @@ Stop if the checksum check fails. The included checksums can detect corruption. 
 
 You can try the app from this folder. To keep a copy in your account and register it with your desktop, choose **Add to menu** in WinHarbor. The [file manager settings](#launch-from-your-file-manager) let you choose which file types to offer.
 
+The separate file named `WinHarbor-<version>-linux-x86_64` is the same executable as `dist/winharbor` in the archive. It is not an AppImage. Both downloads use Python and the desktop libraries installed on your system. If you need those dependencies, choose the package for your distribution above.
+
 The archive needs glibc 2.34 or later, `/proc`, Python 3.11 or later at `/usr/bin/python3`, SQLite, zlib and X11 libraries. For the desktop interface, install PyGObject, GTK 4.10 or later, libadwaita 1.4 or later, GIO tools, `desktop-file-utils` and `shared-mime-info`. To display Windows apps, you need X11 or XWayland. Downloads require an internet connection and up-to-date CA certificates.
 
 ## Open your first app

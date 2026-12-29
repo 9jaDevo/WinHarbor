@@ -81,11 +81,15 @@ tar.gz 版で画面が開かないときは、Python と GTK のバージョン�
 
 ### ユーザー単位でインストールする
 
-[ダウンロードページ](https://github.com/AtsukiMC/WinHarbor/releases/latest)でファイル名が `.tar.gz` で終わる Linux 版を選びます。新しいフォルダーに保存し、そのフォルダーで端末を開きます。以下は 3.4.0 の例です。
+[ダウンロードページ](https://github.com/AtsukiMC/WinHarbor/releases/latest)でファイル名が `.tar.gz` で終わる Linux 版を選びます。新しいフォルダーに保存し、そのフォルダーで端末を開きます。
+
+拡張子のない `WinHarbor-3.6.5-linux-x86_64` は、アーカイブ内の `dist/winharbor` と同じ実行ファイルです。AppImage 形式ではありません。どちらも PC にインストールされた Python を使い、画面の表示には PyGObject、GTK 4、libadwaita などを使います。これらがそろっていない場合は、[お使いの Linux 向けのパッケージ](#linux-ごとのインストール方法)を選んでください。
+
+3.6.5 の場合は、次のコマンドで展開できます。
 
 ```sh
-tar -xzf WinHarbor-3.4.0-linux-x86_64.tar.gz
-cd WinHarbor-3.4.0
+tar -xzf WinHarbor-3.6.5-linux-x86_64.tar.gz
+cd WinHarbor-3.6.5
 ```
 
 以下は展開先の `README.md` があるフォルダーで実行します。ソースから作る場合だけ、先に `make build` を実行してください。同梱のチェックサムでファイルの破損を確認できます。配布元の確認には別途、信頼できる入手経路が必要です。
@@ -233,7 +237,7 @@ ZIP の中身は自動では実行しません。パスワード付きや分割�
 
 「設定」→「Linux との連携」で **ダウンロードしたアプリを表示** をオンにすると、最近ダウンロードした EXE や、名前に `win64`、`portable` などが付いた ZIP を候補から選べます。ZIP 内にアプリが複数ある場合や自動検索をオフにした場合は、**この PC から選ぶ…** で指定してください。
 
-従来の「テキストを開く候補にも追加」は WinHarbor 本体をテキストと Markdown の候補に出す設定です。新しい「Windows アプリで開く」だけでよければオフにしてください。
+従来の「テキストを開く候補にも追加」をオンにすると、テキスト、Markdown、ログ（`.log`）を開く候補に WinHarbor 本体が表示されます。新しい「Windows アプリで開く」だけでよければオフにしてください。
 
 ### Linux にある文書をそのまま編集する
 
