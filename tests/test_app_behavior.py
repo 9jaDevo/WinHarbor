@@ -77,6 +77,24 @@ class ApplicationBehavior(Case):
         self.assertEqual(len(warnings), 1)
         self.assertIn("検索できなかった", warnings[0])
 
+    def test_app_name_lookup_ignores_archived_environments(self):
+        active = self.apps.add(self.info, self.envs.create("Active")["id"], name="A")
+        other = inspect_file(pe(self.folder / "other.exe"))
+        hidden = self.apps.add(other, self.envs.create("Archive")["id"], name="A")
+        with self.assertRaises(Problem):
+            self.apps.edit("A", name="Short")
+
+        self.envs.archive(hidden["environment"])
+        self.assertEqual([app["id"] for app in self.apps.list()], [active["id"]])
+        self.apps.edit("A", name="Short")
+        self.assertEqual(self.store.get("apps", "Short")["id"], active["id"])
+        with self.assertRaises(Problem):
+            self.store.get("apps", "A")
+        self.assertEqual(self.store.get("apps", hidden["id"]), hidden)
+
+        self.envs.archive(hidden["environment"], restore=True)
+        self.assertEqual(self.store.get("apps", "A"), hidden)
+
     def test_upgrade_without_window_table_preserves_apps_and_defaults(self):
         before = self.apps.add(self.info, args=["--document"], share=True)
         self.store.execute("DROP TABLE app_controls")
