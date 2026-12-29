@@ -68,9 +68,11 @@
     <track default kind="subtitles" srclang="en" label="English" src="{{ assets }}{{ clip }}.vtt?v={{ demo_revision }}" />
     {% endif %}
   </video>
+  <p class="video-error" role="status" data-error="{{ t('動画を読み込めませんでした。再生ボタンで再試行できます。', 'The video could not load. Press play to retry.') }}"></p>
   <button class="playback" aria-controls="{{ id }}" hidden
           data-play="{{ t('動画を再生', 'Play demo') }}"
-          data-pause="{{ t('動画を一時停止', 'Pause demo') }}">
+          data-pause="{{ t('動画を一時停止', 'Pause demo') }}"
+          data-retry="{{ t('動画を再試行', 'Retry demo') }}">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path class="play" d="M6 3v18l14-9Z" />
       <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" />

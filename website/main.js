@@ -265,18 +265,21 @@ function syncPlayback() {
 function setupPlayer(container) {
   const video = container.querySelector("video");
   const button = container.querySelector(".playback");
+  const errorMessage = container.querySelector(".video-error");
   let wantsPlayback = !reducedMotion.matches;
   let visible = false;
 
   function updateButton() {
-    const label = video.paused ? button.dataset.play : button.dataset.pause;
+    const label = video.error ? button.dataset.retry : video.paused ? button.dataset.play : button.dataset.pause;
     button.setAttribute("aria-label", label);
     button.title = label;
     button.classList.toggle("playing", !video.paused);
   }
 
-  function sync() {
-    if (!visible || video.closest("[hidden]") || document.hidden || document.querySelector("dialog[open]") || !wantsPlayback) {
+  function sync({ fromButton = false } = {}) {
+    // With native controls there is no visibility observer. An explicit retry can still start playback.
+    const canPlay = wantsPlayback && (visible || fromButton);
+    if (!canPlay || video.error || video.closest("[hidden]") || document.hidden || document.querySelector("dialog[open]")) {
       video.pause();
       return;
     }
@@ -287,14 +290,24 @@ function setupPlayer(container) {
   }
 
   button.onclick = () => {
-    wantsPlayback = video.paused;
-    sync();
+    wantsPlayback = video.paused || !!video.error;
+    if (video.error) video.load();
+    sync({ fromButton: true });
   };
   video.addEventListener("play", updateButton);
   video.addEventListener("pause", updateButton);
   video.addEventListener("emptied", updateButton);
-  video.addEventListener("error", () => { button.hidden = true; });
-  video.addEventListener("loadstart", () => { button.hidden = video.controls; });
+  video.addEventListener("error", () => {
+    wantsPlayback = false;
+    errorMessage.textContent = errorMessage.dataset.error;
+    updateButton();
+    button.hidden = false;
+  });
+  video.addEventListener("loadstart", () => {
+    errorMessage.textContent = "";
+    updateButton();
+    button.hidden = video.controls;
+  });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) wantsPlayback = false;
     sync();

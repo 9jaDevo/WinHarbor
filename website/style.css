@@ -310,6 +310,22 @@ dialog p {
   border-radius: 18px;
   box-shadow: 0 14px 40px -13px #12283f55;
 }
+.player .video-error {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 64px;
+  margin: 0;
+  color: white;
+  pointer-events: none;
+}
+.player .video-error:not(:empty) {
+  padding: 6px 10px;
+  background: #101d2f;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
 .playback {
   position: absolute;
   bottom: 12px;
