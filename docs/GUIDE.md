@@ -81,21 +81,25 @@ tar.gz 版で画面が開かないときは、Python と GTK のバージョン�
 
 ### ユーザー単位でインストールする
 
-[ダウンロードページ](https://github.com/AtsukiMC/WinHarbor/releases/latest)でファイル名が `.tar.gz` で終わる Linux 版を選びます。新しいフォルダーに保存し、そのフォルダーで端末を開きます。
+[ダウンロードページ](https://github.com/AtsukiMC/WinHarbor/releases/latest)で、名前が `-linux-x86_64.tar.gz` で終わるファイルを選び、空のフォルダーに保存します。
 
-拡張子のない `WinHarbor-3.6.5-linux-x86_64` は、アーカイブ内の `dist/winharbor` と同じ実行ファイルです。AppImage 形式ではありません。どちらも PC にインストールされた Python を使い、画面の表示には PyGObject、GTK 4、libadwaita などを使います。これらがそろっていない場合は、[お使いの Linux 向けのパッケージ](#linux-ごとのインストール方法)を選んでください。
+名前が `-linux-x86_64` で終わる単体版は、アーカイブ内の `dist/winharbor` と同じ実行ファイルです。AppImage 形式ではありません。どちらも PC にインストールされた Python を使い、画面の表示には PyGObject、GTK 4、libadwaita などが必要です。これらがそろっていない場合は、[お使いの Linux 向けのパッケージ](#linux-ごとのインストール方法)を選んでください。
 
-3.6.5 の場合は、次のコマンドで展開できます。
+保存したフォルダーで端末を開き、次のコマンドで展開します。ファイルマネージャーで展開した場合は、`README.md` があるフォルダーで端末を開き、この手順を飛ばしてください。
 
 ```sh
-tar -xzf WinHarbor-3.6.5-linux-x86_64.tar.gz
-cd WinHarbor-3.6.5
+tar -xzf WinHarbor-*-linux-x86_64.tar.gz && cd WinHarbor-*/
 ```
 
-以下は展開先の `README.md` があるフォルダーで実行します。ソースから作る場合だけ、先に `make build` を実行してください。同梱のチェックサムでファイルの破損を確認できます。配布元の確認には別途、信頼できる入手経路が必要です。
+ソースから作る場合だけ、先に `make build` を実行します。次のコマンドでファイルの破損を確認し、エラーが出た場合はインストールを中止してください。同梱のチェックサムだけでは配布元を確認できないため、公式のダウンロードページから入手してください。
 
 ```sh
 (cd dist && sha256sum -c SHA256SUMS)
+```
+
+すべてのファイルに `OK` と表示されたら、次のコマンドでインストールして起動します。
+
+```sh
 ./dist/winharbor --version
 ./dist/winharbor install --open-with --choose-files
 "$HOME/.local/bin/winharbor" gui
