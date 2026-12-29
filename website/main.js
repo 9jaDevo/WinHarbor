@@ -265,18 +265,19 @@ function syncPlayback() {
 function setupPlayer(container) {
   const video = container.querySelector("video");
   const button = container.querySelector(".playback");
+  const errorMessage = container.querySelector(".video-error");
   let wantsPlayback = !reducedMotion.matches;
   let visible = false;
 
   function updateButton() {
-    const label = video.paused ? button.dataset.play : button.dataset.pause;
+    const label = video.error ? button.dataset.retry : video.paused ? button.dataset.play : button.dataset.pause;
     button.setAttribute("aria-label", label);
     button.title = label;
     button.classList.toggle("playing", !video.paused);
   }
 
   function sync() {
-    if (!visible || video.closest("[hidden]") || document.hidden || document.querySelector("dialog[open]") || !wantsPlayback) {
+    if (video.error || !visible || video.closest("[hidden]") || document.hidden || document.querySelector("dialog[open]") || !wantsPlayback) {
       video.pause();
       return;
     }
@@ -287,14 +288,24 @@ function setupPlayer(container) {
   }
 
   button.onclick = () => {
-    wantsPlayback = video.paused;
+    wantsPlayback = video.paused || !!video.error;
+    if (video.error) video.load();
     sync();
   };
   video.addEventListener("play", updateButton);
   video.addEventListener("pause", updateButton);
   video.addEventListener("emptied", updateButton);
-  video.addEventListener("error", () => { button.hidden = true; });
-  video.addEventListener("loadstart", () => { button.hidden = video.controls; });
+  video.addEventListener("error", () => {
+    wantsPlayback = false;
+    errorMessage.textContent = errorMessage.dataset.error;
+    updateButton();
+    button.hidden = false;
+  });
+  video.addEventListener("loadstart", () => {
+    errorMessage.textContent = "";
+    updateButton();
+    button.hidden = video.controls;
+  });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) wantsPlayback = false;
     sync();
