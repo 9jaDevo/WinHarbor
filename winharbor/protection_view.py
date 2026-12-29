@@ -20,8 +20,8 @@ from .widgets import (
 from .workspace import task
 
 
-def _stamp(value):
-    return datetime.fromtimestamp(value).strftime("%Y-%m-%d %H:%M")
+def _stamp(value, *, seconds=False):
+    return datetime.fromtimestamp(value).strftime("%Y-%m-%d %H:%M:%S" if seconds else "%Y-%m-%d %H:%M")
 
 
 def _backup_size(size):
@@ -202,7 +202,8 @@ def _copies(app, parent):
             form.append(text(tr("文書のバックアップはまだありません。")))
         for item in entries:
             action = button(tr("復元"), lambda value=item: form.invoke(lambda: restore(value)))
-            summary = f'{_stamp(item["created"])}  ·  {_backup_size(item["size"])}\n{item["path"]}'
+            stamp = _stamp(item["created"], seconds=True)
+            summary = f'{stamp}  ·  {item["id"][:8]}  ·  {_backup_size(item["size"])}\n{item["path"]}'
             view.append(row(Path(item["path"]).name, summary, controls=(action,)))
         more.set_visible(cursor is not None)
 

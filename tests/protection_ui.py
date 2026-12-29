@@ -116,8 +116,26 @@ def exercise():
         path = shared / f"{size}.txt"
         path.write_bytes(bytes(size))
         protection.backup(app.store, [document(path)])
+    notes = shared / "notes.txt"
+    for stamp, value in ((1700000000, "blue"), (1700000010, "cyan"), (1700000010, "pink")):
+        notes.write_text(value)
+        with patch.object(protection.time, "time", return_value=stamp):
+            protection.backup(app.store, [document(notes)])
     click(preference, "文書のバックアップを開く")
     backups = form("文書のバックアップ")
+    rows = [w for w in children(backups) if isinstance(w, Adw.ActionRow) and w.get_title() == notes.name]
+    entries = [item for item in protection.backups(app.store) if item["path"] == str(notes)]
+    assert len(rows) == len(entries) == 3
+    for line, entry in zip(rows, entries):
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(entry["created"]))
+        summary = f'{stamp}  ·  {entry["id"][:8]}  ·  4 B\n{notes}'
+        assert line.get_subtitle() == summary and summary in line.get_tooltip_text()
+    with patch("winharbor.protection_view.choose_file", lambda _, callback, **kw: callback(str(home))):
+        click(rows[1], "復元")
+    saved = wait(lambda: next((w for w in app.get_windows() if w.get_visible() and isinstance(w, Adw.MessageDialog)), None))
+    saved.response("close")
+    restored = home / f'notes.restored-{entries[1]["id"][:8]}.txt'
+    assert restored.read_text() == "cyan" and notes.read_text() == "pink"
     original = named(backups, Adw.ActionRow, doc.name)
     assert f"8 B\n{doc}" in original.get_subtitle()
     for size, label in sizes.items():
