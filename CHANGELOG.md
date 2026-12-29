@@ -2,6 +2,14 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.5
+
+- **Open With** offers your chosen Windows editor for `.log` files when you register it for **Text and Markdown**. Selecting just `.txt` still only registers plain text. Thanks to [nihad-ibrahimov](https://github.com/AtsukiMC/WinHarbor/pull/99).
+- Restoring a document backup keeps compound extensions such as `.tar.gz` together. Game detection now checks whether each engine marker is a file or a directory. Thanks to polatoglucem ([#91](https://github.com/AtsukiMC/WinHarbor/pull/91), [#90](https://github.com/AtsukiMC/WinHarbor/pull/90)).
+- Register a file whose name starts with a dash using `winharbor app add -- -notes.exe`. An unknown username in a `runtime add` path now produces a localized error. Thanks to [diosmentiras](https://github.com/AtsukiMC/WinHarbor/pull/97) and [lw-liuwang](https://github.com/AtsukiMC/WinHarbor/pull/94).
+- On short screens, the download dialog keeps its close button in view and the guide keeps keyboard focus visible. Thanks to [flaviomartil](https://github.com/AtsukiMC/WinHarbor/pull/92) and [9jaDevo](https://github.com/AtsukiMC/WinHarbor/pull/95).
+- The home page announces the number of matches when you search for an app. Going back to a cached page restores your latest theme choice. Thanks to [Nsharma335](https://github.com/AtsukiMC/WinHarbor/pull/93) and [imanhaikal](https://github.com/AtsukiMC/WinHarbor/pull/98).
+
 ## 3.6.4
 
 - When you reconnect a moved file, it keeps its place in the file set and the Windows app you chose for it. **Open all** sends the files to their apps in the saved order. Thanks to [Orange-Kirk](https://github.com/AtsukiMC/WinHarbor/pull/54).
