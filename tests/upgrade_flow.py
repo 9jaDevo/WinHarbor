@@ -195,7 +195,9 @@ def main():
         print("PASS First Japanese launch filled missing font aliases without replacing the C drive", flush=True)
     assert (drive / "direct.txt").read_text(encoding="utf-16le") == "x64"
     if version == "2.5.0" or batch:
-        assert reader_menu.read_bytes() == legacy_menu
+        types = b"\nMimeType=text/plain;text/markdown;"
+        assert legacy_menu.count(types) == 1 and b"text/x-log;" not in legacy_menu
+        assert reader_menu.read_bytes() == legacy_menu.replace(types, types + b"text/x-log;")
         assert ("application/zip;" in entry.read_text()) == batch
         doc = HOME / "更新前からの 文書.txt"
         files = [doc, HOME / "更新前からの 資料.md"] if batch else [doc]

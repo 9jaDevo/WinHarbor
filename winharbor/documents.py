@@ -12,8 +12,9 @@ from .locations import document, valid_component
 # shell commands, shortcuts, URL schemes, or arbitrary binary files.
 TYPES = {
     "text": (tr("テキストと Markdown"), {
-        "text/plain": (".txt", ".log"),
+        "text/plain": (".txt",),
         "text/markdown": (".md", ".markdown"),
+        "text/x-log": (".log",),
     }),
     "pdf": ("PDF", {"application/pdf": (".pdf",)}),
     "image": (tr("画像"), {
@@ -120,7 +121,6 @@ EXACT_TYPES = {
     for suffix, key in GROUPS.items()
 }
 EXACT_TYPES.update({
-    ".log": ("text/x-log",),
     ".rst": ("text/x-rst",),
     ".avif": ("image/avif",),
     ".heic": ("image/heif",),
