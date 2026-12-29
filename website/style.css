@@ -701,7 +701,9 @@ dialog::backdrop {
 #download .download-body {
   min-height: 0;
   overflow-y: auto;
-  padding-right: 10px;
+  /* Keep the focus outline inside the scrollport, including at either end. */
+  margin: 0 -10px -10px;
+  padding: 10px;
   scroll-padding: 10px;
 }
 #screenshot {

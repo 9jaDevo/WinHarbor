@@ -362,7 +362,10 @@ async function checkDownload(browser, origin) {
       const ring = (r) => ({ left: r.left - 8, right: r.right + 8, top: r.top - 8, bottom: r.bottom + 8 });
       const active = dialog.contains(document.activeElement) && document.activeElement !== close
         ? document.activeElement.getBoundingClientRect() : null;
+      const outline = active && ring(active);
       return {
+        visibleFocus: !outline || (outline.top >= view.top && outline.bottom <= view.bottom &&
+          outline.left >= view.left && outline.right <= view.right),
         inView: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth,
         clearLinks: !Array.from(dialog.querySelectorAll("a")).some((link) => overlap(ring(link.getBoundingClientRect()))),
         clearFocus: !active || !overlap(ring(active)),
@@ -370,6 +373,7 @@ async function checkDownload(browser, origin) {
     });
     assert.ok(state.inView, "The close button should stay in view");
     assert.ok(state.clearLinks, "The close button should not cover links");
+    assert.ok(state.visibleFocus, "The scroll area should show the entire focus outline");
     assert.ok(state.clearFocus, "The close button should not cover the focus indicator");
   };
   for (const language of ["ja", "en"]) {
@@ -384,6 +388,9 @@ async function checkDownload(browser, origin) {
     }
     assert.ok(await page.evaluate(() => document.activeElement.textContent.includes(".tar.gz")));
     assert.ok(await page.locator("#download .download-body").evaluate((el) => el.scrollTop > 0));
+    await page.keyboard.press("Tab");
+    assert.ok(await page.locator("#download .more").evaluate(link => link === document.activeElement));
+    await checkClose();
     await page.keyboard.press("Escape");
     await page.waitForSelector("#download", { state: "hidden" });
     assert.ok(await opener.evaluate((link) => link === document.activeElement));
