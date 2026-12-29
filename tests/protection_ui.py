@@ -132,9 +132,10 @@ def exercise():
         assert line.get_subtitle() == summary and summary in line.get_tooltip_text()
     with patch("winharbor.protection_view.choose_file", lambda _, callback, **kw: callback(str(home))):
         click(rows[1], "復元")
-    saved = wait(lambda: next((w for w in app.get_windows() if w.get_visible() and isinstance(w, Adw.MessageDialog)), None))
-    saved.response("close")
     restored = home / f'notes.restored-{entries[1]["id"][:8]}.txt'
+    saved = wait(lambda: next((w for w in app.get_windows() if isinstance(w, Adw.MessageDialog)
+                               and w.get_visible() and w.get_body() == str(restored)), None))
+    saved.response("close")
     assert restored.read_text() == "cyan" and notes.read_text() == "pink"
     original = named(backups, Adw.ActionRow, doc.name)
     assert f"8 B\n{doc}" in original.get_subtitle()
