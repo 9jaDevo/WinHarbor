@@ -17,6 +17,7 @@ PREVIOUS = {
     "3.6.0": "dd316d72ff6ea1ac6f473b06bd8ce633d6b65eb3b961f0b653b48fd8db614f99",
     "3.6.1": "c21a0432d16bd87764587ae742f5211af4c5864f1a2d077c8216cfc99d525e9a",
     "3.6.4": "8c2b3f04128140d698668a25c169080057143002dad4845e3fe04535553e0533",
+    "3.6.5": "12e3ccce5f5dfd06d41167fc30dc1f1a6d140cb301918ef0f601d3b2474b44a4",
 }
 PROGRAM = HOME / ".local/bin/winharbor"
 
@@ -58,11 +59,15 @@ def main():
     shortcut, = (HOME / ".local/share/applications").glob("*.App*.desktop")
     drive = Path(command("env", "path", record["environment"])) / "drive_c"
     launch(shortcut, doc, drive)
-    # Regenerating a text shortcut adds exactly one type. Compare every other byte.
+    # Since 3.6.5, text shortcuts already include logs and should be byte-for-byte identical.
     previous = shortcut.read_bytes()
     types = b"\nMimeType=text/plain;text/markdown;"
-    assert previous.count(types) == 1 and b"text/x-log;" not in previous
-    expected = previous.replace(types, types + b"text/x-log;")
+    if version == "3.6.5":
+        assert previous.count(types + b"text/x-log;") == 1 and previous.count(b"text/x-log;") == 1
+        expected = previous
+    else:
+        assert previous.count(types) == 1 and b"text/x-log;" not in previous
+        expected = previous.replace(types, types + b"text/x-log;")
     before = (command("app", "list"), drive.stat().st_ino, command("env", "default"))
     new = Path("dist/winharbor").resolve()
     assert not command("install", program=new)["error"]

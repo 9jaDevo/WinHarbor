@@ -109,7 +109,7 @@ jobs:
           sh tools/isolated.sh tests/setup_result_ui.py
       - name: Reuse a desktop shortcut after upgrading from earlier releases
         run: |
-          for version in 3.5.1 3.6.0 3.6.1 3.6.4; do
+          for version in 3.5.1 3.6.0 3.6.1 3.6.4 3.6.5; do
             file="WinHarbor-$version-linux-x86_64"
             previous="$RUNNER_TEMP/$file"
             curl -fsSL --retry 2 --max-time 90 -o "$previous" \

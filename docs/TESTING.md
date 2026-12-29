@@ -4,7 +4,7 @@
 
 Use the run for the exact commit under review. The **Checks** job covers lint, unit tests, a packaged build, the report service, the website in Chrome, selected GTK dialogs and DEB/RPM. **Wine** builds small Windows programs and MSI files and runs them under Wine. Passing these jobs does not imply compatibility with any particular commercial application.
 
-The Wine job checks desktop upgrades from 3.5.1, 3.6.0, 3.6.1 and 3.6.4. After building the fixtures, run `sh tools/isolated.sh tests/current_upgrade.py /path/to/WinHarbor-3.6.4-linux-x86_64` and repeat for the other three versions. Keep the original release filenames. The test verifies each executable’s digest before running it. It opens a Unicode text file through GIO before and after the update, then opens a log file with the same shortcut. Only the log file type should be added to the shortcut. The default apps, app registration and prefix must stay the same.
+The Wine job checks desktop upgrades from 3.5.1, 3.6.0, 3.6.1, 3.6.4 and 3.6.5. After building the fixtures, run `sh tools/isolated.sh tests/current_upgrade.py /path/to/WinHarbor-3.6.5-linux-x86_64` and repeat for the other four versions. Keep the original release filenames. The test verifies each executable’s digest before running it. It opens a Unicode text file through GIO before and after the update, then opens a log file with the same shortcut. The 3.6.5 shortcut must stay byte-for-byte identical. Earlier shortcuts should gain only the log file type. The default apps, app registration and prefix must stay the same.
 
 The GTK tests cover missing entries in a file set, offline compatibility search and document recovery.
 
