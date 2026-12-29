@@ -2,6 +2,12 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.6
+
+- When you use an app name on the command line, an archived copy with the same name no longer gets in the way. If two active apps share a name, use the app ID. Thanks to [lw-liuwang](https://github.com/AtsukiMC/WinHarbor/pull/102).
+- Document backups show the time down to the second and the short ID used in the restored filename. This helps distinguish copies saved in the same second. Thanks to [lw-liuwang](https://github.com/AtsukiMC/WinHarbor/pull/103).
+- If a guide video fails to load on the website, you can retry it without refreshing the page. Thanks to [9jaDevo](https://github.com/AtsukiMC/WinHarbor/pull/104).
+
 ## 3.6.5
 
 - **Open With** offers your chosen Windows editor for `.log` files when you register it for **Text and Markdown**. Selecting just `.txt` still only registers plain text. Thanks to [nihad-ibrahimov](https://github.com/AtsukiMC/WinHarbor/pull/99).
