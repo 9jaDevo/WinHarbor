@@ -196,7 +196,56 @@ async function check(browser, origin) {
   assert.equal(await basic.locator("html").getAttribute("lang"), "en");
 }
 
+async function checkGuideVideoRetry(browser, origin) {
+  for (const width of [320, 1440]) {
+    for (const [lang, retryLabel, errorText] of [
+      ["en", "Retry demo", "The video could not load."],
+      ["ja", "動画を再試行", "動画を読み込めませんでした。"],
+    ]) {
+      const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width, height: 820 } });
+      try {
+        page.setDefaultTimeout(6000);
+        let requests = 0;
+        let navigations = 0;
+        page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
+        await page.route("**/assets/*.mp4?*", route => {
+          requests++;
+          return requests === 1 ? route.abort("failed") : route.continue();
+        });
+        const url = origin + "/" + lang + "/guides/run-exe";
+        await page.goto(url);
+        const video = page.locator(".player video");
+        const playback = page.locator(".playback");
+        await video.scrollIntoViewIfNeeded();
+        assert.ok(await video.evaluate(v => v.paused && !v.controls));
+        await playback.click();
+        await page.waitForFunction(() => document.querySelector(".player video").error !== null);
+        assert.ok(await playback.isVisible(), "Retry must remain visible after a network error");
+        assert.equal(await playback.getAttribute("aria-label"), retryLabel);
+        assert.ok((await page.locator(".video-error").textContent()).includes(errorText));
+        await playback.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => document.querySelector(".player video").currentTime > 0);
+        assert.equal(page.url(), url);
+        assert.equal(navigations, 1, "Retry should not reload the page");
+        assert.ok(requests >= 2);
+        assert.equal(await page.locator(".video-error").textContent(), "");
+        assert.ok(await video.evaluate(v => !v.paused && !v.controls && !v.error));
+        await playback.click();
+        assert.ok(await video.evaluate(v => v.paused));
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await page.waitForFunction(() => document.querySelector(".player video").getBoundingClientRect().bottom < 0);
+        await video.scrollIntoViewIfNeeded();
+        assert.ok(await video.evaluate(v => v.paused), "Manual pause should survive visibility changes");
+      } finally {
+        await page.close();
+      }
+    }
+  }
+}
+
 async function checkGuides(browser, origin) {
+  await checkGuideVideoRetry(browser, origin);
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const failures = [];
   page.setDefaultTimeout(6000);
