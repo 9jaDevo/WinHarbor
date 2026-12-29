@@ -423,6 +423,7 @@
         <h2 id="compatibility-title">{{ records.labels.title }}</h2>
         <p>{{ records.labels.intro }}</p>
         {{ app_search() }}
+        <output id="matches" for="app-search" aria-live="polite"></output>
         <a class="more" href="/{{ language }}/compatibility">
           {{ t("アプリを比較する", "Compare apps") }} <span aria-hidden="true">→</span>
         </a>
@@ -445,7 +446,7 @@
           {{ test_results(app) }}
         </details>
         {% endfor %}
-        <p id="no-records" role="status" hidden>{{ records.labels.empty }}</p>
+        <p id="no-records" hidden>{{ records.labels.empty }}</p>
       </div>
     </section>
     <section id="faq" class="wrap">
@@ -530,32 +531,34 @@
       <button class="close" aria-label="{{ t('閉じる', 'Close') }}">
         <svg><use href="#close" /></svg>
       </button>
-      <img src="/assets/icon.svg" alt="" width="52" height="52" />
-      <h2 id="title">WinHarbor {{ version }}</h2>
-      <p>
-        {{ t("お使いの Linux に合うファイルを選んでください。", "Choose your Linux distribution.") }}<br />{{ t("Intel・AMD の 64 ビット PC 向け（x86_64）", "For 64-bit Intel and AMD PCs (x86_64)") }}
-      </p>
-      <a class="compatibility" href="{{ compatibility }}">{{ t("対応アプリと制限", "App compatibility and limitations") }}</a>
-      <div class="packages">
-        <a href="{{ download }}winharbor_{{ version }}_amd64.deb"
-          >Ubuntu 24.04 / Debian 13 <small>.deb</small><svg><use href="#down" /></svg
-        ></a>
-        <a href="{{ download }}winharbor-{{ version }}-1.x86_64.rpm"
-          >Fedora <small>.rpm</small><svg><use href="#down" /></svg
-        ></a>
-        <a
-          href="{{ download }}winharbor-{{ version }}-1-x86_64.pkg.tar.zst"
-          >Arch Linux <small>.pkg.tar.zst</small><svg><use href="#down" /></svg
-        ></a>
-        <a
-          href="{{ download }}WinHarbor-{{ version }}-linux-x86_64.tar.gz"
-          >{{ t("ユーザー単位で使う", "Install for my account") }}<small>.tar.gz</small
-          ><svg><use href="#down" /></svg
+      <div class="download-body">
+        <img src="/assets/icon.svg" alt="" width="52" height="52" />
+        <h2 id="title">WinHarbor {{ version }}</h2>
+        <p>
+          {{ t("お使いの Linux に合うファイルを選んでください。", "Choose your Linux distribution.") }}<br />{{ t("Intel・AMD の 64 ビット PC 向け（x86_64）", "For 64-bit Intel and AMD PCs (x86_64)") }}
+        </p>
+        <a class="compatibility" href="{{ compatibility }}">{{ t("対応アプリと制限", "App compatibility and limitations") }}</a>
+        <div class="packages">
+          <a href="{{ download }}winharbor_{{ version }}_amd64.deb"
+            >Ubuntu 24.04 / Debian 13 <small>.deb</small><svg><use href="#down" /></svg
+          ></a>
+          <a href="{{ download }}winharbor-{{ version }}-1.x86_64.rpm"
+            >Fedora <small>.rpm</small><svg><use href="#down" /></svg
+          ></a>
+          <a
+            href="{{ download }}winharbor-{{ version }}-1-x86_64.pkg.tar.zst"
+            >Arch Linux <small>.pkg.tar.zst</small><svg><use href="#down" /></svg
+          ></a>
+          <a
+            href="{{ download }}WinHarbor-{{ version }}-linux-x86_64.tar.gz"
+            >{{ t("ユーザー単位で使う", "Install for my account") }}<small>.tar.gz</small
+            ><svg><use href="#down" /></svg
+          ></a>
+        </div>
+        <a class="more" href="{{ releases }}/latest"
+          >{{ t("インストール手順と最新のリリース", "View the release on GitHub") }}<svg><use href="#outside" /></svg
         ></a>
       </div>
-      <a class="more" href="{{ releases }}/latest"
-        >{{ t("インストール手順と最新のリリース", "View the release on GitHub") }}<svg><use href="#outside" /></svg
-      ></a>
     </dialog>
   </body>
 </html>

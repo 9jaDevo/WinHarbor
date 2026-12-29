@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from .common import Problem, checked_id, file_identity, identifier, private_dir
+from .documents import extension
 from .i18n import tr
 
 _RECENT = "recent-documents"
@@ -171,9 +172,12 @@ def restore(store, entry, directory):
     if not directory.is_dir() or directory.resolve(strict=True) != directory:
         raise Problem(tr("復元するフォルダーの場所を確認してください。"))
     original = Path(entry["path"])
-    filename = original.stem + ".restored-" + key[:8] + original.suffix
+    recognized = extension(original)
+    suffix = original.name[-len(recognized):] if recognized.count(".") > 1 else original.suffix
+    stem = original.name.removesuffix(suffix)
+    filename = stem + ".restored-" + key[:8] + suffix
     if len(os.fsencode(filename)) > 255:
-        filename = "restored-" + key + (original.suffix if len(os.fsencode(original.suffix)) < 200 else "")
+        filename = "restored-" + key + (suffix if len(os.fsencode(suffix)) < 200 else "")
     target = directory / filename
     with tempfile.NamedTemporaryFile(dir=directory) as temporary:
         checksum = _copy(_directory(store) / key, temporary)

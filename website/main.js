@@ -96,6 +96,15 @@ function revealDemo(button) {
     if (row.top < 0 || example.getBoundingClientRect().bottom > innerHeight) {
       button.scrollIntoView({ block: "start" });
     }
+  } else if (button.matches(":focus-visible")) {
+    // Keep the keyboard focus outline visible while bringing as much of the video as possible into view.
+    const outline = 9; // 3px outline + 5px offset, with room for pixel rounding.
+    const minScroll = row.bottom + outline - innerHeight;
+    const maxScroll = row.top - outline;
+    if (frame.top < 0 || frame.bottom > innerHeight || minScroll > 0 || maxScroll < 0) {
+      const centerVideo = (frame.top + frame.bottom - innerHeight) / 2;
+      window.scrollBy({ top: Math.max(minScroll, Math.min(maxScroll, centerVideo)) });
+    }
   } else if (frame.top < 0 || frame.bottom > innerHeight) {
     video.scrollIntoView({ block: "center" });
   }
@@ -171,6 +180,11 @@ theme.onclick = () => {
   refreshTheme();
 };
 preferences.dark.addEventListener("change", refreshTheme);
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  preferences.reloadTheme();
+  refreshTheme();
+});
 refreshTheme();
 
 function setupCompatibility() {

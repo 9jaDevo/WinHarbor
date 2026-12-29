@@ -10,9 +10,26 @@ from support import Case
 
 from winharbor import cli, components
 from winharbor.common import Problem
+from winharbor.i18n import tr
 
 
 class LinuxSupport(Case):
+    def test_runtime_add_reports_unknown_home_before_probing_wine(self):
+        loader = "~unknown/wine"
+        before = self.envs.runtimes()
+        with (patch("pwd.getpwnam", side_effect=KeyError),
+              patch.object(components.Wine, "detect") as detect,
+              patch("sys.stderr", new_callable=io.StringIO) as errors):
+            self.assertEqual(cli.main(["runtime", "add", "Probe", loader]), 1)
+        self.assertIn(tr("パスを解決できません: {0}", loader), errors.getvalue())
+        detect.assert_not_called()
+        self.assertEqual(self.envs.runtimes(), before)
+
+    def test_runtime_add_expands_home(self):
+        with patch("sys.stdout", new_callable=io.StringIO):
+            self.assertEqual(cli.main(["runtime", "add", "Probe", f"~/{self.tools.name}/wine"]), 0)
+        self.assertEqual(self.envs.runtimes()[-1]["loader"], str(self.tools / "wine"))
+
     def test_pick_package_only_when_all_native_prerequisites_match(self):
         noble = {"ID": "ubuntu", "VERSION_ID": "24.04"}
         cases = [

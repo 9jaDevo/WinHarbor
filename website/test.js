@@ -27,9 +27,18 @@ async function check(browser, origin) {
       const search = page.locator("#app-search");
       const visible = page.locator("#app-records details:visible");
       const initial = await visible.count();
+      const count = page.getByRole("status").and(page.locator("#matches"));
+      const checkCount = async () => {
+        assert.equal(await count.textContent(), (await visible.count()) + " / " + initial);
+        assert.equal(await search.evaluate((field) => field === document.activeElement), true);
+      };
       assert.ok(initial >= 13);
       await search.fill("ＤＩＳＣＯＲＤ 1.0.9274");
       assert.equal(await visible.count(), 1);
+      await checkCount();
+      const field = await search.boundingBox();
+      assert.ok((await count.boundingBox()).y >= field.y + field.height + 8,
+        "The search focus outline should not overlap the result count");
       assert.ok(await visible.evaluate((entry) => entry.open));
       assert.equal(await visible.locator("dt").count(), 6);
       assert.equal(await visible.locator("dd .verified").count(), 2);
@@ -44,14 +53,17 @@ async function check(browser, origin) {
       }
       await search.fill("ＳＵＰＥＲＴＵＸ");
       assert.ok(await visible.count() > 1);
+      await checkCount();
       assert.equal(await page.locator("#app-records details[open] summary span").textContent(), "SuperTux");
       await search.fill("さくら");
       assert.ok(await visible.evaluate((entry) => entry.textContent.includes("2.4.3")));
       await search.fill("<unknown>");
       assert.equal(await visible.count(), 0);
       assert.ok(await page.isVisible("#no-records"));
+      await checkCount();
       await search.fill("");
       assert.equal(await visible.count(), initial);
+      await checkCount();
       assert.ok(!(await page.isVisible("#no-records")));
       const preview = page.locator("[data-preview]");
       await preview.click();
@@ -328,6 +340,75 @@ async function checkComparison(browser, origin) {
   await basic.close();
 }
 
+async function checkDownload(browser, origin) {
+  const page = await browser.newPage({
+    viewport: { width: 740, height: 320 }, hasTouch: true, reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(5000);
+  const failures = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  page.on("response", (response) => {
+    if (response.status() >= 400) failures.push(response.url());
+  });
+  const checkClose = async () => {
+    const state = await page.evaluate(() => {
+      const dialog = document.querySelector("#download");
+      const body = dialog.querySelector(".download-body");
+      const close = dialog.querySelector(".close");
+      const c = close.getBoundingClientRect();
+      const view = body.getBoundingClientRect();
+      const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const overlap = (r) => hit(c, {
+        left: Math.max(r.left, view.left), right: Math.min(r.right, view.right),
+        top: Math.max(r.top, view.top), bottom: Math.min(r.bottom, view.bottom),
+      });
+      const ring = (r) => ({ left: r.left - 8, right: r.right + 8, top: r.top - 8, bottom: r.bottom + 8 });
+      const active = dialog.contains(document.activeElement) && document.activeElement !== close
+        ? document.activeElement.getBoundingClientRect() : null;
+      const outline = active && ring(active);
+      return {
+        visibleFocus: !outline || (outline.top >= view.top && outline.bottom <= view.bottom &&
+          outline.left >= view.left && outline.right <= view.right),
+        inView: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth,
+        clearLinks: !Array.from(dialog.querySelectorAll("a")).some((link) => overlap(ring(link.getBoundingClientRect()))),
+        clearFocus: !active || !overlap(ring(active)),
+      };
+    });
+    assert.ok(state.inView, "The close button should stay in view");
+    assert.ok(state.clearLinks, "The close button should not cover links");
+    assert.ok(state.visibleFocus, "The scroll area should show the entire focus outline");
+    assert.ok(state.clearFocus, "The close button should not cover the focus indicator");
+  };
+  for (const language of ["ja", "en"]) {
+    await page.goto(origin + "/" + language);
+    const opener = page.locator(".hero [data-download]");
+    await opener.click();
+    await page.waitForSelector("#download[open]");
+    await checkClose();
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press("Tab");
+      await checkClose();
+    }
+    assert.ok(await page.evaluate(() => document.activeElement.textContent.includes(".tar.gz")));
+    assert.ok(await page.locator("#download .download-body").evaluate((el) => el.scrollTop > 0));
+    await page.keyboard.press("Tab");
+    assert.ok(await page.locator("#download .more").evaluate(link => link === document.activeElement));
+    await checkClose();
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#download", { state: "hidden" });
+    assert.ok(await opener.evaluate((link) => link === document.activeElement));
+    await opener.click();
+    await page.locator("#download .download-body").evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await checkClose();
+    await page.tap("#download .close");
+    await page.waitForSelector("#download", { state: "hidden" });
+    assert.ok(!(await page.isVisible("#download")));
+    assert.ok(await opener.evaluate((link) => link === document.activeElement));
+  }
+  assert.deepEqual(failures, []);
+  await page.close();
+}
+
 async function checkNavigation(browser, origin) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const menu = page.locator("#menu");
@@ -402,14 +483,99 @@ async function checkNavigation(browser, origin) {
   await page.close();
 }
 
+async function checkGuideFocus(browser, origin) {
+  for (const language of ["en", "ja"]) {
+    for (const width of [844, 740]) {
+      const page = await browser.newPage({ viewport: { width, height: 390 }, reducedMotion: "reduce" });
+      page.setDefaultTimeout(5000);
+      await page.goto(origin + "/" + language + "#start");
+      const step = page.locator("#support .step");
+      for (let i = 0; i < 30 && !(await step.evaluate(button => button === document.activeElement)); i++) {
+        await page.keyboard.press("Tab");
+      }
+      assert.ok(await step.evaluate(button => button.matches(":focus-visible")));
+      await page.keyboard.press("Enter");
+      assert.equal(await step.getAttribute("aria-expanded"), "true");
+      const rect = await step.evaluate(button => {
+        const { top, bottom } = button.getBoundingClientRect();
+        return { top, bottom, viewport: innerHeight, focused: button === document.activeElement };
+      });
+      assert.ok(rect.focused && rect.top >= 8 && rect.bottom <= rect.viewport - 8,
+        language + " at " + width + ": focused guide control should remain in view (" + JSON.stringify(rect) + ")");
+      assert.ok(await page.locator("#support-demo").evaluate(video => {
+        const rect = video.getBoundingClientRect();
+        return rect.height > 0 && rect.top < innerHeight && rect.bottom > 0;
+      }), "The selected video should be at least partly visible");
+      await page.keyboard.press("Tab");
+      assert.ok(await page.evaluate(() => document.activeElement?.matches(":focus-visible") &&
+        document.activeElement !== document.querySelector("#support .step")));
+      await page.close();
+
+      const touch = await browser.newPage({
+        viewport: { width, height: 390 }, hasTouch: true, reducedMotion: "reduce",
+      });
+      await touch.goto(origin + "/" + language + "#start");
+      await touch.tap("#support .step");
+      assert.ok(await touch.locator("#support-demo").evaluate(video => {
+        const rect = video.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= innerHeight && rect.height > 0;
+      }), language + " at " + width + ": the video should still fit after a touch");
+      await touch.close();
+    }
+  }
+}
+
+// A page from the back/forward cache keeps its scripts, so it has to look up a theme chosen elsewhere.
+async function checkCachedTheme(origin) {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME,
+    ignoreDefaultArgs: ["--disable-back-forward-cache"],
+  });
+  try {
+    const page = await browser.newPage({ colorScheme: "light", reducedMotion: "reduce" });
+    page.setDefaultTimeout(5000);
+    const theme = () => page.locator("html").getAttribute("data-theme");
+    const color = () => page.locator('meta[name="theme-color"]').getAttribute("content");
+    await page.goto(origin + "/en");
+    assert.equal(await theme(), "light");
+    const light = await color();
+    await page.locator("#app-search").fill("Notepad++");
+    await page.evaluate(() => {
+      window.addEventListener("pageshow", (event) => { window.restored = event.persisted; });
+    });
+    await page.click('a[href="/en/compatibility"]');
+    await page.waitForURL(origin + "/en/compatibility");
+    await page.click("#theme");
+    const dark = await color();
+    assert.notEqual(dark, light);
+    // A cached page has no load event, which page.goBack() would wait for.
+    await page.evaluate(() => { history.back(); });
+    await page.waitForURL(origin + "/en", { waitUntil: "commit" });
+    await page.waitForFunction(() => window.restored !== undefined);
+    assert.equal(await page.evaluate(() => window.restored), true, "The page should come from the back/forward cache");
+    assert.equal(await theme(), "dark");
+    assert.equal(await color(), dark);
+    assert.equal(await page.locator("#theme").getAttribute("aria-label"), "Switch to light mode");
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    assert.equal(await page.locator("#app-search").inputValue(), "Notepad++");
+    await page.click("#theme");
+    assert.equal(await theme(), "light");
+  } finally {
+    await browser.close();
+  }
+}
+
 async function run() {
   const origin = process.argv[2] || "http://127.0.0.1:4173";
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--mute-audio"] });
   try {
+    await checkGuideFocus(browser, origin);
     await check(browser, origin);
+    await checkDownload(browser, origin);
     await checkGuides(browser, origin);
     await checkComparison(browser, origin);
     await checkNavigation(browser, origin);
+    await checkCachedTheme(origin);
     console.log("WinHarbor site checks passed");
   } finally {
     await browser.close();

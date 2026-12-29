@@ -69,7 +69,10 @@ class Environments:
 
     def register(self, name, loader, server=""):
         name = label(name)
-        loader = str(Path(loader).expanduser())
+        try:
+            loader = str(Path(loader).expanduser())
+        except RuntimeError as exc:
+            raise Problem(tr("パスを解決できません: {0}", loader)) from exc
         server = server or str(Path(loader).with_name("wineserver"))
         key = identifier()
         wine = Wine.detect({"id": key, "loader": loader, "server": server})

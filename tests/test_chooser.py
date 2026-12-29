@@ -4,12 +4,24 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from unittest import TestCase
 from unittest.mock import patch
 
 from support import ARCHIVE, Case
 
 from winharbor import associations, desktop, documents, file_support
 from winharbor.common import Problem, search_key
+
+
+class ShortcutTypes(TestCase):
+    def test_text_group_keeps_log_support_without_widening_txt(self):
+        app = {"id": "a" * 32, "name": "Editor", "path": "editor.exe", "arch": "x64"}
+        text = "text/plain;text/markdown;text/x-log;"
+        for group, expected in (("text", text), (".log", "text/x-log;"),
+                                ("text,.log", text), (".txt", "text/plain;")):
+            with self.subTest(group=group), patch.object(associations, "_with_defaults", return_value=()):
+                entry = desktop._shortcut(app, target="/tmp/winharbor", hidden=False, group=group)
+                self.assertIn("MimeType=" + expected, entry.decode().splitlines())
 
 
 class FileSelection(Case):

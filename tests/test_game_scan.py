@@ -53,6 +53,34 @@ class Scan(Case):
         self.assertTrue(report["notes"])
         self.assertEqual([], self.apps.list())
 
+    def test_engine_markers_must_have_the_expected_file_type(self):
+        cases = (
+            ("Engine", "Unreal Engine", True),
+            ("Game_Data", "Unity", True),
+            ("UnityPlayer.dll", "Unity", False),
+            ("Game.pck", "Godot", False),
+        )
+        for index, (marker, kind, directory) in enumerate(cases):
+            for mode in ("correct", "wrong", "symlink", "fifo"):
+                with self.subTest(marker=marker, mode=mode):
+                    folder = self.folder / f"{index}-{mode}"
+                    folder.mkdir()
+                    pe(folder / "Game.exe")
+                    path = folder / marker
+                    if mode == "symlink":
+                        target = self.home / f"marker-{index}"
+                        target.mkdir() if directory else target.touch()
+                        path.symlink_to(target)
+                    elif mode == "fifo":
+                        os.mkfifo(path)
+                    elif directory == (mode == "correct"):
+                        path.mkdir()
+                    else:
+                        path.touch()
+                    found = game_scan.scan(folder)["candidates"]
+                    self.assertEqual([kind if mode == "correct" else ""],
+                                     [item["detail"] for item in found])
+
     def test_xbox_and_msix_are_not_presented_as_standalone_copies(self):
         for subdir, extras in (("XboxGames/製品/Content", ()), ("WindowsApps/Test", ()),
                                ("packed", ("AppxManifest.xml",)),

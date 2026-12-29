@@ -491,6 +491,12 @@ video {
   color: inherit;
   opacity: .75;
 }
+.lookup output:not(:empty) {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
 .lookup .more {
   margin-top: 24px;
 }
@@ -688,6 +694,23 @@ dialog::backdrop {
 }
 .close:hover {
   background: var(--gold);
+}
+#download {
+  max-height: 94dvh;
+  padding: 66px 42px 42px;
+  overflow: hidden;
+}
+#download[open] {
+  display: flex;
+  flex-direction: column;
+}
+#download .download-body {
+  min-height: 0;
+  overflow-y: auto;
+  /* Keep the focus outline inside the scrollport, including at either end. */
+  margin: 0 -10px -10px;
+  padding: 10px;
+  scroll-padding: 10px;
 }
 #screenshot {
   width: min(94vw, 1024px, (94dvh - 52px) * 1024 / 680);
@@ -1062,6 +1085,9 @@ small {
   }
   dialog {
     padding: 48px 18px 24px;
+  }
+  #download {
+    padding: 62px 18px 24px;
   }
   dialog p,
   .packages a,

@@ -1,4 +1,4 @@
-"""Upgrade the previous stable desktop in an isolated HOME and run the same shortcut twice."""
+"""Upgrade a previous desktop and open documents through its original shortcut."""
 
 import hashlib
 import json
@@ -16,6 +16,7 @@ PREVIOUS = {
     "3.5.1": "9ccf22fc5b5fd0f87b65a45790dfd3dd29aa3f5a97e38dea588e850ea7f82900",
     "3.6.0": "dd316d72ff6ea1ac6f473b06bd8ce633d6b65eb3b961f0b653b48fd8db614f99",
     "3.6.1": "c21a0432d16bd87764587ae742f5211af4c5864f1a2d077c8216cfc99d525e9a",
+    "3.6.4": "8c2b3f04128140d698668a25c169080057143002dad4845e3fe04535553e0533",
 }
 PROGRAM = HOME / ".local/bin/winharbor"
 
@@ -43,7 +44,7 @@ def main():
     version = old.name.removeprefix("WinHarbor-").removesuffix("-linux-x86_64")
     assert hashlib.sha256(old.read_bytes()).hexdigest() == PREVIOUS[version]
     default = HOME / ".config/mimeapps.list"
-    original = b"[Default Applications]\ntext/plain=original.desktop;\n"
+    original = b"[Default Applications]\ntext/plain=original.desktop;\ntext/x-log=log-reader.desktop;\n"
     default.write_bytes(original)
     assert not command("install", "--open-with", "--choose-files", program=old)["error"]
     exe = HOME / "Windows editor.exe"
@@ -57,13 +58,23 @@ def main():
     shortcut, = (HOME / ".local/share/applications").glob("*.App*.desktop")
     drive = Path(command("env", "path", record["environment"])) / "drive_c"
     launch(shortcut, doc, drive)
-    before = (shortcut.read_bytes(), command("app", "list"), drive.stat().st_ino, command("env", "default"))
+    # Regenerating a text shortcut adds exactly one type. Compare every other byte.
+    previous = shortcut.read_bytes()
+    types = b"\nMimeType=text/plain;text/markdown;"
+    assert previous.count(types) == 1 and b"text/x-log;" not in previous
+    expected = previous.replace(types, types + b"text/x-log;")
+    before = (command("app", "list"), drive.stat().st_ino, command("env", "default"))
     new = Path("dist/winharbor").resolve()
     assert not command("install", program=new)["error"]
     assert PROGRAM.read_bytes() == new.read_bytes() and PROGRAM.read_bytes() != old.read_bytes()
-    assert (shortcut.read_bytes(), command("app", "list"), drive.stat().st_ino, command("env", "default")) == before
+    assert shortcut.read_bytes() == expected
+    assert (command("app", "list"), drive.stat().st_ino, command("env", "default")) == before
     doc.write_text("edition 2")
     launch(shortcut, doc, drive)
+    log = HOME / "更新後の記録.log"
+    log.write_text("log entry")
+    launch(shortcut, log, drive)
+    assert log.read_text() == "log entry"
     assert doc.read_text() == "edition 2" and default.read_bytes() == original
     print(f"PASS {version} upgrade retained the Windows editor, live document path, prefix, shortcut and default")
 
