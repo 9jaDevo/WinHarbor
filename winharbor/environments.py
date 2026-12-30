@@ -36,11 +36,26 @@ def check_options(arch, windows):
         raise Problem(tr("環境は win64 / win32 と win10 / win11 の組み合わせで指定してください。"))
 
 
+def check_name(db, name, *, exclude=None):
+    row = db.execute("SELECT id, archived FROM environments WHERE name=?", (name,)).fetchone()
+    if row is None or row["id"] == exclude:
+        return
+    if row["archived"]:
+        raise Problem(tr(
+            "削除済みの環境「{0}」が同じ名前を保持しています。"
+            "env list --deleted で確認し、env restore で復元するか、別の名前を指定してください。",
+            name,
+        ))
+    raise Problem(tr("環境「{0}」は既に存在します。別の名前を指定してください。", name))
+
+
 def create_record(db, name, runtime, arch, windows):
     check_options(arch, windows)
+    name = label(name)
+    check_name(db, name)
     key = identifier()
     db.execute("INSERT INTO environments (id,name,runtime,arch,windows) VALUES (?,?,?,?,?)",
-               (key, label(name), runtime, arch, windows))
+               (key, name, runtime, arch, windows))
     return key
 
 
@@ -249,6 +264,7 @@ class Environments:
             refresh = accept_update or runtime != env["runtime"] or windows != env["windows"]
             version = self.wine(env).signature if accept_update and env["inode"] is not None else env["version"]
             with self.store.transaction(write=True) as db:
+                check_name(db, name, exclude=env["id"])
                 db.execute(
                     "UPDATE environments SET name=?,windows=?,runtime=?,phase=?,version=? WHERE id=?",
                     (name, windows, runtime, "new" if refresh else env["phase"], version, env["id"]))

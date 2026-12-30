@@ -194,6 +194,20 @@ async function check(browser, origin) {
   await basic.click("#language");
   await basic.waitForURL(origin + "/en");
   assert.equal(await basic.locator("html").getAttribute("lang"), "en");
+  for (const width of [320, 390]) {
+    await basic.setViewportSize({ width, height: 800 });
+    for (const language of ["ja", "en"]) {
+      await basic.goto(origin + "/" + language);
+      assert.ok(await basic.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.ok(await basic.locator("#menu").isHidden());
+      for (const href of ["#features", "#start", "#compatibility", "#faq"]) {
+        const link = basic.locator(`#links a[href="${href}"]`);
+        assert.ok(await link.isVisible(), `${href} should be visible without JS at ${width}px (${language})`);
+      }
+      await basic.locator("#links a").first().focus();
+      assert.ok(await basic.locator("#links a").first().evaluate((el) => el === document.activeElement));
+    }
+  }
 }
 
 async function checkGuideVideoRetry(browser, origin) {

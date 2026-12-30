@@ -914,6 +914,30 @@ small {
     display: flex;
     padding: 15px;
   }
+  /* Without JS the menu button is hidden, so keep navigation links inline in flow. */
+  html[data-home]:not(.enhanced) header {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    row-gap: 8px;
+  }
+  html[data-home]:not(.enhanced) nav {
+    position: static;
+    order: 3;
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    background: none;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  html[data-home]:not(.enhanced) nav a {
+    padding: 8px 0;
+  }
   .cover {
     --harbor-height: 83vw;
     background-size: auto var(--harbor-height);

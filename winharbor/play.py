@@ -173,7 +173,7 @@ class GameLibrary:
         query = search_key(search.get_text())
         found = False
         for heading, items in groups:
-            matches = [item for item in items if query in search_key(item["name"])]
+            matches = [item for item in items if games.matches_name(item, query)]
             if not matches:
                 continue
             found = True
@@ -275,7 +275,7 @@ class GameLibrary:
             def show(*_):
                 self.app.clear(results)
                 query = search_key(search.get_text())
-                matches = [item for item in titles if query in search_key(item["name"])]
+                matches = [item for item in titles if games.matches_name(item, query)]
                 if not matches:
                     hint = (tr("ゲームが見つかりません。別の名前で検索するか、「フォルダーから探す」を選んでください。")
                             if query else tr("ゲームが見つかりません。「フォルダーから探す」で保存先を選んでください。"))
