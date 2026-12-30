@@ -2,6 +2,12 @@
 
 [Release downloads and earlier versions](https://github.com/AtsukiMC/WinHarbor/releases)
 
+## 3.6.7
+
+- Search for a saved Steam game using either its installed title or your nickname. Thanks to [polatoglucem](https://github.com/AtsukiMC/WinHarbor/pull/101).
+- If an archived environment still uses the name you entered, WinHarbor explains how to find and restore it. If an active environment uses the name, WinHarbor asks you to choose another. Thanks to [Shubham-Mohite7 and malvikakamble13-bit](https://github.com/AtsukiMC/WinHarbor/pull/106).
+- The main navigation links remain available on the mobile website when JavaScript is unavailable. Thanks to [Shubham-Mohite7 and malvikakamble13-bit](https://github.com/AtsukiMC/WinHarbor/pull/107).
+
 ## 3.6.6
 
 - When you use an app name on the command line, an archived copy with the same name no longer gets in the way. If two active apps share a name, use the app ID. Thanks to [lw-liuwang](https://github.com/AtsukiMC/WinHarbor/pull/102).
