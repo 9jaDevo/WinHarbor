@@ -10,7 +10,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from . import components, diagnostics, heroic, line_setup, pc, steam_runtime
 from .apps import Applications
-from .common import Problem, identifier, label, unprivileged, xdg
+from .common import Problem, identifier, label, search_key, unprivileged, xdg
 from .i18n import tr
 from .wine import _host
 from .xbox import START, STORE, Xbox
@@ -284,6 +284,10 @@ def local_games(store):
             if app["id"] in ids and not diagnostics.is_installer(app) and not diagnostics.xbox_managed(app["path"])]
 
 
+def matches_name(item, query):
+    return query in search_key(item["name"]) or query in search_key(item.get("installed_name", ""))
+
+
 def library(store, *, full_apps=False):
     clients = steam_clients(store)
     games, errors = {}, []
@@ -293,7 +297,7 @@ def library(store, *, full_apps=False):
     for item in saved:
         if item["platform"] == "steam" and item["target"] in games:
             source = games.pop(item["target"])
-            item.update(client=source["client"], path=source["path"])
+            item.update(client=source["client"], path=source["path"], installed_name=source["name"])
     other = heroic.installed(heroic.clients(), errors)
     local = local_games(store)
     if not full_apps:

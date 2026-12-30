@@ -9,7 +9,7 @@ from unittest.mock import call, patch
 from support import Case, pe
 
 from winharbor import components, games, graphics
-from winharbor.common import Problem, inspect_file
+from winharbor.common import Problem, inspect_file, search_key
 from winharbor.wine import Wine
 
 GAME = "https://www.xbox.com/ja-JP/play/games/sample-title/BT5P2X999VH2"
@@ -166,6 +166,28 @@ class Games(Case):
         self.assertEqual(1, len(result["installed"]))
         self.assertEqual("system", result["saved"][0]["client"])
         self.assertEqual(str(extra / "steamapps/common/タイトル"), result["saved"][0]["path"])
+
+    def test_saved_steam_game_matches_installed_name_and_nickname(self):
+        apps = self.home / ".local/share/Steam/steamapps"
+        folder = apps / "common/Game"
+        folder.mkdir(parents=True)
+        (apps / "appmanifest_123.acf").write_text(
+            '"AppState" { "appid" "123" "name" "The Original" "installdir" "Game" "StateFlags" "4" }')
+        saved = games.bookmark(self.store, "Alias", "123")
+        result = games.library(self.store)
+        self.assertFalse(result["installed"])
+        self.assertEqual(1, len(result["saved"]))
+        item = result["saved"][0]
+        for title in ("the original", "ORIGINAL", "Ａｌｉａｓ"):
+            self.assertTrue(games.matches_name(item, search_key(title)), title)
+        self.assertFalse(games.matches_name(item, search_key("unrelated")))
+        self.assertEqual("Alias", item["name"])
+        self.assertEqual(saved["id"], item["id"])
+        self.assertEqual("123", item["target"])
+        self.assertEqual("system", item["client"])
+        self.assertEqual(str(folder), item["path"])
+        self.assertNotIn("installed_name", self.store.query("SELECT * FROM games WHERE id=?", saved["id"])[0])
+        self.assertTrue(games.matches_name({"name": "Other game"}, search_key("other")))
 
     def test_optional_steam_route_requires_a_unique_local_installed_title(self):
         apps = self.home / ".local/share/Steam/steamapps"
