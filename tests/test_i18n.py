@@ -251,3 +251,46 @@ class LocalizationTests(unittest.TestCase):
                     if (isinstance(node, ast.Constant) and isinstance(node.value, str) and node not in marked
                             and JAPANESE.search(node.value) and not is_data(Path(name).stem, node.value)):
                         self.fail(f"{name}:{node.lineno}: Untranslated Japanese text: {node.value}")
+
+    def test_reserved_environment_name_messages_in_both_languages(self):
+        archived_name = "Trial {0}"
+        for lang, archived_hint, active_hint in (
+            ("en", "An archived environment named", "Choose a different name."),
+            ("ja", "削除済みの環境", "別の名前を指定してください。"),
+        ):
+            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as profile:
+                env = {"HOME": profile, "PATH": profile, "LANG": "C.UTF-8", "WINHARBOR_LANG": lang}
+
+                def command(*args, check=True, env=env):
+                    return subprocess.run([PROGRAM, "--json", "env", *args], env=env, text=True,
+                                          capture_output=True, timeout=15, check=check)
+
+                trial = json.loads(command("create", archived_name).stdout)
+                other = json.loads(command("create", "Other").stdout)
+                command("delete", trial["id"])
+
+                for args in (("create", archived_name), ("edit", other["id"], "--name", archived_name)):
+                    result = command(*args, check=False)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    for hint in (archived_hint, archived_name, "env list --deleted", "env restore"):
+                        self.assertIn(hint, result.stderr)
+
+                result = command("create", "Other", check=False)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(active_hint, result.stderr)
+                self.assertNotIn("env restore", result.stderr)
+
+                archived = json.loads(command("list", "--deleted").stdout)
+                self.assertEqual([(row["id"], row["name"]) for row in archived], [(trial["id"], archived_name)])
+                active = json.loads(command("list").stdout)
+                self.assertEqual([(row["id"], row["name"]) for row in active], [(other["id"], "Other")])
+                command("restore", trial["id"])
+                self.assertEqual(json.loads(command("list", "--deleted").stdout), [])
+                clash = command("edit", trial["id"], "--name", "Other", check=False)
+                self.assertEqual(clash.returncode, 1, clash.stderr)
+                self.assertIn(active_hint, clash.stderr)
+                self.assertNotIn("env restore", clash.stderr)
+                command("edit", other["id"], "--name", "Other")
+                active = json.loads(command("list").stdout)
+                self.assertEqual({row["id"]: row["name"] for row in active},
+                                 {trial["id"]: archived_name, other["id"]: "Other"})
